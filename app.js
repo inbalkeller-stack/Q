@@ -10,13 +10,24 @@
      Scaling uses a transform, which Safari maps touch positions through correctly. */
   function fit() {
     const W = window.innerWidth, H = window.innerHeight;
-    Z = Math.min(W / DESIGN_W, H / DESIGN_H);
-    if (W / DESIGN_W - Z < 0.02) Z = W / DESIGN_W;          // portrait: fill the width exactly
+    // Use only values that don't change while the page is in use: Safari's toolbar
+    // showing/hiding changes innerHeight, so the scale must not depend on it.
+    const shortSide = Math.min(screen.width, screen.height) || Math.min(W, H);
+    const portrait = H >= W;
+    // Only re-scale when the width or orientation changes — never for height-only changes
+    if (W === fit.lastW && portrait === fit.lastPortrait && fit.lastZ) {
+      Z = fit.lastZ;
+    } else Z = portrait
+      ? W / DESIGN_W                                    // portrait: fill the width exactly
+      : Math.min(W / DESIGN_W, shortSide / DESIGN_H);  // landscape: whole frame height ≈ screen height
+    fit.lastW = W; fit.lastPortrait = portrait; fit.lastZ = Z;
     const left = Math.max(0, (W - DESIGN_W * Z) / 2);
     const t = 'translateX(' + left + 'px) scale(' + Z + ')';
-    stage.style.transform = t;
-    ui.style.transform = t;
-    ui.style.height = (H / Z) + 'px';
+    if (stage.style.transform !== t) {
+      stage.style.transform = t;
+      ui.style.transform = t;
+    }
+    ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
     sizer.style.height = (stage.offsetHeight * Z) + 'px';
     resizeInk();
   }
