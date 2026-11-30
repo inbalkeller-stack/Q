@@ -95,7 +95,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .topbar > * { position: absolute; }
 
 .library   { left: 15px;  top: 13px; width: 62px; height: 70px; }
-.close-bar { left: 15px;  top: 83px; width: 62px; height: 17px; }
+.close-bar { left: 15px;  top: 83px; width: 62px; height: 23px; }
+/* bigger invisible touch area, so the strip is easy to hit with a finger */
+.close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
+.close-bar:active img, .show-bar:active svg { opacity: .7; }
 
 .title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; }
 
@@ -283,7 +286,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
   position: absolute; top: 0; left: 15px; z-index: 11;
-  width: 62px; height: 17px; background: #000;
+  width: 62px; height: 23px; background: #000;
 }
 .show-bar svg { display: block; }
 

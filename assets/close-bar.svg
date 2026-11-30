@@ -1,6 +1,7 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="62" height="17" viewBox="0 0 62 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="62" height="23" viewBox="0 0 62 23" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="close bar">
-<rect width="62" height="17" fill="black"/>
-<path id="Vector 15" d="M28 5L34 11M34 5L28 11" stroke-width="0.4" stroke-linecap="round" stroke="white"/>
+<rect width="62" height="23" fill="black"/>
+<!-- Figma: same 6x6 cross; line drawn at 1px (Figma has 0.4) so it reads on the iPad -->
+<path id="Vector 15" d="M28 8L34 14M34 8L28 14" stroke-width="1" stroke-linecap="round" stroke="white"/>
 </g>
 </svg>
