@@ -137,11 +137,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .tools__head .tools__label { margin: 0; }
 .undo {
   width: 44px; height: 44px;
-  border: 1px solid #000; background: #fff; color: #000;
+  border: 1.4px solid #000; background: #fff; color: #000;
+  cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-.undo:active:not(:disabled) { background: #000; color: #fff; }
-.undo:disabled { opacity: .3; cursor: default; }
+.undo:active { background: #000; color: #fff; }   /* press feedback */
 
 /* Pencil: two brush sizes */
 .brushes { display: flex; border: 1px solid #000; }

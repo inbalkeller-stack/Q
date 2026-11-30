@@ -80,11 +80,9 @@
   function remember() {
     history.push({ ink: canvas.toDataURL(), stickers: JSON.stringify(stickers) });
     if (history.length > HISTORY_MAX) history.shift();
-    undoBtn.disabled = false;
   }
   undoBtn.onclick = () => {
     const prev = history.pop();
-    undoBtn.disabled = history.length === 0;
     if (!prev) return;
     const img = new Image();
     img.onload = () => {
