@@ -137,18 +137,21 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .undo:active, .undo.is-pressed { background: #000; color: #fff; }
 
 /* Pencil: two brush sizes */
-.brushes { display: flex; width: 173px; margin-top: -1.4px; background: #fff; border: 1.4px solid #000; }
+.brushes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.4px;   /* two identical boxes; the gap is the dividing line */
+  width: 173px; margin-top: -1.4px;
+  background: #000; border: 1.4px solid #000;
+}
 .brushes button {
-  flex: 1 1 0; height: 90px;
+  height: 90px; min-width: 0;
   display: flex; align-items: center; justify-content: center;
   color: #000; background: #fff;
 }
-.brushes button + button { border-left: 1.4px solid #000; }
 .brushes button svg { width: 56px; height: 58px; }
 .brushes button.is-active { background: #000; color: #fff; }
 
 /* Colours + opacity, side by side under the brushes */
-.mix { display: flex; margin-top: -1.4px; }
+.mix { display: flex; margin-top: 16px; }      /* gap: colours stay separate from the brush boxes */
 
 .swatches {
   width: 80px; height: 210px;
