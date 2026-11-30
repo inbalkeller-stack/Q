@@ -28,6 +28,7 @@
       </button>
       <canvas class="score__ink score__ink--live" id="inkLive"></canvas>
       <canvas class="score__ink" id="ink"></canvas>
+      <div class="score__stickers" id="stickerLayer"></div>
     </main>
 
     <!-- Top bar -->
@@ -51,27 +52,37 @@
         <span class="pencil"><span class="pencil__rot"><span class="pencil__crop"><img src="assets/pencil.png" alt=""></span></span></span>
       </button>
 
-      <!-- Annotation tools (shown in edit mode) -->
+      <!-- Edit panel (shown in edit mode) -->
       <div class="tools" id="tools" hidden>
-        <button data-tool="pen">pen</button>
-        <button data-tool="erase">erase</button>
-
-        <p class="tools__label">color</p>
-        <div class="tools__grid">
-          <button data-color="#000000" aria-label="Black"><span style="--c:#000000"></span></button>
-          <button data-color="#e4002b" aria-label="Red"><span style="--c:#e4002b"></span></button>
-          <button data-color="#1a3cff" aria-label="Blue"><span style="--c:#1a3cff"></span></button>
-          <button data-color="#00a35c" aria-label="Green"><span style="--c:#00a35c"></span></button>
-          <button data-color="#ff8a00" aria-label="Orange"><span style="--c:#ff8a00"></span></button>
-          <button data-color="#ffd400" aria-label="Yellow"><span style="--c:#ffd400"></span></button>
+        <p class="tools__label">Pencil</p>
+        <div class="brushes" role="radiogroup" aria-label="Brush size">
+          <button data-brush="thick" role="radio" aria-label="Thick brush">
+            <svg width="44" height="46" viewBox="0 0 103 107"><polygon points="51,17 68,32 41,92 23,64" fill="currentColor"/></svg>
+          </button>
+          <button data-brush="thin" role="radio" aria-label="Thin brush">
+            <svg width="44" height="46" viewBox="0 0 103 107"><line x1="50" y1="35" x2="27" y2="73" stroke="currentColor" stroke-width="3.2"/></svg>
+          </button>
         </div>
 
-        <p class="tools__label">opacity</p>
-        <button data-opacity="1"    class="op"><i style="--o:100%"></i>100</button>
-        <button data-opacity="0.6"  class="op"><i style="--o:60%"></i>60</button>
-        <button data-opacity="0.3"  class="op"><i style="--o:30%"></i>30</button>
+        <p class="tools__label">Opacity</p>
+        <div class="opacity" id="opacity" role="slider" tabindex="0" aria-label="Opacity"
+             aria-valuemin="10" aria-valuemax="100" aria-valuenow="100">
+          <span class="opacity__knob" id="opacityKnob"></span>
+        </div>
 
-        <button id="clearBtn" class="tools__clear">clear</button>
+        <div class="swatches" role="radiogroup" aria-label="Colour">
+          <button data-color="#000000" style="--c:#000000" role="radio" aria-label="Black"></button>
+          <button data-color="#ec5b55" style="--c:#ec5b55" role="radio" aria-label="Red"></button>
+          <button data-color="#fdf88f" style="--c:#fdf88f" role="radio" aria-label="Yellow"></button>
+          <button data-color="#80e6f8" style="--c:#80e6f8" role="radio" aria-label="Blue"></button>
+          <button data-color="#ec95f0" style="--c:#ec95f0" role="radio" aria-label="Pink"></button>
+        </div>
+
+        <div class="stickers" aria-label="Stickers — drag onto the score">
+          <button data-sticker="glasses" aria-label="Glasses sticker"><img src="assets/glasses.svg" alt="" width="56" height="56" draggable="false"></button>
+          <button data-sticker="L" aria-label="L sticker"><span>L</span></button>
+          <button data-sticker="R" aria-label="R sticker"><span>R</span></button>
+        </div>
       </div>
     </header>
 

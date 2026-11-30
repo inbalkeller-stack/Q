@@ -34,20 +34,22 @@
   };
 
   /* ---------- Annotation (pencil) ----------
-     Drawing lives on its own layer above the score video, so the eraser
-     only ever removes annotations — never the printed music. */
+     Drawing lives on its own layer above the score video, so it never
+     touches the printed music. */
   const STORE = 'q.annotations.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs';
+  const PREFS = 'q.pen.prefs.v2';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
-  let tool = 'pen', color = '#000000', opacity = 1;
+  const MIN_OP = 0.1;
+  let brush = 'thin', color = '#000000', opacity = 1;
   let drawing = false, last = null, saved = null;
 
   try { saved = localStorage.getItem(STORE); } catch (e) {}
   try {
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
+    if (pr.brush) brush = pr.brush;
     if (pr.color) color = pr.color;
     if (pr.opacity) opacity = pr.opacity;
   } catch (e) {}
@@ -71,18 +73,23 @@
     try { localStorage.setItem(STORE, canvas.toDataURL()); } catch (e) {}
   }
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ color, opacity })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, color, opacity })); } catch (e) {}
   }
 
-  // Reflect current choices in the tool column
+  /* Panel state */
+  const opTrack = $('opacity'), opKnob = $('opacityKnob');
   function syncTools() {
-    tools.querySelectorAll('[data-tool]').forEach((x) => x.classList.toggle('is-active', x.dataset.tool === tool));
-    tools.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('is-active', x.dataset.color === color));
-    tools.querySelectorAll('[data-opacity]').forEach((x) => {
-      x.classList.toggle('is-active', +x.dataset.opacity === opacity);
-      x.style.setProperty('--c', color);
+    tools.querySelectorAll('[data-brush]').forEach((x) => {
+      const on = x.dataset.brush === brush;
+      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    tools.classList.toggle('is-erasing', tool === 'erase');
+    tools.querySelectorAll('[data-color]').forEach((x) => {
+      const on = x.dataset.color === color;
+      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
+    });
+    const t = (opacity - MIN_OP) / (1 - MIN_OP);           // 0 = top (faint) … 1 = bottom (full)
+    opKnob.style.top = 'calc(15px + ' + t + ' * (100% - 30px))';   // knob stays inside the track
+    opTrack.setAttribute('aria-valuenow', String(Math.round(opacity * 100)));
   }
 
   editBtn.onclick = () => {
@@ -91,32 +98,54 @@
     document.body.classList.toggle('is-editing', on);
     tools.hidden = !on;
   };
-  tools.querySelectorAll('[data-tool]').forEach((b) => {
-    b.onclick = () => { tool = b.dataset.tool; syncTools(); };
+  tools.querySelectorAll('[data-brush]').forEach((b) => {
+    b.onclick = () => { brush = b.dataset.brush; savePrefs(); syncTools(); };
   });
   tools.querySelectorAll('[data-color]').forEach((b) => {
-    b.onclick = () => { color = b.dataset.color; tool = 'pen'; savePrefs(); syncTools(); };
+    b.onclick = () => { color = b.dataset.color; savePrefs(); syncTools(); };
   });
-  tools.querySelectorAll('[data-opacity]').forEach((b) => {
-    b.onclick = () => { opacity = +b.dataset.opacity; tool = 'pen'; savePrefs(); syncTools(); };
+
+  // Opacity slider (drag the note-head)
+  function setOpacityFromY(clientY) {
+    const r = opTrack.getBoundingClientRect();
+    const pad = 15 * (r.height / opTrack.offsetHeight);
+    const t = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
+    opacity = Math.round((MIN_OP + t * (1 - MIN_OP)) * 100) / 100;
+    syncTools();
+  }
+  opTrack.addEventListener('pointerdown', (e) => {
+    opTrack.setPointerCapture(e.pointerId); setOpacityFromY(e.clientY);
   });
-  $('clearBtn').onclick = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    save();
-  };
+  opTrack.addEventListener('pointermove', (e) => {
+    if (opTrack.hasPointerCapture(e.pointerId)) setOpacityFromY(e.clientY);
+  });
+  opTrack.addEventListener('pointerup', savePrefs);
+  opTrack.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 0.1, ArrowUp: -0.1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    opacity = Math.min(1, Math.max(MIN_OP, Math.round((opacity + step) * 10) / 10));
+    savePrefs(); syncTools();
+  });
   syncTools();
 
-  // Convert a pointer event to canvas coordinates (accounts for zoom)
-  function pt(e) {
-    const r = canvas.getBoundingClientRect();
+  // Convert a pointer position to coordinates inside an element (accounts for zoom)
+  function local(el, clientX, clientY) {
+    const r = el.getBoundingClientRect();
     return {
-      x: (e.clientX - r.left) * (canvas.offsetWidth / r.width),
-      y: (e.clientY - r.top) * (canvas.offsetHeight / r.height),
-      p: e.pressure || 0.5,
+      x: (clientX - r.left) * (el.offsetWidth / r.width),
+      y: (clientY - r.top) * (el.offsetHeight / r.height),
+      inside: clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom,
     };
   }
-  function segment(c, a, b, width) {
-    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = width;
+  function pt(e) {
+    const p = local(canvas, e.clientX, e.clientY);
+    p.p = e.pressure || 0.5;
+    return p;
+  }
+  const width = (p) => brush === 'thick' ? 7 + p.p * 3 : 1.2 + p.p * 1.6;
+  function segment(c, a, b, w) {
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = w;
     c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
   }
 
@@ -124,44 +153,107 @@
     if (!document.body.classList.contains('is-editing')) return;
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
-    if (tool === 'pen') {
-      // A stroke is drawn opaque on the live layer and shown at the chosen
-      // opacity, so overlapping segments don't build up darker spots.
-      lctx.clearRect(0, 0, live.width, live.height);
-      lctx.strokeStyle = color;
-      live.style.opacity = opacity;
-      segment(lctx, last, { x: last.x + 0.01, y: last.y }, 1.2 + last.p * 2.6);
-    }
+    // Draw opaque on the live layer, shown at the chosen opacity,
+    // so overlapping segments don't build up darker spots.
+    lctx.clearRect(0, 0, live.width, live.height);
+    lctx.strokeStyle = color;
+    live.style.opacity = opacity;
+    segment(lctx, last, { x: last.x + 0.01, y: last.y }, width(last));
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!drawing) return;
     const p = pt(e);
-    if (tool === 'erase') {
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.globalAlpha = 1;
-      segment(ctx, last, p, 22);
-      ctx.globalCompositeOperation = 'source-over';
-    } else {
-      segment(lctx, last, p, 1.2 + p.p * 2.6);
-    }
+    segment(lctx, last, p, width(p));
     last = p;
   });
   const end = () => {
     if (!drawing) return;
     drawing = false;
-    if (tool === 'pen') {
-      // Commit the finished stroke onto the annotation layer
-      ctx.save();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.globalAlpha = opacity;
-      ctx.drawImage(live, 0, 0);
-      ctx.restore();
-      lctx.clearRect(0, 0, live.width, live.height);
-    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = opacity;
+    ctx.drawImage(live, 0, 0);
+    ctx.restore();
+    lctx.clearRect(0, 0, live.width, live.height);
     save();
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
+
+  /* ---------- Stickers: glasses, L, R ----------
+     Drag from the panel onto the score; they stick to the music and scroll with it.
+     Drag a placed sticker to move it; drop it back on the panel (or off the score) to remove it. */
+  const STICKERS = 'q.stickers.dvorak8.oboe2';
+  const layer = $('stickerLayer');
+  let stickers = [];
+  try { stickers = JSON.parse(localStorage.getItem(STICKERS) || '[]'); } catch (e) {}
+  const saveStickers = () => { try { localStorage.setItem(STICKERS, JSON.stringify(stickers)); } catch (e) {} };
+
+  function stickerContent(kind) {
+    return kind === 'glasses'
+      ? '<img src="assets/glasses.svg" alt="glasses" draggable="false">'
+      : '<span>' + (kind === 'L' ? 'L' : 'R') + '</span>';
+  }
+  function renderStickers() {
+    layer.innerHTML = '';
+    stickers.forEach((st, i) => {
+      const el = document.createElement('div');
+      el.className = 'sticker';
+      el.style.left = st.x + 'px'; el.style.top = st.y + 'px';
+      el.innerHTML = stickerContent(st.kind);
+      el.dataset.i = i;
+      el.addEventListener('pointerdown', (e) => startDrag(e, st.kind, i));
+      layer.appendChild(el);
+    });
+  }
+
+  function makeGhost(kind) {
+    const z = parseFloat(stage.style.zoom) || 1;
+    const g = document.createElement('div');
+    g.className = 'sticker-ghost';
+    g.style.fontSize = (30 * z) + 'px';
+    g.innerHTML = stickerContent(kind);
+    const img = g.querySelector('img');
+    if (img) { img.style.width = img.style.height = (52 * z) + 'px'; }
+    document.body.appendChild(g);
+    return g;
+  }
+
+  function startDrag(e, kind, index) {
+    if (!document.body.classList.contains('is-editing')) return;
+    e.preventDefault(); e.stopPropagation();
+    const src = e.currentTarget;
+    src.setPointerCapture(e.pointerId);
+    const ghost = makeGhost(kind);
+    if (index != null) src.style.visibility = 'hidden';
+    const move = (ev) => { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; };
+    move(e);
+    const up = (ev) => {
+      src.removeEventListener('pointermove', move);
+      src.removeEventListener('pointerup', up);
+      src.removeEventListener('pointercancel', up);
+      ghost.remove();
+      const p = local(layer, ev.clientX, ev.clientY);
+      // Dropping on the bar or the edit panel means "not on the music"
+      const overUI = [...document.querySelectorAll('.topbar > *')]
+        .some((el) => el.offsetParent !== null && local(el, ev.clientX, ev.clientY).inside);
+      const keep = p.inside && !overUI && ev.type === 'pointerup';
+      if (index != null) {
+        if (keep) { stickers[index].x = Math.round(p.x); stickers[index].y = Math.round(p.y); }
+        else stickers.splice(index, 1);          // dropped back on the panel / off the score: remove
+      } else if (keep) {
+        stickers.push({ kind, x: Math.round(p.x), y: Math.round(p.y) });
+      }
+      saveStickers(); renderStickers();
+    };
+    src.addEventListener('pointermove', move);
+    src.addEventListener('pointerup', up);
+    src.addEventListener('pointercancel', up);
+  }
+  tools.querySelectorAll('[data-sticker]').forEach((b) => {
+    b.addEventListener('pointerdown', (e) => startDrag(e, b.dataset.sticker, null));
+  });
+  renderStickers();
 
   /* ---------- Score + counter playback (kept in sync) ---------- */
   const score = $('scoreVideo'), counter = $('counterVideo'), playBtn = $('playBtn');

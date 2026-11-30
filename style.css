@@ -130,52 +130,95 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   width: 240.57%; height: 100%; max-width: none;
 }
 
-/* Annotation tools — a column of boxes under the pencil, same 1.4px black line */
+/* ---------- Edit panel (opens under the pencil) ----------
+   Eczar throughout, 1.4px black lines, every touch target >= 44px. */
 .tools {
-  left: 742px; top: 83px; width: 65px;
-  display: flex; flex-direction: column;
+  left: 659px; top: 83px; width: 148px;     /* right edge lines up with the pencil box (807) */
+  padding: 10px 10px 14px;
   background: #fff;
   border: 1.4px solid #000; border-top: 0;
+  display: flex; flex-direction: column; align-items: flex-start;
 }
 .tools[hidden] { display: none; }
-.tools button {
-  height: 36px; background: #fff;
-  border: 0; border-bottom: 1.4px solid #000;
-  font-size: 15px; letter-spacing: 0.6px;
-}
-.tools button:last-child { border-bottom: 0; }
-.tools button.is-active { background: #000; color: #fff; }
-
 .tools__label {
-  height: 24px; line-height: 25px; text-align: center;
-  font-size: 12px; letter-spacing: 0.6px; opacity: .55;
+  font-size: 20px; line-height: 1; letter-spacing: 0.6px;
+  margin: 6px 0 6px;
+}
+
+/* Pencil: two brush sizes */
+.brushes { display: flex; border: 1px solid #000; }
+.brushes button {
+  width: 64px; height: 64px;
+  display: flex; align-items: center; justify-content: center;
+  color: #000; background: #fff;
+}
+.brushes button + button { border-left: 1px solid #000; }
+.brushes button.is-active { background: #000; color: #fff; }
+
+/* Opacity: vertical track, light (faint) at the top to dark (full) at the bottom */
+.opacity {
+  position: relative;
+  width: 44px; height: 170px;
+  border: 1px solid #000;
+  background: linear-gradient(#f6f6f6, #1c1c1c);
+  touch-action: none; cursor: ns-resize;
+  margin-bottom: 18px;
+}
+.opacity__knob {                               /* note-head handle */
+  position: absolute; left: 50%; top: 0;
+  width: 38px; height: 27px;
+  margin: -13.5px 0 0 -19px;
+  border-radius: 50%;
+  background: #000;
+  border: 2px solid #e0302a;
+  pointer-events: none;
+}
+.opacity:focus-visible { outline: 2px solid #e0302a; outline-offset: 3px; }
+
+/* Colours */
+.swatches { display: flex; flex-direction: column; border: 1.4px solid #000; margin-bottom: 18px; }
+.swatches button {
+  width: 72px; height: 44px; background: var(--c);
   border-bottom: 1.4px solid #000;
 }
+.swatches button:last-child { border-bottom: 0; }
+.swatches button.is-active { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px #fff, inset 0 0 0 5.4px #000; }
 
-/* colour swatches: 2 × 3 grid */
-.tools__grid { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1.4px solid #000; }
-.tools__grid button {
-  height: 32px; display: flex; align-items: center; justify-content: center;
+/* Stickers: drag onto the score */
+.stickers { display: flex; flex-direction: column; border: 1px solid #000; }
+.stickers button {
+  width: 72px; height: 64px; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none; cursor: grab;
+  font-size: 26px; line-height: 1;
 }
-.tools__grid button:nth-child(odd)  { border-right: 1.4px solid #000; }
-.tools__grid button:nth-last-child(-n+2) { border-bottom: 0; }
-.tools__grid span {
-  width: 16px; height: 16px; background: var(--c);
-  outline: 1.4px solid #000; outline-offset: 0;
+.stickers button + button { border-top: 1px solid #000; }
+.stickers img { width: 56px; height: 56px; pointer-events: none; }
+
+/* Stickers placed on the score (same layer box as the ink) */
+.score__stickers {
+  position: absolute; left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
+  pointer-events: none;
+  z-index: 1;
 }
-.tools__grid button.is-active { background: #fff; }
-.tools__grid button.is-active span { outline-offset: 3px; }
-
-/* opacity steps: a sample bar in the current colour + the percentage */
-.tools .op { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
-.tools .op i { width: 14px; height: 14px; background: color-mix(in srgb, var(--c, #000) var(--o), #fff); outline: 1px solid #000; }
-.tools .op.is-active i { outline-color: #fff; }
-
-/* while erasing, colour and opacity are not in use */
-.tools.is-erasing .tools__grid,
-.tools.is-erasing .op { opacity: .35; }
-
-.score__ink--live { pointer-events: none !important; }
+.bar-hidden .score__stickers { top: 0; height: 100%; }
+.sticker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: 'Eczar', Georgia, serif; font-size: 30px; line-height: 1;
+  user-select: none; -webkit-user-select: none;
+  pointer-events: none;
+}
+.sticker img { width: 52px; height: 52px; display: block; }
+.is-editing .sticker { pointer-events: auto; touch-action: none; cursor: grab; }
+.sticker.is-dragging, .sticker-ghost { opacity: .75; }
+.sticker-ghost {
+  position: fixed; z-index: 100; pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-family: 'Eczar', Georgia, serif; line-height: 1; color: #000;
+}
+.sticker-ghost img { display: block; }
 
 /* Hidden-bar state */
 .bar-hidden .topbar { display: none; }

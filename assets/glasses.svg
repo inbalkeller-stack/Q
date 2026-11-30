@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="68" height="68" viewBox="0 0 68 68" fill="none">
+  <!-- Mini glasses: two solid note-head ovals joined by a thin bridge -->
+  <ellipse cx="22.5" cy="36" rx="9" ry="6.7" fill="#000"/>
+  <ellipse cx="45.5" cy="36" rx="9" ry="6.7" fill="#000"/>
+  <path d="M31 34.2 Q34 31.4 37 34.2" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M13.8 34.3 L7.6 28.1 M54.2 34.3 L60.4 28.1" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
