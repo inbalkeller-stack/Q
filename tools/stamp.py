@@ -11,7 +11,7 @@ Run before every commit:  python3 tools/stamp.py
 import hashlib, json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REF = re.compile(r'''(?P<q>["'])(?P<path>(?:assets/[\w.\-]+|style\.css|app\.js|manifest\.webmanifest))(?:\?v=[0-9a-f]+)?(?P=q)''')
+REF = re.compile(r'''(?P<q>["'])(?P<path>(?:assets/[\w.\-]+|style\.css|app\.js|screens-data\.js|manifest\.webmanifest))(?:\?v=[0-9a-f]+)?(?P=q)''')
 
 
 def h(path):

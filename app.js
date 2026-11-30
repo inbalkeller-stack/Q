@@ -2,7 +2,7 @@
   const DESIGN_W = 834;
   const $ = (id) => document.getElementById(id);
   const DESIGN_H = 1194;
-  const stage = $('stage'), sizer = $('sizer'), ui = $('ui');
+  const stage = $('stage'), sizer = $('sizer'), ui = $('ui'), screensEl = $('screens');
   let Z = 1;   // current scale of the design
 
   /* ---------- Fit the 834 × 1194 design frame to the screen ----------
@@ -26,6 +26,7 @@
     if (stage.style.transform !== t) {
       stage.style.transform = t;
       ui.style.transform = t;
+      screensEl.style.transform = t;
     }
     ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
     sizer.style.height = (stage.offsetHeight * Z) + 'px';
@@ -512,6 +513,112 @@
     document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
   document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
   // double-tap zoom is switched off in CSS (touch-action), so quick repeated taps on undo still work
+
+  /* ---------- Start-up: loading (Q) → choose your wind → player ---------- */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const D = window.Q_SCREENS;
+  const PICK = 'q.instrument', REMEMBER = 'q.remember';
+  const loadScreen = $('loadScreen'), chooseScreen = $('chooseScreen');
+  const field = $('chooseField'), nextBtn = $('nextBtn'), rememberBtn = $('rememberBtn');
+  let chosen = null;
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  const ellipse = (cx, cy, rx, ry, rot) => {
+    const e = document.createElementNS(SVGNS, 'ellipse');
+    e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('rx', rx); e.setAttribute('ry', ry);
+    if (rot) e.setAttribute('transform', 'rotate(' + rot + ' ' + cx + ' ' + cy + ')');
+    return e;
+  };
+
+  // Loading: the Q, oval by oval (top row, around, then the tail)
+  const qMark = $('qMark');
+  D.q.forEach(([cx, cy, rx, ry, rot], i) => {
+    const wrap = document.createElementNS(SVGNS, 'g');          // animated wrapper; the oval keeps its tilt
+    wrap.appendChild(ellipse(cx.toFixed(1), cy.toFixed(1), rx.toFixed(1), ry.toFixed(1), rot));
+    wrap.style.animationDelay = (i * 55) + 'ms';
+    qMark.appendChild(wrap);
+  });
+
+  // Choose your wind: panels first, then all icons on top (an icon may reach past its panel, as in Figma)
+  const order = ['flute', 'saxophone', 'bassoon', 'clarinet', 'oboe'];
+  const panelLayer = document.createElementNS(SVGNS, 'g'), iconLayer = document.createElementNS(SVGNS, 'g');
+  field.appendChild(panelLayer); field.appendChild(iconLayer);
+  order.forEach((name) => {
+    const poly = document.createElementNS(SVGNS, 'polygon');
+    poly.setAttribute('points', D.panels[name].map((p) => p.join(',')).join(' '));
+    poly.setAttribute('class', 'panel');
+    poly.dataset.instrument = name;
+    poly.setAttribute('tabindex', '0');
+    poly.setAttribute('role', 'radio');
+    poly.setAttribute('aria-checked', 'false');
+    poly.setAttribute('aria-label', name);
+    const pick = () => select(name);
+    poly.addEventListener('click', pick);
+    poly.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+    panelLayer.appendChild(poly);
+    const ic = D.icons[name], icon = document.createElementNS(SVGNS, 'g');
+    icon.setAttribute('class', 'icon');
+    icon.dataset.instrument = name;
+    icon.setAttribute('transform', 'translate(' + ic.box[0] + ' ' + ic.box[1] + ')');
+    ic.ovals.split(';').forEach((o) => { const [x, y, a, b, r] = o.split(','); icon.appendChild(ellipse(x, y, a, b, +r)); });
+    iconLayer.appendChild(icon);
+  });
+  const lines = document.createElementNS(SVGNS, 'path');
+  lines.setAttribute('d', D.lines); lines.setAttribute('class', 'lines');
+  field.appendChild(lines);
+
+  function select(name) {
+    chosen = name;
+    field.querySelectorAll('[data-instrument]').forEach((el) => {
+      const on = el.dataset.instrument === name;
+      el.classList.toggle('is-selected', on);
+      if (el.classList.contains('panel')) el.setAttribute('aria-checked', String(on));
+    });
+    nextBtn.disabled = false;
+  }
+  rememberBtn.addEventListener('click', () => {
+    const on = rememberBtn.getAttribute('aria-checked') !== 'true';
+    rememberBtn.setAttribute('aria-checked', String(on));
+  });
+
+  function leave(el, then) {
+    el.classList.add('is-leaving');
+    setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 450);
+  }
+  function openPlayer() { screensEl.classList.add('is-done'); }
+  function showChoose() {
+    screensEl.classList.remove('is-done');
+    loadScreen.hidden = true;
+    chooseScreen.hidden = false;
+    rememberBtn.setAttribute('aria-checked', store.get(REMEMBER) === '1' ? 'true' : 'false');
+    const prev = store.get(PICK);
+    if (prev && D.panels[prev]) select(prev);
+  }
+  nextBtn.addEventListener('click', () => {
+    if (!chosen) return;
+    store.set(PICK, chosen);
+    if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
+    leave(chooseScreen, openPlayer);
+  });
+  $('changeInstrument').addEventListener('click', () => {
+    openDrawer(false);
+    store.del(REMEMBER);
+    showChoose();
+  });
+
+  // Run the loading screen, then go on (tap to skip)
+  let loadDone = false;
+  function afterLoad() {
+    if (loadDone) return; loadDone = true;
+    const remembered = store.get(REMEMBER) === '1' && D.panels[store.get(PICK)];
+    leave(loadScreen, remembered ? openPlayer : () => { showChoose(); });
+  }
+  requestAnimationFrame(() => qMark.classList.add('is-playing'));
+  setTimeout(afterLoad, D.q.length * 55 + 1300);
+  loadScreen.addEventListener('click', afterLoad);
 
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);

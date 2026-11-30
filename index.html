@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=6aa0257f">
+  <link rel="stylesheet" href="style.css?v=03e826fe">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '2e582ec9';
+    window.Q_BUILD = '437a4762';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -138,6 +138,7 @@
         <p>library</p>
         <button id="drawerClose" aria-label="Close library">×</button>
       </div>
+      <button class="drawer__change" id="changeInstrument">change instrument</button>
       <ul class="drawer__list">
         <li class="is-current">
           <span>Dvorak, 8&nbsp; symphony</span>
@@ -148,6 +149,26 @@
     <div class="scrim" id="scrim" hidden></div>
   </div>
 
-  <script src="app.js?v=4f92654b"></script>
+  <!-- Start-up screens: loading (Q) → choose your wind → player. Same 834 × 1194 frame and scale. -->
+  <div class="screens" id="screens">
+    <section class="screen screen--load" id="loadScreen" aria-label="Loading">
+      <svg class="qmark" id="qMark" width="834" height="1194" viewBox="0 0 834 1194" aria-hidden="true"></svg>
+    </section>
+
+    <section class="screen screen--choose" id="chooseScreen" aria-label="Choose your instrument" hidden>
+      <h1 class="choose__title">choose your wind.</h1>
+      <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-label="Instruments"></svg>
+      <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false">
+        <span class="remember__box" aria-hidden="true">
+          <svg width="50" height="50" viewBox="0 0 50 50"><path class="remember__tick" d="M12 24L21 34L38 14" stroke="#000" stroke-width="2.4" fill="none"/></svg>
+        </span>
+        <span class="remember__label">remember me</span>
+      </button>
+      <button class="next" id="nextBtn" disabled>NEXT</button>
+    </section>
+  </div>
+
+  <script src="screens-data.js?v=9f5fdcd2"></script>
+  <script src="app.js?v=942cafbd"></script>
 </body>
 </html>

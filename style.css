@@ -325,3 +325,67 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer__list li.is-current small { opacity: .8; }
 .scrim { position: absolute; inset: 0; z-index: 25; background: rgba(0,0,0,.15); }
 .scrim[hidden] { display: none; }
+
+/* ---------- Start-up screens (loading · choose your wind) ---------- */
+.screens {
+  position: fixed; top: 0; left: 0;
+  width: 834px; height: 1194px;
+  transform-origin: 0 0;                 /* scale set in app.js, like the player */
+  z-index: 50;
+}
+.screens.is-done { display: none; }
+.screen {
+  position: absolute; inset: 0;
+  background: #fff;
+  border: 1px solid #000;                /* the frame's black outline */
+  transition: opacity .45s ease;
+}
+.screen[hidden] { display: none; }
+.screen.is-leaving { opacity: 0; pointer-events: none; }
+
+/* loading: the Q's ovals appear one after another */
+.qmark > g { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.qmark.is-playing > g { animation: q-pop .32s cubic-bezier(.2, .9, .3, 1.3) forwards; }
+@keyframes q-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+
+/* choose your wind */
+.choose__title {
+  position: absolute; left: 0; right: 0; top: 108px;
+  font-weight: 600; font-size: 34px; letter-spacing: 1.36px; line-height: 60px;
+  text-align: center;
+}
+.choose__field { position: absolute; left: 0; top: 0; }
+.choose__field .panel { fill: #fff; cursor: pointer; transition: fill .15s; }
+.choose__field .panel:focus { outline: none; }
+.choose__field .panel:focus-visible { stroke: #e0302a; stroke-width: 3; }
+.choose__field .icon { fill: #000; pointer-events: none; transition: fill .15s; }
+.choose__field .lines { stroke: #000; stroke-width: 1; fill: none; pointer-events: none; }
+.choose__field .panel.is-selected { fill: #000; }
+.choose__field .icon.is-selected { fill: #fff; }
+
+.remember {
+  position: absolute; left: 128px; top: 1013px; height: 63px;
+  display: flex; align-items: center; gap: 14px;
+  background: none; padding: 0;
+}
+.remember__box { width: 50px; height: 50px; margin-top: 9px; border: 0.6px solid #000; background: #fff; }
+.remember__box svg { display: block; }
+.remember__tick { opacity: 0; }
+.remember[aria-checked="true"] .remember__tick { opacity: 1; }
+.remember__label { font-size: 24px; letter-spacing: 0.96px; padding-top: 6px; }
+
+.next {
+  position: absolute; left: 539px; top: 1023px; width: 105px; height: 50px;
+  border: 1px solid #000; background: #fff;
+  font-size: 24px; letter-spacing: 0.96px; padding-top: 3px;
+}
+.next:disabled { opacity: .3; cursor: default; }
+.next:not(:disabled):active { background: #000; color: #fff; }
+
+/* library drawer: back to the instrument choice */
+.drawer__change {
+  display: block; width: 100%; text-align: left;
+  padding: 14px 20px; border-bottom: 1.4px solid #000;
+  font-size: 17.766px; letter-spacing: 0.7106px;
+}
+.drawer__change:active { background: #000; color: #fff; }
