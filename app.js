@@ -102,26 +102,26 @@
   }
 
   /* Undo: removes the last stroke, or reverses the last sticker change */
-  const undoBtn = $('undoBtn'), toast = $('toast');
-  let toastTimer = null;
-  function showToast(text) {
-    toast.textContent = text;
-    toast.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { toast.hidden = true; }, 1200);
-  }
+  const undoBtn = $('undoBtn');
   function remember(op) { ops.push(op); }
-  undoBtn.addEventListener('pointerdown', () => undoBtn.classList.add('is-pressed'));
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
-    undoBtn.addEventListener(t, () => setTimeout(() => undoBtn.classList.remove('is-pressed'), 120)));
-  undoBtn.onclick = () => {
+  // Undo fires when the finger lifts off the button (more reliable on iPad than waiting for "click");
+  // the button flashes black while pressed.
+  let undoPressed = false;
+  undoBtn.addEventListener('pointerdown', () => { undoPressed = true; undoBtn.classList.add('is-pressed'); });
+  undoBtn.addEventListener('pointerup', () => {
+    if (undoPressed) undo();
+    undoPressed = false;
+    setTimeout(() => undoBtn.classList.remove('is-pressed'), 140);
+  });
+  undoBtn.addEventListener('pointerleave', () => { undoPressed = false; undoBtn.classList.remove('is-pressed'); });
+  undoBtn.addEventListener('click', (e) => { if (e.detail === 0) undo(); });   // keyboard
+  function undo() {
     const op = ops.pop();
-    if (!op) { showToast('nothing to undo'); return; }
+    if (!op) return;
     if (op.t === 'stroke') { strokes.pop(); redraw(); }
     else if (op.t === 'stickers') { stickers = op.prev; renderStickers(); }
     save();
-    showToast('undone');
-  };
+  }
 
   function savePrefs() {
     try { localStorage.setItem(PREFS, JSON.stringify({ brush, color, opacity })); } catch (e) {}
@@ -242,12 +242,94 @@
       const el = document.createElement('div');
       el.className = 'sticker';
       el.style.left = st.x + 'px'; el.style.top = st.y + 'px';
+      el.style.setProperty('--s', st.s || 1);
       el.innerHTML = stickerContent(st.kind);
       el.dataset.i = i;
-      el.addEventListener('pointerdown', (e) => startDrag(e, st.kind, i));
+      el.addEventListener('pointerdown', (e) => startGesture(e, el, i));
+      el.addEventListener('wheel', (e) => {          // trackpad / mouse: scroll on a sticker to resize
+        if (!document.body.classList.contains('is-editing')) return;
+        e.preventDefault();
+        const prev = stickers.map((x) => ({ ...x }));
+        st.s = clampScale((st.s || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
+        el.style.setProperty('--s', st.s);
+        clearTimeout(el._wheelT);
+        if (!el._wheelPrev) el._wheelPrev = prev;
+        el._wheelT = setTimeout(() => { remember({ t: 'stickers', prev: el._wheelPrev }); el._wheelPrev = null; save(); }, 400);
+      }, { passive: false });
       layer.appendChild(el);
     });
   }
+
+  const clampScale = (v) => Math.min(3, Math.max(0.5, v));
+
+  /* One finger moves a placed sticker; a second finger (anywhere) pinches it to resize.
+     Dropping it on the panel or the bar removes it. */
+  let gesture = null;
+  function startGesture(e, el, i) {
+    if (!document.body.classList.contains('is-editing')) return;
+    e.preventDefault(); e.stopPropagation();
+    if (gesture) return;
+    const st = stickers[i];
+    gesture = {
+      el, st, prev: stickers.map((x) => ({ ...x })),
+      pts: new Map([[e.pointerId, [e.clientX, e.clientY]]]),
+      startX: st.x, startY: st.y, startS: st.s || 1,
+      anchor: [e.clientX, e.clientY], d0: 0, pinched: false, moved: false,
+    };
+    el.classList.add('is-dragging');
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  // Second finger: claimed for the pinch before the canvas can start drawing with it
+  document.addEventListener('pointerdown', (e) => {
+    if (!gesture || gesture.pts.has(e.pointerId) || gesture.pts.size >= 2) return;
+    e.preventDefault(); e.stopPropagation();
+    gesture.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const [a, b] = [...gesture.pts.values()];
+    gesture.d0 = dist(a, b); gesture.anchor = mid(a, b);
+    gesture.startX = gesture.st.x; gesture.startY = gesture.st.y; gesture.startS = gesture.st.s || 1;
+    gesture.pinched = true;
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (!gesture || !gesture.pts.has(e.pointerId)) return;
+    e.preventDefault();
+    gesture.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const z = (layer.getBoundingClientRect().width / layer.offsetWidth) || 1;
+    const P = [...gesture.pts.values()];
+    const c = P.length === 2 ? mid(P[0], P[1]) : P[0];
+    const st = gesture.st;
+    st.x = Math.round(gesture.startX + (c[0] - gesture.anchor[0]) / z);
+    st.y = Math.round(gesture.startY + (c[1] - gesture.anchor[1]) / z);
+    if (P.length === 2 && gesture.d0 > 0) st.s = Math.round(clampScale(gesture.startS * dist(P[0], P[1]) / gesture.d0) * 100) / 100;
+    gesture.moved = true;
+    gesture.el.style.left = st.x + 'px'; gesture.el.style.top = st.y + 'px';
+    gesture.el.style.setProperty('--s', st.s || 1);
+  }, { passive: false, capture: true });
+  const endGesture = (e) => {
+    if (!gesture || !gesture.pts.has(e.pointerId)) return;
+    e.stopPropagation();
+    gesture.pts.delete(e.pointerId);
+    if (gesture.pts.size === 1) {                    // pinch → back to one-finger move
+      const [p] = [...gesture.pts.values()];
+      gesture.anchor = p; gesture.startX = gesture.st.x; gesture.startY = gesture.st.y;
+      return;
+    }
+    if (gesture.pts.size) return;
+    const g = gesture; gesture = null;
+    g.el.classList.remove('is-dragging');
+    const overUI = [...document.querySelectorAll('.topbar > *')]
+      .some((el) => el.offsetParent !== null && local(el, e.clientX, e.clientY).inside);
+    const onScore = local(layer, e.clientX, e.clientY).inside;
+    if (!g.pinched && (overUI || !onScore)) {        // dragged back to the panel / off the music
+      stickers.splice(stickers.indexOf(g.st), 1);
+    } else if (!g.moved) {
+      return;                                         // just a tap — nothing changed
+    }
+    remember({ t: 'stickers', prev: g.prev });
+    save(); renderStickers();
+  };
+  document.addEventListener('pointerup', endGesture, true);
+  document.addEventListener('pointercancel', endGesture, true);
 
   function makeGhost(kind) {
     const z = parseFloat(stage.style.zoom) || 1;
@@ -335,6 +417,12 @@
     counter.style.visibility = score.currentTime >= FIRST_BEAT ? 'visible' : 'hidden';
   }
   (function tick() { updateCounterVisibility(); requestAnimationFrame(tick); })();
+
+  /* ---------- No zooming the page ---------- */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>
+    document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // double-tap zoom is switched off in CSS (touch-action), so quick repeated taps on undo still work
 
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);
