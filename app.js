@@ -233,7 +233,7 @@
 
   function stickerContent(kind) {
     return kind === 'glasses'
-      ? '<img src="assets/glasses.svg" alt="glasses" draggable="false">'
+      ? '<img src="assets/glasses.svg?v=7e78f16d" alt="glasses" draggable="false">'
       : '<span>' + (kind === 'L' ? 'L' : 'R') + '</span>';
   }
   function renderStickers() {

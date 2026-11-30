@@ -10,3 +10,8 @@ iPad prototype of the musician's view (Figma frame "new player display", 834 × 
 Static site, no build step. Served with GitHub Pages from `main`.
 
 Media in `assets/`: `score.mp4` (score with position dots + audio), `counter.mp4` (bar counter, synced, muted). Icons are stand-ins until exported from Figma.
+
+## Updating the site
+
+Before every commit run `python3 tools/stamp.py`. It adds a content fingerprint (`?v=…`) to every file link and
+writes `version.json`, so iPads pick up changes right away instead of showing Safari's saved copy.
