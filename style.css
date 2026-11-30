@@ -81,6 +81,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; }
 
 .title-box {
+  z-index: 1;                 /* its bottom line runs over the top of the oboe box, as in Figma */
   left: 77px; top: 13px; width: 372px; height: 36px;
   border: 1.4px solid #000;
 }
@@ -178,11 +179,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* Hidden-bar state */
 .bar-hidden .topbar { display: none; }
-.show-bar {
+.show-bar {               /* same black tab as the close bar, pinned to the top */
   position: fixed; top: 0; left: 15px; z-index: 11;
-  width: 62px; height: 22px; background: #000; color: #fff;
-  font-size: 14px; line-height: 22px;
+  width: 62px; height: 17px; background: #000;
 }
+.show-bar svg { display: block; }
+
+/* With the bar closed the sheets move up to the top of the screen */
+.bar-hidden .score { padding-top: 0; }
+.bar-hidden .score__ink { top: 0; height: 100%; }
+.bar-hidden .play { top: 0; }
 .show-bar[hidden] { display: none; }
 
 /* ---------- Library drawer ---------- */
