@@ -129,18 +129,52 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   width: 240.57%; height: 100%; max-width: none;
 }
 
-/* Annotation tools */
+/* Annotation tools — a column of boxes under the pencil, same 1.4px black line */
 .tools {
   left: 742px; top: 83px; width: 65px;
   display: flex; flex-direction: column;
+  background: #fff;
+  border: 1.4px solid #000; border-top: 0;
 }
 .tools[hidden] { display: none; }
 .tools button {
   height: 36px; background: #fff;
-  border: 1.4px solid #000; border-top: 0;
+  border: 0; border-bottom: 1.4px solid #000;
   font-size: 15px; letter-spacing: 0.6px;
 }
+.tools button:last-child { border-bottom: 0; }
 .tools button.is-active { background: #000; color: #fff; }
+
+.tools__label {
+  height: 24px; line-height: 25px; text-align: center;
+  font-size: 12px; letter-spacing: 0.6px; opacity: .55;
+  border-bottom: 1.4px solid #000;
+}
+
+/* colour swatches: 2 × 3 grid */
+.tools__grid { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1.4px solid #000; }
+.tools__grid button {
+  height: 32px; display: flex; align-items: center; justify-content: center;
+}
+.tools__grid button:nth-child(odd)  { border-right: 1.4px solid #000; }
+.tools__grid button:nth-last-child(-n+2) { border-bottom: 0; }
+.tools__grid span {
+  width: 16px; height: 16px; background: var(--c);
+  outline: 1.4px solid #000; outline-offset: 0;
+}
+.tools__grid button.is-active { background: #fff; }
+.tools__grid button.is-active span { outline-offset: 3px; }
+
+/* opacity steps: a sample bar in the current colour + the percentage */
+.tools .op { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
+.tools .op i { width: 14px; height: 14px; background: color-mix(in srgb, var(--c, #000) var(--o), #fff); outline: 1px solid #000; }
+.tools .op.is-active i { outline-color: #fff; }
+
+/* while erasing, colour and opacity are not in use */
+.tools.is-erasing .tools__grid,
+.tools.is-erasing .op { opacity: .35; }
+
+.score__ink--live { pointer-events: none !important; }
 
 /* Hidden-bar state */
 .bar-hidden .topbar { display: none; }

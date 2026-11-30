@@ -26,6 +26,7 @@
       <button class="play" id="playBtn" aria-label="Play">
         <span class="play__icon"></span><span class="play__label">tap to play</span>
       </button>
+      <canvas class="score__ink score__ink--live" id="inkLive"></canvas>
       <canvas class="score__ink" id="ink"></canvas>
     </main>
 
@@ -52,9 +53,25 @@
 
       <!-- Annotation tools (shown in edit mode) -->
       <div class="tools" id="tools" hidden>
-        <button data-tool="pen" class="is-active">pen</button>
+        <button data-tool="pen">pen</button>
         <button data-tool="erase">erase</button>
-        <button id="clearBtn">clear</button>
+
+        <p class="tools__label">color</p>
+        <div class="tools__grid">
+          <button data-color="#000000" aria-label="Black"><span style="--c:#000000"></span></button>
+          <button data-color="#e4002b" aria-label="Red"><span style="--c:#e4002b"></span></button>
+          <button data-color="#1a3cff" aria-label="Blue"><span style="--c:#1a3cff"></span></button>
+          <button data-color="#00a35c" aria-label="Green"><span style="--c:#00a35c"></span></button>
+          <button data-color="#ff8a00" aria-label="Orange"><span style="--c:#ff8a00"></span></button>
+          <button data-color="#ffd400" aria-label="Yellow"><span style="--c:#ffd400"></span></button>
+        </div>
+
+        <p class="tools__label">opacity</p>
+        <button data-opacity="1"    class="op"><i style="--o:100%"></i>100</button>
+        <button data-opacity="0.6"  class="op"><i style="--o:60%"></i>60</button>
+        <button data-opacity="0.3"  class="op"><i style="--o:30%"></i>30</button>
+
+        <button id="clearBtn" class="tools__clear">clear</button>
       </div>
     </header>
 

@@ -33,22 +33,34 @@
     $('showBarBtn').hidden = true;
   };
 
-  /* ---------- Annotation (pencil) ---------- */
+  /* ---------- Annotation (pencil) ----------
+     Drawing lives on its own layer above the score video, so the eraser
+     only ever removes annotations — never the printed music. */
   const STORE = 'q.annotations.dvorak8.oboe2';
+  const PREFS = 'q.pen.prefs';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
+  const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
-  let tool = 'pen', drawing = false, last = null, saved = null;
+  const RATIO = 2;
+  let tool = 'pen', color = '#000000', opacity = 1;
+  let drawing = false, last = null, saved = null;
 
   try { saved = localStorage.getItem(STORE); } catch (e) {}
+  try {
+    const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
+    if (pr.color) color = pr.color;
+    if (pr.opacity) opacity = pr.opacity;
+  } catch (e) {}
 
   function resizeInk() {
     const w = canvas.offsetWidth, h = canvas.offsetHeight;
     if (!w || !h) return;
-    const ratio = 2;
-    if (canvas.width === w * ratio && canvas.height === h * ratio) return;
-    const snapshot = canvas.width ? canvas.toDataURL() : saved;
-    canvas.width = w * ratio; canvas.height = h * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (canvas.width === w * RATIO && canvas.height === h * RATIO) return;
+    const snapshot = canvas.width > 300 ? canvas.toDataURL() : saved;
+    for (const c of [canvas, live]) {
+      c.width = w * RATIO; c.height = h * RATIO;
+      c.getContext('2d').setTransform(RATIO, 0, 0, RATIO, 0, 0);
+    }
     if (snapshot) {
       const img = new Image();
       img.onload = () => ctx.drawImage(img, 0, 0, w, h);
@@ -58,6 +70,20 @@
   function save() {
     try { localStorage.setItem(STORE, canvas.toDataURL()); } catch (e) {}
   }
+  function savePrefs() {
+    try { localStorage.setItem(PREFS, JSON.stringify({ color, opacity })); } catch (e) {}
+  }
+
+  // Reflect current choices in the tool column
+  function syncTools() {
+    tools.querySelectorAll('[data-tool]').forEach((x) => x.classList.toggle('is-active', x.dataset.tool === tool));
+    tools.querySelectorAll('[data-color]').forEach((x) => x.classList.toggle('is-active', x.dataset.color === color));
+    tools.querySelectorAll('[data-opacity]').forEach((x) => {
+      x.classList.toggle('is-active', +x.dataset.opacity === opacity);
+      x.style.setProperty('--c', color);
+    });
+    tools.classList.toggle('is-erasing', tool === 'erase');
+  }
 
   editBtn.onclick = () => {
     const on = editBtn.getAttribute('aria-pressed') !== 'true';
@@ -66,15 +92,19 @@
     tools.hidden = !on;
   };
   tools.querySelectorAll('[data-tool]').forEach((b) => {
-    b.onclick = () => {
-      tool = b.dataset.tool;
-      tools.querySelectorAll('[data-tool]').forEach((x) => x.classList.toggle('is-active', x === b));
-    };
+    b.onclick = () => { tool = b.dataset.tool; syncTools(); };
+  });
+  tools.querySelectorAll('[data-color]').forEach((b) => {
+    b.onclick = () => { color = b.dataset.color; tool = 'pen'; savePrefs(); syncTools(); };
+  });
+  tools.querySelectorAll('[data-opacity]').forEach((b) => {
+    b.onclick = () => { opacity = +b.dataset.opacity; tool = 'pen'; savePrefs(); syncTools(); };
   });
   $('clearBtn').onclick = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     save();
   };
+  syncTools();
 
   // Convert a pointer event to canvas coordinates (accounts for zoom)
   function pt(e) {
@@ -85,27 +115,51 @@
       p: e.pressure || 0.5,
     };
   }
+  function segment(c, a, b, width) {
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = width;
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
+    if (tool === 'pen') {
+      // A stroke is drawn opaque on the live layer and shown at the chosen
+      // opacity, so overlapping segments don't build up darker spots.
+      lctx.clearRect(0, 0, live.width, live.height);
+      lctx.strokeStyle = color;
+      live.style.opacity = opacity;
+      segment(lctx, last, { x: last.x + 0.01, y: last.y }, 1.2 + last.p * 2.6);
+    }
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!drawing) return;
     const p = pt(e);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (tool === 'erase') {
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.lineWidth = 22;
-    } else {
+      ctx.globalAlpha = 1;
+      segment(ctx, last, p, 22);
       ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = '#1a3cff';
-      ctx.lineWidth = 1.2 + p.p * 2.6;
+    } else {
+      segment(lctx, last, p, 1.2 + p.p * 2.6);
     }
-    ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
     last = p;
   });
-  const end = () => { if (drawing) { drawing = false; save(); } };
+  const end = () => {
+    if (!drawing) return;
+    drawing = false;
+    if (tool === 'pen') {
+      // Commit the finished stroke onto the annotation layer
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(live, 0, 0);
+      ctx.restore();
+      lctx.clearRect(0, 0, live.width, live.height);
+    }
+    save();
+  };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
