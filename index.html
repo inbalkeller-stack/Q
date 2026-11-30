@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=76a0438f">
+  <link rel="stylesheet" href="style.css?v=2ff48542">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '30de2278';
+    window.Q_BUILD = '2f39944f';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -40,8 +40,8 @@
     <main class="score" id="score">
       <video class="score__img" id="scoreVideo" src="assets/score.mp4?v=0793bd24" poster="assets/score-poster.jpg?v=923cca24"
              playsinline webkit-playsinline preload="auto" aria-label="Dvorak Symphony No. 8 — Oboe II part"></video>
-      <button class="play" id="playBtn" aria-label="Play">
-        <span class="play__icon"></span><span class="play__label">tap to play</span>
+      <button class="play" id="playBtn" aria-label="Double-tap to play or pause">
+        <span class="play__icon"></span><span class="play__label">double-tap to play</span>
       </button>
       <canvas class="score__ink score__ink--live" id="inkLive"></canvas>
       <canvas class="score__ink" id="ink"></canvas>
@@ -64,6 +64,9 @@
         <video id="counterVideo" src="assets/counter.mp4?v=8e5e4282"
                muted playsinline webkit-playsinline preload="auto" aria-label="Bar counter"></video>
       </div>
+
+      <!-- Presentation shortcut: jump past the 27-bar rest to the 2 bars after A -->
+      <button class="skip" id="skipBtn" aria-label="Skip the 27 bars rest, go to A">skip 27 bars &rarr; A</button>
 
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">
         <span class="pencil"><img src="assets/pencil.svg?v=c8111f75" alt="" width="68" height="68"></span>
@@ -129,6 +132,6 @@
     <div class="scrim" id="scrim" hidden></div>
   </div>
 
-  <script src="app.js?v=036c9b31"></script>
+  <script src="app.js?v=824d0a02"></script>
 </body>
 </html>

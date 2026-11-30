@@ -104,6 +104,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .bars-box video { width: 97px; height: 31px; object-fit: contain; flex-shrink: 0; pointer-events: none; background: #fff; }
 
+/* Presentation shortcut, hanging under the bar counter like the oboe box hangs under the title */
+.skip {
+  left: 582px; top: 47px; width: 160px; height: 36px;
+  background: #fff;
+  border: 1.4px solid #000; border-right: 0;
+  font-size: 15px; letter-spacing: 0.6px;
+}
+.skip:active, .skip.is-pressed { background: #000; color: #fff; }
+
 .edit {
   left: 742px; top: 13px; width: 65px; height: 70px;
   border: 1.4px solid #000; background: #fff;

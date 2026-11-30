@@ -385,9 +385,9 @@
 
   function setPlaying(on) {
     document.body.classList.toggle('is-playing', on);
-    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+    playBtn.setAttribute('aria-label', on ? 'Double-tap to pause' : 'Double-tap to play');
   }
-  playBtn.onclick = () => {
+  function togglePlay() {
     if (score.paused) {
       score.play().catch(() => {});
       counter.currentTime = score.currentTime;
@@ -396,7 +396,18 @@
       score.pause();
       counter.pause();
     }
-  };
+  }
+  // Double-tap on the score: pause / play. (Detected by hand — iPad Safari has no reliable dblclick for touch.)
+  let lastTap = { t: 0, x: 0, y: 0 };
+  playBtn.addEventListener('pointerup', (e) => {
+    const now = e.timeStamp;
+    const near = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60;
+    if (now - lastTap.t < 380 && near) { togglePlay(); lastTap.t = 0; }
+    else lastTap = { t: now, x: e.clientX, y: e.clientY };
+  });
+  playBtn.addEventListener('keydown', (e) => {          // keyboard: Enter / Space
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); }
+  });
   score.addEventListener('play', () => setPlaying(true));
   score.addEventListener('pause', () => { counter.pause(); setPlaying(false); });
   score.addEventListener('ended', () => {
@@ -408,6 +419,22 @@
   score.addEventListener('timeupdate', () => {
     if (!score.paused && Math.abs(counter.currentTime - score.currentTime) > 0.15) {
       counter.currentTime = score.currentTime;
+    }
+  });
+
+  /* Presentation: skip the 27-bar rest. Lands on beat 4 of its last bar (64.15s);
+     the red dots then move to the 2 bars after A (64.4s). */
+  const SKIP_TO = 64.15;
+  const skipBtn = $('skipBtn');
+  skipBtn.addEventListener('pointerdown', () => skipBtn.classList.add('is-pressed'));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
+    skipBtn.addEventListener(t, () => setTimeout(() => skipBtn.classList.remove('is-pressed'), 140)));
+  skipBtn.addEventListener('click', () => {
+    score.currentTime = SKIP_TO;
+    counter.currentTime = SKIP_TO;
+    if (score.paused) {
+      score.play().catch(() => {});
+      counter.play().catch(() => {});
     }
   });
 
