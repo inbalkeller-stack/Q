@@ -109,8 +109,38 @@
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
+  /* ---------- Score + counter playback (kept in sync) ---------- */
+  const score = $('scoreVideo'), counter = $('counterVideo'), playBtn = $('playBtn');
+
+  function setPlaying(on) {
+    document.body.classList.toggle('is-playing', on);
+    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
+  playBtn.onclick = () => {
+    if (score.paused) {
+      score.play().catch(() => {});
+      counter.currentTime = score.currentTime;
+      counter.play().catch(() => {});
+    } else {
+      score.pause();
+      counter.pause();
+    }
+  };
+  score.addEventListener('play', () => setPlaying(true));
+  score.addEventListener('pause', () => { counter.pause(); setPlaying(false); });
+  score.addEventListener('ended', () => {
+    counter.pause(); setPlaying(false);
+    score.currentTime = 0; counter.currentTime = 0;
+  });
+  score.addEventListener('seeked', () => { counter.currentTime = score.currentTime; });
+  // Correct drift between the two videos
+  score.addEventListener('timeupdate', () => {
+    if (!score.paused && Math.abs(counter.currentTime - score.currentTime) > 0.15) {
+      counter.currentTime = score.currentTime;
+    }
+  });
+
   /* ---------- Init ---------- */
-  const scoreImg = document.querySelector('.score__img');
-  if (scoreImg.complete) fit(); else scoreImg.addEventListener('load', fit);
+  score.addEventListener('loadedmetadata', fit);
   fit();
 })();

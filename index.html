@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Q">
   <meta name="theme-color" content="#ffffff">
   <title>Q — Player display</title>
+  <link rel="icon" href="assets/pencil.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +21,11 @@
 
     <!-- Score (Figma 1:3) with annotation layer -->
     <main class="score" id="score">
-      <img class="score__img" src="assets/score.png" alt="Dvořák Symphony No. 8 — Oboe II part" draggable="false">
+      <video class="score__img" id="scoreVideo" src="assets/score.mp4" poster="assets/score-poster.jpg"
+             playsinline webkit-playsinline preload="auto" aria-label="Dvorak Symphony No. 8 — Oboe II part"></video>
+      <button class="play" id="playBtn" aria-label="Play">
+        <span class="play__icon"></span><span class="play__label">tap to play</span>
+      </button>
       <canvas class="score__ink" id="ink"></canvas>
     </main>
 
@@ -37,11 +42,12 @@
       <div class="part-box"><p>oboe ||</p></div>
 
       <div class="bars-box">
-        <img src="assets/bars.png" alt="Current bar" width="97" height="31">
+        <video id="counterVideo" src="assets/counter.mp4" poster="assets/counter-poster.jpg"
+               muted playsinline webkit-playsinline preload="auto" aria-label="Bar counter"></video>
       </div>
 
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">
-        <span class="pencil"><img src="assets/pencil.png" alt=""></span>
+        <span class="pencil"><img src="assets/pencil.svg" alt="" width="68" height="68"></span>
       </button>
 
       <!-- Annotation tools (shown in edit mode) -->
