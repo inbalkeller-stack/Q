@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Q">
   <meta name="theme-color" content="#ffffff">
   <title>Q — Player display</title>
-  <link rel="icon" href="assets/pencil.png" type="image/png">
+  <link rel="icon" href="assets/pencil.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -49,19 +49,19 @@
       </div>
 
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">
-        <span class="pencil"><span class="pencil__rot"><span class="pencil__crop"><img src="assets/pencil.png" alt=""></span></span></span>
+        <span class="pencil"><img src="assets/pencil.svg" alt="" width="68" height="68"></span>
       </button>
 
       <!-- Edit panel (shown in edit mode) -->
       <div class="tools" id="tools" hidden>
         <div class="tools__head">
-          <p class="tools__label">Pencil</p>
           <button class="undo" id="undoBtn" aria-label="Undo" disabled>
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
               <path d="M6 9.5H14C16.5 9.5 18.5 11.5 18.5 14C18.5 16.5 16.5 18.5 14 18.5H9" stroke="currentColor" stroke-width="1.6"/>
               <path d="M9.5 5.5L5.5 9.5L9.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter"/>
             </svg>
           </button>
+          <p class="tools__label">Pencil</p>
         </div>
         <div class="brushes" role="radiogroup" aria-label="Brush size">
           <button data-brush="thick" role="radio" aria-label="Thick brush">

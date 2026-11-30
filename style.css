@@ -108,27 +108,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   border: 1.4px solid #000; background: #fff;
 }
 .edit[aria-pressed="true"] { background: #000; }
-.edit[aria-pressed="true"] .pencil__crop img { filter: invert(1); }
+.edit[aria-pressed="true"] .pencil img { filter: invert(1); }
 
-/* Pencil icon (Figma component 1:19): 68x68 clip, 67.77 box, image rotated -44.56deg and cropped */
+/* Pencil icon (Figma instance 1:20 at 741,15, 68x68) */
 .pencil {
   position: absolute; left: -2px; top: 1px;   /* instance at 741,15 vs button at 742,13 */
-  width: 68px; height: 68px; overflow: hidden;
+  width: 68px; height: 68px;
 }
-.pencil__rot {
-  position: absolute; top: 0; left: calc(50% - 0.11px);
-  width: 67.772px; height: 67.767px; transform: translateX(-50%);
-  display: flex; align-items: center; justify-content: center;
-}
-.pencil__crop {
-  position: relative; flex: none;
-  width: 48.148px; height: 47.695px; overflow: hidden;
-  transform: rotate(-44.56deg);
-}
-.pencil__crop img {
-  position: absolute; top: 0; left: -72.05%;
-  width: 240.57%; height: 100%; max-width: none;
-}
+.pencil img { width: 68px; height: 68px; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
    Eczar throughout, 1.4px black lines, every touch target >= 44px. */
@@ -137,17 +124,17 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   padding: 10px 10px 14px;
   background: #fff;
   border: 1.4px solid #000; border-top: 0;
-  display: flex; flex-direction: column; align-items: flex-start;
+  display: flex; flex-direction: column; align-items: center;   /* every element on one centre axis */
 }
 .tools[hidden] { display: none; }
 .tools__label {
   font-size: 20px; line-height: 1; letter-spacing: 0.6px;
-  margin: 6px 0 6px;
+  margin: 6px 0 6px; text-align: center;
 }
 
 /* Header row: "Pencil" + undo */
-.tools__head { width: 128px; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 6px; }
-.tools__head .tools__label { margin: 0 0 2px; }
+.tools__head { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 6px; }
+.tools__head .tools__label { margin: 0; }
 .undo {
   width: 44px; height: 44px;
   border: 1px solid #000; background: #fff; color: #000;
