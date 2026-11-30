@@ -430,21 +430,51 @@
     }
   });
 
-  /* Presentation: skip the 27-bar rest. Lands on beat 4 of its last bar (64.15s);
-     the red dots then move to the 2 bars after A (64.4s). */
-  const SKIP_TO = 64.15;
-  const skipBtn = $('skipBtn');
-  skipBtn.addEventListener('pointerdown', () => skipBtn.classList.add('is-pressed'));
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
-    skipBtn.addEventListener(t, () => setTimeout(() => skipBtn.classList.remove('is-pressed'), 140)));
-  skipBtn.addEventListener('click', () => {
-    score.currentTime = SKIP_TO;
-    counter.currentTime = SKIP_TO;
-    if (score.paused) {
-      score.play().catch(() => {});
-      counter.play().catch(() => {});
-    }
+  /* ---------- Timeline while paused: drag, or step 5 s back / forward ---------- */
+  const seek = $('seek'), seekTrack = $('seekTrack'), seekKnob = $('seekKnob'),
+        seekFill = $('seekFill'), seekTime = $('seekTime');
+  const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  function showSeek() {
+    const started = document.body.classList.contains('has-started');
+    seek.hidden = !(started && score.paused);
+    updateSeek();
+  }
+  function updateSeek() {
+    const d = score.duration || 335, t = score.currentTime;
+    const f = Math.min(1, Math.max(0, t / d));
+    seekKnob.style.left = (f * 100) + '%';
+    seekFill.style.width = (f * 100) + '%';
+    seekTime.textContent = fmt(t) + ' / ' + fmt(d);
+    seekTrack.setAttribute('aria-valuenow', String(Math.round(t)));
+  }
+  function seekTo(t) {
+    const d = score.duration || 335;
+    t = Math.min(d - 0.05, Math.max(0, t));
+    score.currentTime = t;
+    counter.currentTime = t;
+    updateSeek();
+  }
+  function seekFromX(clientX) {
+    const r = seekTrack.getBoundingClientRect();
+    seekTo(((clientX - r.left) / r.width) * (score.duration || 335));
+  }
+  seekTrack.addEventListener('pointerdown', (e) => { seekTrack.setPointerCapture(e.pointerId); seekFromX(e.clientX); });
+  seekTrack.addEventListener('pointermove', (e) => { if (seekTrack.hasPointerCapture(e.pointerId)) seekFromX(e.clientX); });
+  seekTrack.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -5, ArrowRight: 5 }[e.key];
+    if (step) { e.preventDefault(); seekTo(score.currentTime + step); }
   });
+  [['seekBack', -5], ['seekFwd', 5]].forEach(([id, d]) => {
+    const b = $(id);
+    b.addEventListener('pointerdown', () => b.classList.add('is-pressed'));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
+      b.addEventListener(t, () => setTimeout(() => b.classList.remove('is-pressed'), 140)));
+    b.addEventListener('click', () => seekTo(score.currentTime + d));
+  });
+  score.addEventListener('play', showSeek);
+  score.addEventListener('pause', showSeek);
+  score.addEventListener('seeked', updateSeek);
+  score.addEventListener('loadedmetadata', updateSeek);
 
   /* Counter stays empty until the first beat of bar 1 (music starts at 1.6s) */
   const FIRST_BEAT = 1.6;

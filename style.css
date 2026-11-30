@@ -104,15 +104,6 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .bars-box video { width: 97px; height: 31px; object-fit: contain; flex-shrink: 0; pointer-events: none; background: #fff; }
 
-/* Presentation shortcut, hanging under the bar counter like the oboe box hangs under the title */
-.skip {
-  left: 582px; top: 47px; width: 160px; height: 36px;
-  background: #fff;
-  border: 1.4px solid #000; border-right: 0;
-  font-size: 15px; letter-spacing: 0.6px;
-}
-.skip:active, .skip.is-pressed { background: #000; color: #fff; }
-
 .edit {
   left: 742px; top: 13px; width: 65px; height: 70px;
   border: 1.4px solid #000; background: #fff;
@@ -223,6 +214,49 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   font-family: 'Eczar', Georgia, serif; line-height: 1; color: #000;
 }
 .sticker-ghost img { display: block; }
+
+/* ---------- Timeline (shown while paused) ----------
+   Spans the header's grid (x 77 → 807), 1.4px lines, note-head handle. */
+.seek {
+  position: fixed; left: 77px; bottom: 28px; z-index: 12;
+  width: 730px; height: 52px;
+  display: flex; align-items: stretch;
+  background: #fff; border: 1.4px solid #000;
+}
+.seek[hidden] { display: none; }
+.seek__step {
+  width: 52px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #000; background: #fff;
+}
+.seek__step:first-child { border-right: 1.4px solid #000; }
+.seek__step:last-child  { border-left: 1.4px solid #000; }
+.seek__step:active, .seek__step.is-pressed { background: #000; color: #fff; }
+.seek__track {
+  position: relative; flex: 1 1 auto; margin: 0 26px;
+  touch-action: none; cursor: ew-resize;
+}
+.seek__track::before {                 /* the line */
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  border-top: 1.4px solid #000;
+}
+.seek__fill {                          /* played part, slightly heavier */
+  position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px;
+  background: #000; width: 0;
+}
+.seek__knob {
+  position: absolute; top: 50%; left: 0;
+  width: 30px; height: 21px; margin: -10.5px 0 0 -15px;
+  border-radius: 50%; background: #000; border: 2px solid #e0302a;
+  pointer-events: none;
+}
+.seek__track:focus-visible { outline: 2px solid #e0302a; outline-offset: 4px; }
+.seek__time {
+  flex: none; width: 92px;
+  display: flex; align-items: center; justify-content: center;
+  border-left: 1.4px solid #000;
+  font-size: 16px; letter-spacing: 0.6px; font-variant-numeric: tabular-nums;
+}
 
 /* Hidden-bar state */
 .bar-hidden .topbar { display: none; }

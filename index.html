@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=fa1f833f">
+  <link rel="stylesheet" href="style.css?v=3e603b5e">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'f58074b9';
+    window.Q_BUILD = '6d0e75e3';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -65,9 +65,6 @@
                muted playsinline webkit-playsinline preload="auto" aria-label="Bar counter"></video>
       </div>
 
-      <!-- Presentation shortcut: jump past the 27-bar rest to the 2 bars after A -->
-      <button class="skip" id="skipBtn" aria-label="Skip the 27 bars rest, go to A">skip 27 bars &rarr; A</button>
-
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">
         <span class="pencil"><img src="assets/pencil.svg?v=c8111f75" alt="" width="68" height="68"></span>
       </button>
@@ -109,6 +106,22 @@
       </div>
     </header>
 
+    <!-- Timeline: appears while paused (after a double tap) -->
+    <div class="seek" id="seek" hidden>
+      <button class="seek__step" id="seekBack" aria-label="Back 5 seconds">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10.5 3L5.5 8L10.5 13" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+      <div class="seek__track" id="seekTrack" role="slider" tabindex="0" aria-label="Position in the piece"
+           aria-valuemin="0" aria-valuemax="335" aria-valuenow="0">
+        <span class="seek__fill" id="seekFill"></span>
+        <span class="seek__knob" id="seekKnob"></span>
+      </div>
+      <span class="seek__time" id="seekTime">0:00</span>
+      <button class="seek__step" id="seekFwd" aria-label="Forward 5 seconds">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.5 3L10.5 8L5.5 13" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
+
     <button class="show-bar" id="showBarBtn" aria-label="Show top bar" hidden><svg width="62" height="17" viewBox="0 0 62 17" fill="none"><path d="M28 7L31 10L34 7" stroke="white" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
     <!-- Library drawer -->
@@ -127,6 +140,6 @@
     <div class="scrim" id="scrim" hidden></div>
   </div>
 
-  <script src="app.js?v=5e03d75a"></script>
+  <script src="app.js?v=c965913c"></script>
 </body>
 </html>
