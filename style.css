@@ -1,0 +1,149 @@
+/* Design canvas: iPad 11" portrait, 834 × 1194 (Figma frame 1:2).
+   The stage is laid out at 834px and scaled to the screen width by app.js. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; color: #000; }
+body {
+  font-family: 'Eczar', Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+.stage {
+  position: relative;
+  width: 834px;
+  min-height: 1194px;
+  margin: 0 auto;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* ---------- Score ---------- */
+.score {
+  position: relative;
+  width: 958px;
+  margin-left: -67px;        /* Figma: x = -67 */
+  padding-top: 69px;         /* Figma: y = 69 */
+}
+.score__img { width: 958px; height: auto; min-height: 1372px; }
+.score__ink {
+  position: absolute;
+  left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
+  pointer-events: none;
+  touch-action: auto;
+}
+.is-editing .score__ink { pointer-events: auto; touch-action: none; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky;           /* stays put while the score scrolls */
+  top: 0;
+  height: 0;                  /* children are absolutely placed, score sits underneath */
+  z-index: 10;
+}
+.topbar::before {             /* white strip behind the controls */
+  content: '';
+  position: absolute; left: 0; top: 0;
+  width: 834px; height: 13px;
+  background: #fff;
+}
+.topbar > * { position: absolute; }
+
+.library   { left: 15px;  top: 13px; width: 62px; height: 70px; }
+.close-bar { left: 15px;  top: 83px; width: 62px; height: 17px; }
+
+.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; }
+
+.title-box {
+  left: 77px; top: 13px; width: 372px; height: 36px;
+  border: 1.4px solid #000;
+}
+.part-box {
+  left: 77px; top: 47px; width: 125px; height: 36px;
+  border: 1.4px solid #000; border-top: 0;
+}
+.title-box p, .part-box p {
+  font-size: 17.766px; line-height: normal; letter-spacing: 0.7106px;
+  white-space: pre-wrap; word-break: break-word;
+}
+.title-box p { width: 334px; }
+.part-box p  { width: 84px; }
+
+.bars-box {
+  left: 449px; top: 13px; width: 293px; height: 36px;
+  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
+  padding: 10px 0 10px 10px; flex-direction: column;
+}
+.bars-box img { width: 97px; height: 31px; object-fit: contain; flex-shrink: 0; }
+
+.edit {
+  left: 742px; top: 13px; width: 65px; height: 70px;
+  border: 1.4px solid #000; background: #fff;
+}
+.edit[aria-pressed="true"] { background: #000; }
+.edit[aria-pressed="true"] .pencil img { filter: invert(1); }
+
+/* Pencil icon (Figma component 1:19): 68×68 box, image rotated -44.56° and cropped */
+.pencil {
+  position: absolute; left: -2px; top: 1px;   /* instance at 741,15 vs button at 742,13 */
+  width: 68px; height: 68px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.pencil img { /* fallback sizing; the exported icon is pre-composed */
+  width: 68px; height: 68px; object-fit: contain;
+}
+
+/* Annotation tools */
+.tools {
+  left: 742px; top: 83px; width: 65px;
+  display: flex; flex-direction: column;
+}
+.tools[hidden] { display: none; }
+.tools button {
+  height: 36px; background: #fff;
+  border: 1.4px solid #000; border-top: 0;
+  font-size: 15px; letter-spacing: 0.6px;
+}
+.tools button.is-active { background: #000; color: #fff; }
+
+/* Hidden-bar state */
+.bar-hidden .topbar { display: none; }
+.show-bar {
+  position: fixed; top: 0; left: 15px; z-index: 11;
+  width: 62px; height: 22px; background: #000; color: #fff;
+  font-size: 14px; line-height: 22px;
+}
+.show-bar[hidden] { display: none; }
+
+/* ---------- Library drawer ---------- */
+.drawer {
+  position: fixed; top: 0; left: 0; bottom: 0; z-index: 30;
+  width: 320px; background: #fff;
+  border-right: 1.4px solid #000;
+  transform: translateX(-102%);
+  transition: transform .28s ease;
+  padding-top: env(safe-area-inset-top);
+}
+.drawer.is-open { transform: none; }
+.drawer__head {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 70px; margin-top: 13px; padding: 0 20px;
+  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
+  font-size: 22px; letter-spacing: 0.9px;
+}
+.drawer__head button { font-size: 32px; line-height: 1; width: 44px; height: 44px; }
+.drawer__list { list-style: none; }
+.drawer__list li {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 20px; border-bottom: 1.4px solid #000;
+  font-size: 17.766px; letter-spacing: 0.7106px;
+}
+.drawer__list li small { font-size: 15px; opacity: .6; }
+.drawer__list li.is-current { background: #000; color: #fff; }
+.drawer__list li.is-current small { opacity: .8; }
+.scrim { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.15); }
+.scrim[hidden] { display: none; }

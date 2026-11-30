@@ -1,0 +1,9 @@
+{
+  "name": "Q — Orchestra player display",
+  "short_name": "Q",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
