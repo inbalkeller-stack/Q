@@ -128,55 +128,58 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .pencil img { width: 68px; height: 68px; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
-   Eczar throughout, 1.4px black lines, every touch target >= 44px. */
+   Right-aligned to the pencil box (right edge 807), 1.4px black lines,
+   touch targets >= 40px. Layout follows the Figma "edit bar open" frame. */
 .tools {
-  left: 659px; top: 83px; width: 148px;     /* right edge lines up with the pencil box (807) */
-  padding: 10px 10px 14px;
-  background: #fff;
-  border: 1.4px solid #000; border-top: 0;
-  display: flex; flex-direction: column; align-items: center;   /* every element on one centre axis */
+  left: 634px; top: 83px; width: 173px;
+  display: flex; flex-direction: column; align-items: flex-end;
 }
 .tools[hidden] { display: none; }
-.tools__label {
-  font-size: 20px; line-height: 1; letter-spacing: 0.6px;
-  margin: 6px 0 6px; text-align: center;
-}
 
-/* Header row: "Pencil" + undo */
-.tools__head { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 6px; }
-.tools__head .tools__label { margin: 0; }
+/* Undo: small box sitting on the brushes row, right corner */
 .undo {
-  width: 44px; height: 44px;
+  width: 44px; height: 44px; margin-top: -1.4px;      /* shares the pencil box's bottom line */
   border: 1.4px solid #000; background: #fff; color: #000;
-  cursor: pointer;
   display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
 }
-.undo:active, .undo.is-pressed { background: #000; color: #fff; }   /* press feedback (class for iPad) */
-
+.undo:active, .undo.is-pressed { background: #000; color: #fff; }
 
 /* Pencil: two brush sizes */
-.brushes { display: flex; border: 1px solid #000; }
+.brushes { display: flex; width: 173px; margin-top: -1.4px; background: #fff; border: 1.4px solid #000; }
 .brushes button {
-  width: 64px; height: 64px;
+  flex: 1 1 0; height: 90px;
   display: flex; align-items: center; justify-content: center;
   color: #000; background: #fff;
 }
-.brushes button + button { border-left: 1px solid #000; }
+.brushes button + button { border-left: 1.4px solid #000; }
+.brushes button svg { width: 56px; height: 58px; }
 .brushes button.is-active { background: #000; color: #fff; }
 
-/* Opacity: vertical track, light (faint) at the top to dark (full) at the bottom */
+/* Colours + opacity, side by side under the brushes */
+.mix { display: flex; margin-top: -1.4px; }
+
+.swatches {
+  width: 80px; height: 210px;
+  display: grid; grid-template-rows: repeat(5, 1fr);   /* five equal rows */
+  border: 1.4px solid #000; border-right: 0;
+}
+.swatches button { background: var(--c); border-bottom: 1.4px solid #000; }
+.swatches button:last-child { border-bottom: 0; }
+.swatches button.is-active { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px #fff, inset 0 0 0 5.4px #000; }
+
+/* Opacity: vertical track, faint at the top to full at the bottom */
 .opacity {
   position: relative;
-  width: 44px; height: 170px;
-  border: 1px solid #000;
+  width: 48px; height: 210px;
+  border: 1.4px solid #000;
   background: linear-gradient(#f6f6f6, #1c1c1c);
   touch-action: none; cursor: ns-resize;
-  margin-bottom: 18px;
 }
 .opacity__knob {                               /* note-head handle */
   position: absolute; left: 50%; top: 0;
-  width: 38px; height: 27px;
-  margin: -13.5px 0 0 -19px;
+  width: 34px; height: 24px;
+  margin: -12px 0 0 -17px;
   border-radius: 50%;
   background: #000;
   border: 2px solid #e0302a;
@@ -184,25 +187,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .opacity:focus-visible { outline: 2px solid #e0302a; outline-offset: 3px; }
 
-/* Colours */
-.swatches { display: flex; flex-direction: column; border: 1.4px solid #000; margin-bottom: 18px; }
-.swatches button {
-  width: 72px; height: 44px; background: var(--c);
-  border-bottom: 1.4px solid #000;
-}
-.swatches button:last-child { border-bottom: 0; }
-.swatches button.is-active { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px #fff, inset 0 0 0 5.4px #000; }
-
 /* Stickers: drag onto the score */
-.stickers { display: flex; flex-direction: column; border: 1px solid #000; }
+.stickers { display: flex; flex-direction: column; margin-top: 28px; border: 1.4px solid #000; background: #fff; }
 .stickers button {
-  width: 72px; height: 64px; background: #fff;
+  width: 78px; height: 78px; background: #fff;
   display: flex; align-items: center; justify-content: center;
   touch-action: none; cursor: grab;
-  font-size: 26px; line-height: 1;
+  font-size: 30px; line-height: 1;
 }
-.stickers button + button { border-top: 1px solid #000; }
-.stickers img { width: 56px; height: 56px; pointer-events: none; }
+.stickers button + button { border-top: 1.4px solid #000; }
+.stickers img { width: 62px; height: 62px; pointer-events: none; }
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {

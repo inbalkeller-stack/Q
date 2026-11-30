@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2ff48542">
+  <link rel="stylesheet" href="style.css?v=66791e55">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '2f39944f';
+    window.Q_BUILD = '8bc63792';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -74,15 +74,12 @@
 
       <!-- Edit panel (shown in edit mode) -->
       <div class="tools" id="tools" hidden>
-        <div class="tools__head">
-          <button class="undo" id="undoBtn" aria-label="Undo — delete the last drawing">
+        <button class="undo" id="undoBtn" aria-label="Undo — delete the last drawing">
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
               <path d="M6 9.5H14C16.5 9.5 18.5 11.5 18.5 14C18.5 16.5 16.5 18.5 14 18.5H9" stroke="currentColor" stroke-width="1.4"/>
               <path d="M9.5 5.5L5.5 9.5L9.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"/>
             </svg>
           </button>
-          <p class="tools__label">Pencil</p>
-        </div>
         <div class="brushes" role="radiogroup" aria-label="Brush size">
           <button data-brush="thick" role="radio" aria-label="Thick brush">
             <svg width="44" height="46" viewBox="0 0 103 107"><polygon points="51,17 68,32 41,92 23,64" fill="currentColor"/></svg>
@@ -91,21 +88,19 @@
             <svg width="44" height="46" viewBox="0 0 103 107"><line x1="50" y1="35" x2="27" y2="73" stroke="currentColor" stroke-width="3.2"/></svg>
           </button>
         </div>
-
-        <p class="tools__label">Opacity</p>
-        <div class="opacity" id="opacity" role="slider" tabindex="0" aria-label="Opacity"
-             aria-valuemin="10" aria-valuemax="100" aria-valuenow="100">
-          <span class="opacity__knob" id="opacityKnob"></span>
-        </div>
-
-        <div class="swatches" role="radiogroup" aria-label="Colour">
+        <div class="mix">
+          <div class="swatches" role="radiogroup" aria-label="Colour">
           <button data-color="#000000" style="--c:#000000" role="radio" aria-label="Black"></button>
           <button data-color="#ec5b55" style="--c:#ec5b55" role="radio" aria-label="Red"></button>
           <button data-color="#fdf88f" style="--c:#fdf88f" role="radio" aria-label="Yellow"></button>
           <button data-color="#80e6f8" style="--c:#80e6f8" role="radio" aria-label="Blue"></button>
           <button data-color="#ec95f0" style="--c:#ec95f0" role="radio" aria-label="Pink"></button>
         </div>
-
+          <div class="opacity" id="opacity" role="slider" tabindex="0" aria-label="Opacity"
+             aria-valuemin="10" aria-valuemax="100" aria-valuenow="100">
+          <span class="opacity__knob" id="opacityKnob"></span>
+        </div>
+        </div>
         <div class="stickers" aria-label="Stickers — drag onto the score">
           <button data-sticker="glasses" aria-label="Glasses sticker"><img src="assets/glasses.svg?v=7e78f16d" alt="" width="56" height="56" draggable="false"></button>
           <button data-sticker="L" aria-label="L sticker"><span>L</span></button>
