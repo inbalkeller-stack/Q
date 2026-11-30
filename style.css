@@ -31,26 +31,26 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
 
-/* Play / pause control over the score */
+/* Play / pause layer over the score (double-tap anywhere) */
 .play {
   position: absolute; left: 67px; top: 69px;
   width: 834px; height: 1372px;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-  padding-top: 470px; gap: 14px;
-  background: rgba(255,255,255,.55);
+  display: flex; justify-content: center; align-items: flex-start;
+  padding-top: 430px;
+  background: transparent;
   z-index: 2;
-  transition: opacity .2s;
 }
-.play__icon {
-  width: 96px; height: 96px; border: 1.4px solid #000; background: #fff;
-  position: relative;
+/* Start: a note-head oval, shown until the music has started once */
+.start {
+  width: 206px; height: 150px;
+  border-radius: 50%;
+  background: #000; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; letter-spacing: 1.3px; line-height: 1;
+  padding-top: 4px;                     /* optical centring of Eczar */
+  transition: opacity .25s, transform .25s;
 }
-.play__icon::after {
-  content: ''; position: absolute; left: 38px; top: 28px;
-  border-left: 30px solid #000; border-top: 20px solid transparent; border-bottom: 20px solid transparent;
-}
-.play__label { font-size: 17.766px; letter-spacing: 0.7106px; background: #fff; padding: 0 8px; }
-.is-playing .play { opacity: 0; }
+.has-started .start { opacity: 0; transform: scale(.9); pointer-events: none; }
 .is-editing .play { display: none; }
 .score__ink {
   position: absolute;
@@ -173,7 +173,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   position: relative;
   width: 48px; height: 210px;
   border: 1.4px solid #000;
-  background: linear-gradient(#f6f6f6, #1c1c1c);
+  /* tinted with the selected colour: faint at the top, full at the bottom */
+  background: linear-gradient(color-mix(in srgb, var(--c, #000) 6%, #fff), var(--c, #000));
   touch-action: none; cursor: ns-resize;
 }
 .opacity__knob {                               /* note-head handle */

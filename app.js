@@ -140,6 +140,7 @@
     });
     const t = (opacity - MIN_OP) / (1 - MIN_OP);           // 0 = top (faint) … 1 = bottom (full)
     opKnob.style.top = 'calc(15px + ' + t + ' * (100% - 30px))';   // knob stays inside the track
+    opTrack.style.setProperty('--c', color);
     opTrack.setAttribute('aria-valuenow', String(Math.round(opacity * 100)));
   }
 
@@ -385,6 +386,7 @@
 
   function setPlaying(on) {
     document.body.classList.toggle('is-playing', on);
+    if (on) document.body.classList.add('has-started');
     playBtn.setAttribute('aria-label', on ? 'Double-tap to pause' : 'Double-tap to play');
   }
   function togglePlay() {
@@ -399,6 +401,12 @@
   }
   // Double-tap on the score: pause / play. (Detected by hand — iPad Safari has no reliable dblclick for touch.)
   let lastTap = { t: 0, x: 0, y: 0 };
+  // Start: one tap on the oval begins the music the first time
+  $('startBtn').addEventListener('pointerup', (e) => {
+    if (document.body.classList.contains('has-started')) return;
+    e.stopPropagation();
+    togglePlay();
+  });
   playBtn.addEventListener('pointerup', (e) => {
     const now = e.timeStamp;
     const near = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60;

@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=66791e55">
+  <link rel="stylesheet" href="style.css?v=fa1f833f">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '8bc63792';
+    window.Q_BUILD = 'f58074b9';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -41,7 +41,7 @@
       <video class="score__img" id="scoreVideo" src="assets/score.mp4?v=0793bd24" poster="assets/score-poster.jpg?v=923cca24"
              playsinline webkit-playsinline preload="auto" aria-label="Dvorak Symphony No. 8 — Oboe II part"></video>
       <button class="play" id="playBtn" aria-label="Double-tap to play or pause">
-        <span class="play__icon"></span><span class="play__label">double-tap to play</span>
+        <span class="start" id="startBtn">Start</span>
       </button>
       <canvas class="score__ink score__ink--live" id="inkLive"></canvas>
       <canvas class="score__ink" id="ink"></canvas>
@@ -127,6 +127,6 @@
     <div class="scrim" id="scrim" hidden></div>
   </div>
 
-  <script src="app.js?v=824d0a02"></script>
+  <script src="app.js?v=5e03d75a"></script>
 </body>
 </html>
