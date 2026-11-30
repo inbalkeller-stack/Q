@@ -140,6 +140,13 @@
     }
   });
 
+  /* Counter stays empty until the first beat of bar 1 (music starts at 1.6s) */
+  const FIRST_BEAT = 1.6;
+  function updateCounterVisibility() {
+    counter.style.visibility = score.currentTime >= FIRST_BEAT ? 'visible' : 'hidden';
+  }
+  (function tick() { updateCounterVisibility(); requestAnimationFrame(tick); })();
+
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);
   fit();
