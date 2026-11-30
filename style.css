@@ -2,7 +2,7 @@
    The stage is laid out at 834px and scaled to the screen width by app.js. */
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { background: #fff; color: #000; }
+html, body { background: #fff; color: #000; height: 100%; overflow: hidden; }
 body {
   font-family: 'Eczar', Georgia, serif;
   -webkit-tap-highlight-color: transparent;
@@ -13,14 +13,32 @@ body {
 button { touch-action: manipulation; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
+/* Score layer: scrolls vertically; never zooms */
+.scroller {
+  position: fixed; inset: 0;
+  overflow-x: hidden; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+.sizer { position: relative; }                 /* height = scaled stage height (set in app.js) */
 .stage {
-  position: relative;
+  position: absolute; top: 0; left: 0;
   width: 834px;
-  min-height: 1194px;
-  margin: 0 auto;
   background: #fff;
   overflow: hidden;
+  transform-origin: 0 0;                        /* scale set in app.js */
 }
+
+/* UI layer: bar, edit panel, timeline, drawer — fixed above the score, same scale */
+.ui {
+  position: fixed; top: 0; left: 0;
+  width: 834px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.ui > * { pointer-events: auto; }
 
 /* ---------- Score ---------- */
 .score {
@@ -63,7 +81,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* ---------- Top bar ---------- */
 .topbar {
-  position: fixed;            /* stays put while the score scrolls */
+  position: absolute;         /* in the fixed UI layer, so it stays put while the score scrolls */
   top: 0; left: 0;
   width: 834px; height: 0;    /* children are absolutely placed, score sits underneath */
   z-index: 10;
@@ -221,7 +239,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* ---------- Timeline (shown while paused) ----------
    Spans the header's grid (x 77 → 807), 1.4px lines, note-head handle. */
 .seek {
-  position: fixed; left: 77px; bottom: 28px; z-index: 12;
+  position: absolute; left: 77px; bottom: 28px; z-index: 12;
   width: 730px; height: 52px;
   display: flex; align-items: stretch;
   background: #fff; border: 1.4px solid #000;
@@ -264,7 +282,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* Hidden-bar state */
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
-  position: fixed; top: 0; left: 15px; z-index: 11;
+  position: absolute; top: 0; left: 15px; z-index: 11;
   width: 62px; height: 17px; background: #000;
 }
 .show-bar svg { display: block; }
@@ -277,14 +295,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* ---------- Library drawer ---------- */
 .drawer {
-  position: fixed; top: 0; left: 0; bottom: 0; z-index: 30;
+  position: absolute; top: 0; left: 0; bottom: 0; z-index: 30;
   width: 320px; background: #fff;
   border-right: 1.4px solid #000;
   transform: translateX(-102%);
-  transition: transform .28s ease;
+  visibility: hidden;                     /* fully hidden when closed (also in landscape margins) */
+  transition: transform .28s ease, visibility 0s linear .28s;
   padding-top: env(safe-area-inset-top);
 }
-.drawer.is-open { transform: none; }
+.drawer.is-open { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
 .drawer__head {
   display: flex; align-items: center; justify-content: space-between;
   height: 70px; margin-top: 13px; padding: 0 20px;
@@ -301,5 +320,5 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer__list li small { font-size: 15px; opacity: .6; }
 .drawer__list li.is-current { background: #000; color: #fff; }
 .drawer__list li.is-current small { opacity: .8; }
-.scrim { position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.15); }
+.scrim { position: absolute; inset: 0; z-index: 25; background: rgba(0,0,0,.15); }
 .scrim[hidden] { display: none; }

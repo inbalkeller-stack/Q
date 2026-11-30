@@ -1,12 +1,23 @@
 (() => {
   const DESIGN_W = 834;
   const $ = (id) => document.getElementById(id);
-  const stage = $('stage');
+  const DESIGN_H = 1194;
+  const stage = $('stage'), sizer = $('sizer'), ui = $('ui');
+  let Z = 1;   // current scale of the design
 
-  /* ---------- Fit the 834px design to any screen width ---------- */
+  /* ---------- Fit the 834 × 1194 design frame to the screen ----------
+     The whole frame always fits (never bigger), so the sheets are never zoomed in.
+     Scaling uses a transform, which Safari maps touch positions through correctly. */
   function fit() {
-    const s = Math.min(window.innerWidth / DESIGN_W, 2);
-    stage.style.zoom = s;
+    const W = window.innerWidth, H = window.innerHeight;
+    Z = Math.min(W / DESIGN_W, H / DESIGN_H);
+    if (W / DESIGN_W - Z < 0.02) Z = W / DESIGN_W;          // portrait: fill the width exactly
+    const left = Math.max(0, (W - DESIGN_W * Z) / 2);
+    const t = 'translateX(' + left + 'px) scale(' + Z + ')';
+    stage.style.transform = t;
+    ui.style.transform = t;
+    ui.style.height = (H / Z) + 'px';
+    sizer.style.height = (stage.offsetHeight * Z) + 'px';
     resizeInk();
   }
   window.addEventListener('resize', fit);
@@ -27,10 +38,12 @@
   $('closeBarBtn').onclick = () => {
     document.body.classList.add('bar-hidden');
     $('showBarBtn').hidden = false;
+    fit();
   };
   $('showBarBtn').onclick = () => {
     document.body.classList.remove('bar-hidden');
     $('showBarBtn').hidden = true;
+    fit();
   };
 
   /* ---------- Annotation (pencil) ----------
@@ -333,7 +346,7 @@
   document.addEventListener('pointercancel', endGesture, true);
 
   function makeGhost(kind) {
-    const z = parseFloat(stage.style.zoom) || 1;
+    const z = Z;
     const g = document.createElement('div');
     g.className = 'sticker-ghost';
     g.style.fontSize = (30 * z) + 'px';

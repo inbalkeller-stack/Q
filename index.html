@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1f6a47d7">
+  <link rel="stylesheet" href="style.css?v=f132c6fe">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '17d2e217';
+    window.Q_BUILD = '49343199';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -34,9 +34,11 @@
   </script>
 </head>
 <body>
-  <div id="stage" class="stage">
-
-    <!-- Score (Figma 1:3) with annotation layer -->
+  <!-- The score scrolls in its own layer; the bar, edit panel, timeline and drawer sit in a
+       fixed layer above it. Both are 834px wide and scaled with a transform (see fit() in app.js). -->
+  <div class="scroller" id="scroller">
+    <div class="sizer" id="sizer">
+      <div id="stage" class="stage">
     <main class="score" id="score">
       <video class="score__img" id="scoreVideo" src="assets/score.mp4?v=0793bd24" poster="assets/score-poster.jpg?v=923cca24"
              playsinline webkit-playsinline preload="auto" aria-label="Dvorak Symphony No. 8 — Oboe II part"></video>
@@ -47,6 +49,12 @@
       <canvas class="score__ink" id="ink"></canvas>
       <div class="score__stickers" id="stickerLayer"></div>
     </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="ui" id="ui">
+
 
     <!-- Top bar -->
     <header class="topbar" id="topbar">
@@ -140,6 +148,6 @@
     <div class="scrim" id="scrim" hidden></div>
   </div>
 
-  <script src="app.js?v=c965913c"></script>
+  <script src="app.js?v=16fb0597"></script>
 </body>
 </html>
