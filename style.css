@@ -107,16 +107,26 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   border: 1.4px solid #000; background: #fff;
 }
 .edit[aria-pressed="true"] { background: #000; }
-.edit[aria-pressed="true"] .pencil img { filter: invert(1); }
+.edit[aria-pressed="true"] .pencil__crop img { filter: invert(1); }
 
-/* Pencil icon (Figma component 1:19): 68×68 box, image rotated -44.56° and cropped */
+/* Pencil icon (Figma component 1:19): 68x68 clip, 67.77 box, image rotated -44.56deg and cropped */
 .pencil {
   position: absolute; left: -2px; top: 1px;   /* instance at 741,15 vs button at 742,13 */
   width: 68px; height: 68px; overflow: hidden;
+}
+.pencil__rot {
+  position: absolute; top: 0; left: calc(50% - 0.11px);
+  width: 67.772px; height: 67.767px; transform: translateX(-50%);
   display: flex; align-items: center; justify-content: center;
 }
-.pencil img { /* fallback sizing; the exported icon is pre-composed */
-  width: 68px; height: 68px; object-fit: contain;
+.pencil__crop {
+  position: relative; flex: none;
+  width: 48.148px; height: 47.695px; overflow: hidden;
+  transform: rotate(-44.56deg);
+}
+.pencil__crop img {
+  position: absolute; top: 0; left: -72.05%;
+  width: 240.57%; height: 100%; max-width: none;
 }
 
 /* Annotation tools */
