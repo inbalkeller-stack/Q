@@ -533,12 +533,13 @@
     return e;
   };
 
-  // Loading: the Q, oval by oval (top row, around, then the tail)
+  // Loading: the Q, oval by oval (top row, around, then the tail) — quick, with a short hold at the end
+  const Q_STEP = 32, Q_POP = 220, Q_HOLD = 350;
   const qMark = $('qMark');
   D.q.forEach(([cx, cy, rx, ry, rot], i) => {
     const wrap = document.createElementNS(SVGNS, 'g');          // animated wrapper; the oval keeps its tilt
     wrap.appendChild(ellipse(cx.toFixed(1), cy.toFixed(1), rx.toFixed(1), ry.toFixed(1), rot));
-    wrap.style.animationDelay = (i * 55) + 'ms';
+    wrap.style.animationDelay = (i * Q_STEP) + 'ms';
     qMark.appendChild(wrap);
   });
 
@@ -586,7 +587,7 @@
 
   function leave(el, then) {
     el.classList.add('is-leaving');
-    setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 450);
+    setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 300);
   }
   function openPlayer() { screensEl.classList.add('is-done'); }
   function showChoose() {
@@ -616,8 +617,16 @@
     const remembered = store.get(REMEMBER) === '1' && D.panels[store.get(PICK)];
     leave(loadScreen, remembered ? openPlayer : () => { showChoose(); });
   }
-  requestAnimationFrame(() => qMark.classList.add('is-playing'));
-  setTimeout(afterLoad, D.q.length * 55 + 1300);
+  // start once the page (and its font) is ready, so the animation is seen from its first oval
+  function startLoad() {
+    if (qMark.classList.contains('is-playing')) return;
+    requestAnimationFrame(() => {
+      qMark.classList.add('is-playing');
+      setTimeout(afterLoad, (D.q.length - 1) * Q_STEP + Q_POP + Q_HOLD);
+    });
+  }
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startLoad);
+  setTimeout(startLoad, 800);                         // never wait longer than this
   loadScreen.addEventListener('click', afterLoad);
 
   /* ---------- Init ---------- */
