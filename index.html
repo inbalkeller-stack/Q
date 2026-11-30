@@ -54,7 +54,15 @@
 
       <!-- Edit panel (shown in edit mode) -->
       <div class="tools" id="tools" hidden>
-        <p class="tools__label">Pencil</p>
+        <div class="tools__head">
+          <p class="tools__label">Pencil</p>
+          <button class="undo" id="undoBtn" aria-label="Undo" disabled>
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M6 9.5H14C16.5 9.5 18.5 11.5 18.5 14C18.5 16.5 16.5 18.5 14 18.5H9" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M9.5 5.5L5.5 9.5L9.5 13.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter"/>
+            </svg>
+          </button>
+        </div>
         <div class="brushes" role="radiogroup" aria-label="Brush size">
           <button data-brush="thick" role="radio" aria-label="Thick brush">
             <svg width="44" height="46" viewBox="0 0 103 107"><polygon points="51,17 68,32 41,92 23,64" fill="currentColor"/></svg>

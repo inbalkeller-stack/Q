@@ -145,6 +145,17 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   margin: 6px 0 6px;
 }
 
+/* Header row: "Pencil" + undo */
+.tools__head { width: 128px; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 6px; }
+.tools__head .tools__label { margin: 0 0 2px; }
+.undo {
+  width: 44px; height: 44px;
+  border: 1px solid #000; background: #fff; color: #000;
+  display: flex; align-items: center; justify-content: center;
+}
+.undo:active:not(:disabled) { background: #000; color: #fff; }
+.undo:disabled { opacity: .3; cursor: default; }
+
 /* Pencil: two brush sizes */
 .brushes { display: flex; border: 1px solid #000; }
 .brushes button {

@@ -45,6 +45,7 @@
   const MIN_OP = 0.1;
   let brush = 'thin', color = '#000000', opacity = 1;
   let drawing = false, last = null, saved = null;
+  let stickers = [];
 
   try { saved = localStorage.getItem(STORE); } catch (e) {}
   try {
@@ -72,6 +73,32 @@
   function save() {
     try { localStorage.setItem(STORE, canvas.toDataURL()); } catch (e) {}
   }
+  /* Undo: a snapshot of ink + stickers is taken before every change */
+  const undoBtn = $('undoBtn');
+  const history = [];
+  const HISTORY_MAX = 30;
+  function remember() {
+    history.push({ ink: canvas.toDataURL(), stickers: JSON.stringify(stickers) });
+    if (history.length > HISTORY_MAX) history.shift();
+    undoBtn.disabled = false;
+  }
+  undoBtn.onclick = () => {
+    const prev = history.pop();
+    undoBtn.disabled = history.length === 0;
+    if (!prev) return;
+    const img = new Image();
+    img.onload = () => {
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
+      save();
+    };
+    img.src = prev.ink;
+    stickers = JSON.parse(prev.stickers);
+    saveStickers(); renderStickers();
+  };
+
   function savePrefs() {
     try { localStorage.setItem(PREFS, JSON.stringify({ brush, color, opacity })); } catch (e) {}
   }
@@ -151,6 +178,7 @@
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;
+    remember();
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
     // Draw opaque on the live layer, shown at the chosen opacity,
@@ -185,7 +213,6 @@
      Drag a placed sticker to move it; drop it back on the panel (or off the score) to remove it. */
   const STICKERS = 'q.stickers.dvorak8.oboe2';
   const layer = $('stickerLayer');
-  let stickers = [];
   try { stickers = JSON.parse(localStorage.getItem(STICKERS) || '[]'); } catch (e) {}
   const saveStickers = () => { try { localStorage.setItem(STICKERS, JSON.stringify(stickers)); } catch (e) {} };
 
@@ -238,6 +265,7 @@
       const overUI = [...document.querySelectorAll('.topbar > *')]
         .some((el) => el.offsetParent !== null && local(el, ev.clientX, ev.clientY).inside);
       const keep = p.inside && !overUI && ev.type === 'pointerup';
+      if (index != null || keep) remember();
       if (index != null) {
         if (keep) { stickers[index].x = Math.round(p.x); stickers[index].y = Math.round(p.y); }
         else stickers.splice(index, 1);          // dropped back on the panel / off the score: remove
