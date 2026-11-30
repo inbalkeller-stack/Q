@@ -141,7 +141,18 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-.undo:active { background: #000; color: #fff; }   /* press feedback */
+.undo:active, .undo.is-pressed { background: #000; color: #fff; }   /* press feedback (class for iPad) */
+
+/* Confirmation note, beside the undo button */
+.toast {
+  left: 520px; top: 93px;               /* just left of the panel, level with undo */
+  min-width: 128px; height: 44px; padding: 0 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff; border: 1.4px solid #000;
+  font-size: 16px; letter-spacing: 0.6px; white-space: nowrap;
+  z-index: 3;
+}
+.toast[hidden] { display: none; }
 
 /* Pencil: two brush sizes */
 .brushes { display: flex; border: 1px solid #000; }

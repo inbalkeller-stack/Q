@@ -36,7 +36,9 @@
   /* ---------- Annotation (pencil) ----------
      Drawing lives on its own layer above the score video, so it never
      touches the printed music. */
-  const STORE = 'q.annotations.dvorak8.oboe2';
+  // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
+  // Bumping the key also starts everyone over with a clean page.
+  const STORE = 'q.marks.v3.dvorak8.oboe2';
   const PREFS = 'q.pen.prefs.v2';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
@@ -44,10 +46,15 @@
   const RATIO = 2;
   const MIN_OP = 0.1;
   let brush = 'thin', color = '#000000', opacity = 1;
-  let drawing = false, last = null, saved = null;
-  let stickers = [];
+  let drawing = false, last = null, current = null;
+  // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
+  let strokes = [], stickers = [], ops = [];
 
-  try { saved = localStorage.getItem(STORE); } catch (e) {}
+  try {
+    ['q.annotations.dvorak8.oboe2', 'q.stickers.dvorak8.oboe2'].forEach((k) => localStorage.removeItem(k));
+    const m = JSON.parse(localStorage.getItem(STORE) || '{}');
+    strokes = m.strokes || []; stickers = m.stickers || []; ops = m.ops || [];
+  } catch (e) {}
   try {
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
     if (pr.brush) brush = pr.brush;
@@ -55,46 +62,65 @@
     if (pr.opacity) opacity = pr.opacity;
   } catch (e) {}
 
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ strokes, stickers, ops: ops.slice(-200) })); } catch (e) {}
+  }
+  const saveStickers = save;
+
+  function segment(c, a, b, w) {
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = w;
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+  }
+  // Paint one stroke: opaque on the scratch layer, then onto the ink at its opacity
+  function paintStroke(st) {
+    lctx.clearRect(0, 0, live.width, live.height);
+    lctx.strokeStyle = st.c;
+    const P = st.p;
+    segment(lctx, P[0], [P[0][0] + 0.01, P[0][1]], P[0][2]);
+    for (let i = 1; i < P.length; i++) segment(lctx, P[i - 1], P[i], P[i][2]);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = st.o; ctx.drawImage(live, 0, 0);
+    ctx.restore();
+    lctx.clearRect(0, 0, live.width, live.height);
+  }
+  function redraw() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    strokes.forEach(paintStroke);
+  }
+
   function resizeInk() {
     const w = canvas.offsetWidth, h = canvas.offsetHeight;
     if (!w || !h) return;
     if (canvas.width === w * RATIO && canvas.height === h * RATIO) return;
-    const snapshot = canvas.width > 300 ? canvas.toDataURL() : saved;
     for (const c of [canvas, live]) {
       c.width = w * RATIO; c.height = h * RATIO;
       c.getContext('2d').setTransform(RATIO, 0, 0, RATIO, 0, 0);
     }
-    if (snapshot) {
-      const img = new Image();
-      img.onload = () => ctx.drawImage(img, 0, 0, w, h);
-      img.src = snapshot;
-    }
+    redraw();
   }
-  function save() {
-    try { localStorage.setItem(STORE, canvas.toDataURL()); } catch (e) {}
+
+  /* Undo: removes the last stroke, or reverses the last sticker change */
+  const undoBtn = $('undoBtn'), toast = $('toast');
+  let toastTimer = null;
+  function showToast(text) {
+    toast.textContent = text;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 1200);
   }
-  /* Undo: a snapshot of ink + stickers is taken before every change */
-  const undoBtn = $('undoBtn');
-  const history = [];
-  const HISTORY_MAX = 30;
-  function remember() {
-    history.push({ ink: canvas.toDataURL(), stickers: JSON.stringify(stickers) });
-    if (history.length > HISTORY_MAX) history.shift();
-  }
+  function remember(op) { ops.push(op); }
+  undoBtn.addEventListener('pointerdown', () => undoBtn.classList.add('is-pressed'));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
+    undoBtn.addEventListener(t, () => setTimeout(() => undoBtn.classList.remove('is-pressed'), 120)));
   undoBtn.onclick = () => {
-    const prev = history.pop();
-    if (!prev) return;
-    const img = new Image();
-    img.onload = () => {
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(img, 0, 0);
-      ctx.restore();
-      save();
-    };
-    img.src = prev.ink;
-    stickers = JSON.parse(prev.stickers);
-    saveStickers(); renderStickers();
+    const op = ops.pop();
+    if (!op) { showToast('nothing to undo'); return; }
+    if (op.t === 'stroke') { strokes.pop(); redraw(); }
+    else if (op.t === 'stickers') { stickers = op.prev; renderStickers(); }
+    save();
+    showToast('undone');
   };
 
   function savePrefs() {
@@ -165,42 +191,36 @@
   }
   function pt(e) {
     const p = local(canvas, e.clientX, e.clientY);
-    p.p = e.pressure || 0.5;
-    return p;
-  }
-  const width = (p) => brush === 'thick' ? 7 + p.p * 3 : 1.2 + p.p * 1.6;
-  function segment(c, a, b, w) {
-    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = w;
-    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+    const pr = e.pressure || 0.5;
+    const w = brush === 'thick' ? 7 + pr * 3 : 1.2 + pr * 1.6;
+    return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
 
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;
-    remember();
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
-    // Draw opaque on the live layer, shown at the chosen opacity,
-    // so overlapping segments don't build up darker spots.
+    current = { c: color, o: opacity, p: [last] };
+    // Live preview: opaque on the scratch layer, shown at the chosen opacity
     lctx.clearRect(0, 0, live.width, live.height);
     lctx.strokeStyle = color;
     live.style.opacity = opacity;
-    segment(lctx, last, { x: last.x + 0.01, y: last.y }, width(last));
+    segment(lctx, last, [last[0] + 0.01, last[1]], last[2]);
   });
   canvas.addEventListener('pointermove', (e) => {
     if (!drawing) return;
     const p = pt(e);
-    segment(lctx, last, p, width(p));
+    segment(lctx, last, p, p[2]);
+    current.p.push(p);
     last = p;
   });
   const end = () => {
     if (!drawing) return;
     drawing = false;
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalAlpha = opacity;
-    ctx.drawImage(live, 0, 0);
-    ctx.restore();
-    lctx.clearRect(0, 0, live.width, live.height);
+    live.style.opacity = 1;
+    strokes.push(current); current = null;
+    remember({ t: 'stroke' });
+    paintStroke(strokes[strokes.length - 1]);
     save();
   };
   canvas.addEventListener('pointerup', end);
@@ -209,10 +229,7 @@
   /* ---------- Stickers: glasses, L, R ----------
      Drag from the panel onto the score; they stick to the music and scroll with it.
      Drag a placed sticker to move it; drop it back on the panel (or off the score) to remove it. */
-  const STICKERS = 'q.stickers.dvorak8.oboe2';
   const layer = $('stickerLayer');
-  try { stickers = JSON.parse(localStorage.getItem(STICKERS) || '[]'); } catch (e) {}
-  const saveStickers = () => { try { localStorage.setItem(STICKERS, JSON.stringify(stickers)); } catch (e) {} };
 
   function stickerContent(kind) {
     return kind === 'glasses'
@@ -263,7 +280,7 @@
       const overUI = [...document.querySelectorAll('.topbar > *')]
         .some((el) => el.offsetParent !== null && local(el, ev.clientX, ev.clientY).inside);
       const keep = p.inside && !overUI && ev.type === 'pointerup';
-      if (index != null || keep) remember();
+      if (index != null || keep) remember({ t: 'stickers', prev: stickers.map((x) => ({ ...x })) });
       if (index != null) {
         if (keep) { stickers[index].x = Math.round(p.x); stickers[index].y = Math.round(p.y); }
         else stickers.splice(index, 1);          // dropped back on the panel / off the score: remove
