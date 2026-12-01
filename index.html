@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=63cd08cf">
+  <link rel="stylesheet" href="style.css?v=76ebb3c3">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'ded96dce';
+    window.Q_BUILD = 'bc9a6926';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -158,17 +158,20 @@
     <section class="screen screen--choose" id="chooseScreen" aria-label="Choose your instrument" hidden>
       <h1 class="choose__title">choose your wind.</h1>
       <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-label="Instruments"></svg>
-      <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false">
-        <span class="remember__box" aria-hidden="true">
-          <svg width="50" height="50" viewBox="0 0 50 50"><path class="remember__tick" d="M12 24L21 34L38 14" stroke="#000" stroke-width="2.4" fill="none"/></svg>
-        </span>
-        <span class="remember__label">remember me</span>
-      </button>
-      <button class="next" id="nextBtn" disabled>NEXT</button>
+      <!-- bottom row: centred in the space between the panels and the visible bottom of the screen -->
+      <div class="choose__bottom">
+        <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false">
+          <span class="remember__box" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 34 34"><path class="remember__tick" d="M8 16.5L14.5 23.5L26 9.5" stroke="#000" stroke-width="1.8" fill="none"/></svg>
+          </span>
+          <span class="remember__label">remember me</span>
+        </button>
+        <button class="next" id="nextBtn" disabled>NEXT</button>
+      </div>
     </section>
   </div>
 
   <script src="screens-data.js?v=9f5fdcd2"></script>
-  <script src="app.js?v=ed72226d"></script>
+  <script src="app.js?v=729bbe9f"></script>
 </body>
 </html>

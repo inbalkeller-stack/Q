@@ -29,6 +29,7 @@
       screensEl.style.transform = t;
     }
     ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
+    screensEl.style.setProperty('--vis', Math.min(1194, H / Z) + 'px');   // visible part of the start-up screens
     sizer.style.height = (stage.offsetHeight * Z) + 'px';
     resizeInk();
   }
@@ -564,8 +565,24 @@
     icon.setAttribute('class', 'icon');
     icon.dataset.instrument = name;
     icon.setAttribute('transform', 'translate(' + ic.box[0] + ' ' + ic.box[1] + ')');
-    ic.ovals.split(';').forEach((o) => { const [x, y, a, b, r] = o.split(','); icon.appendChild(ellipse(x, y, a, b, +r)); });
+    let minY = 1e9, minX = 1e9, maxX = -1e9;
+    ic.ovals.split(';').forEach((o) => {
+      const [x, y, a, b, r] = o.split(',');
+      const dot = document.createElementNS(SVGNS, 'g');               // wrapper, animated by the fly-in
+      dot.appendChild(ellipse(x, y, a, b, +r));
+      dot.dataset.ax = ic.box[0] + +x;                                // final position in the frame
+      icon.appendChild(dot);
+      minY = Math.min(minY, +y - 3); minX = Math.min(minX, +x); maxX = Math.max(maxX, +x);
+    });
     iconLayer.appendChild(icon);
+    // the instrument's name, shown above it when selected
+    const label = document.createElementNS(SVGNS, 'text');
+    label.setAttribute('class', 'name');
+    label.dataset.instrument = name;
+    label.setAttribute('x', (ic.box[0] + (minX + maxX) / 2).toFixed(1));
+    label.setAttribute('y', (ic.box[1] + minY - 14).toFixed(1));
+    label.textContent = name;
+    iconLayer.appendChild(label);
   });
   const lines = document.createElementNS(SVGNS, 'path');
   lines.setAttribute('d', D.lines); lines.setAttribute('class', 'lines');
@@ -590,10 +607,26 @@
     setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 300);
   }
   function openPlayer() { screensEl.classList.add('is-done'); }
+  // Entrance: every dot flies in from the left or right edge of the screen to its place
+  function flyIn() {
+    if (!Element.prototype.animate) return;
+    const dots = field.querySelectorAll('.icon > g');
+    dots.forEach((dot) => {
+      const ax = +dot.dataset.ax;
+      const fromLeft = Math.random() < (ax < 417 ? 0.75 : 0.25);     // mostly from the nearer side
+      const dx = fromLeft ? -(ax + 20 + Math.random() * 160) : (834 - ax) + 20 + Math.random() * 160;
+      const dy = (Math.random() - 0.5) * 260;
+      dot.animate(
+        [{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }, { offset: 0.25, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }],
+        { duration: 750 + Math.random() * 350, delay: Math.random() * 300, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }
+      );
+    });
+  }
   function showChoose() {
     screensEl.classList.remove('is-done');
     loadScreen.hidden = true;
     chooseScreen.hidden = false;
+    flyIn();
     rememberBtn.setAttribute('aria-checked', store.get(REMEMBER) === '1' ? 'true' : 'false');
     const prev = store.get(PICK);
     if (prev && D.panels[prev]) select(prev);

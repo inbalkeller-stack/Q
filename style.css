@@ -364,22 +364,29 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__field .panel.is-selected { fill: #000; }
 .choose__field .icon.is-selected { fill: #fff; }
 
-.remember {
-  position: absolute; left: 128px; top: 932px; height: 63px;     /* Figma: checkbox 128,941 · text frame 181,932 */
-  display: flex; align-items: center; gap: 14px;
-  background: none; padding: 0;
+/* Bottom row. Golden ratio from the title (34px):
+   text 34 / φ = 21px · checkbox 21 × φ = 34px · gap 21 / φ = 13px. */
+.choose__bottom {
+  position: absolute; left: 0; right: 0;
+  top: calc((888px + var(--vis, 1194px)) / 2);      /* centre of the free space under the panels */
+  transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center; gap: 89px;
 }
-.remember__box { width: 50px; height: 50px; margin-top: 4px; border: 0.6px solid #000; background: #fff; }
-.remember__box svg { display: block; }
+.remember {
+  display: flex; align-items: center; gap: 13px;
+  background: none; padding: 5px 0; position: relative;
+}
+.remember__box { width: 34px; height: 34px; border: 0.6px solid #000; background: #fff; flex: none; }
+.remember__box svg { display: block; width: 34px; height: 34px; }
 .remember__tick { opacity: 0; }
 .remember[aria-checked="true"] .remember__tick { opacity: 1; }
-.remember__label { font-size: 24px; letter-spacing: 0.96px; position: relative; top: -2px; }
-
+.remember__label, .next { font-size: 21px; letter-spacing: 0.84px; line-height: 1; }
+.remember__label { padding-top: 3px; }               /* optical centring of Eczar */
 .next {
-  position: absolute; left: 539px; top: 941px; width: 105px; height: 50px;
-  border: 1px solid #000; background: #fff;
-  font-size: 24px; letter-spacing: 0.96px; padding-top: 3px;
+  height: 34px; padding: 3px 21px 0;
+  border: 1px solid #000; background: #fff; position: relative;
 }
+.remember::after, .next::after { content: ''; position: absolute; inset: -5px; }   /* 44px touch targets */
 .next:disabled { opacity: .3; cursor: default; }
 .next:not(:disabled):active { background: #000; color: #fff; }
 
@@ -390,3 +397,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__change:active { background: #000; color: #fff; }
+
+/* instrument name: white on the black selection, above the icon */
+.choose__field .name {
+  font-family: 'Eczar', Georgia, serif; font-size: 21px; letter-spacing: 0.84px;
+  fill: #fff; text-anchor: middle; opacity: 0; pointer-events: none;
+  transition: opacity .2s ease;
+}
+.choose__field .name.is-selected { opacity: 1; }
