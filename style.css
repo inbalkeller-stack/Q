@@ -337,13 +337,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .screen {
   position: absolute; inset: 0;
   background: #fff;
-  border: 1px solid #000;                /* the frame's black outline */
   transition: opacity .3s ease;
+}
+.screen::after {                         /* the frame's black outline, drawn above the video */
+  content: ''; position: absolute; inset: 0; border: 1px solid #000; pointer-events: none; z-index: 5;
 }
 .screen[hidden] { display: none; }
 .screen.is-leaving { opacity: 0; pointer-events: none; }
 
-/* loading: the Q's ovals appear one after another */
+/* loading: the Q_dots_to_serif video, placed like the Figma layer */
+.qvideo {
+  position: absolute; left: -40px; top: 150px; width: 942px; height: 718px;
+  object-fit: cover; background: #fff; pointer-events: none;
+}
+.qvideo[hidden], .qmark[hidden] { display: none; }
+
+/* backup: the Q's ovals appear one after another */
 .qmark > g { opacity: 0; transform-box: fill-box; transform-origin: center; }
 .qmark.is-playing > g { animation: q-pop .16s cubic-bezier(.2, .9, .3, 1.3) forwards; }
 .qmark.is-complete > g { animation: none; opacity: 1; transform: none; }   /* the finished logo, always whole */

@@ -656,20 +656,28 @@
     leave(loadScreen, remembered ? openPlayer : () => { showChoose(); });
   }
   // start once the page (and its font) is ready, so the animation is seen from its first oval
-  // Move on only after the LAST oval has really appeared (the iPad can lag behind timers while
-  // the music video loads), then hold the finished logo for a moment.
-  function startLoad() {
+  // Loading: play the Q_dots_to_serif video (fast cut, ends on the serif Q) and move on when it ends.
+  // If it can't play (e.g. the browser blocks it), fall back to the Q of dots built from ovals.
+  const qVideo = $('qVideo');
+  function startDots() {
     if (qMark.classList.contains('is-playing')) return;
+    qVideo.hidden = true; qMark.removeAttribute('hidden');   // (SVG: use the attribute)
     const last = qMark.lastElementChild;
     let held = false;
     const hold = () => { if (held) return; held = true; qMark.classList.add('is-complete'); setTimeout(afterLoad, Q_HOLD); };
     last.addEventListener('animationend', hold, { once: true });
-    setTimeout(hold, (D.q.length - 1) * Q_STEP + Q_POP + 2500);   // safety net if no animation runs
+    setTimeout(hold, (D.q.length - 1) * Q_STEP + Q_POP + 2500);
     requestAnimationFrame(() => qMark.classList.add('is-playing'));
   }
-  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startLoad);
-  setTimeout(startLoad, 800);                         // never wait longer than this
-  loadScreen.addEventListener('click', () => { qMark.classList.add('is-complete'); afterLoad(); });
+  qVideo.addEventListener('ended', afterLoad);
+  qVideo.addEventListener('error', startDots);
+  let videoStarted = false;
+  qVideo.addEventListener('playing', () => { videoStarted = true; });
+  const p = qVideo.play();
+  if (p && p.catch) p.catch(startDots);
+  setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 2500);   // never stuck on a blank screen
+  setTimeout(() => { if (!loadDone) afterLoad(); }, 9000);                    // absolute safety net
+  loadScreen.addEventListener('click', () => { qMark.classList.add('is-complete'); try { qVideo.pause(); } catch (e) {} afterLoad(); });
 
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);

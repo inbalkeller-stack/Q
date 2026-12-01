@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=76ebb3c3">
+  <link rel="stylesheet" href="style.css?v=ad861953">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '2abe6492';
+    window.Q_BUILD = '902d38ee';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -152,7 +152,11 @@
   <!-- Start-up screens: loading (Q) → choose your wind → player. Same 834 × 1194 frame and scale. -->
   <div class="screens" id="screens">
     <section class="screen screen--load" id="loadScreen" aria-label="Loading">
-      <svg class="qmark" id="qMark" width="834" height="1194" viewBox="0 0 834 1194" aria-hidden="true"></svg>
+      <!-- Q_dots_to_serif (fast cut): dots → serif Q. Figma layer: x -40, y 150, 942 × 718 -->
+      <video class="qvideo" id="qVideo" src="assets/q-intro.mp4?v=148ab816" poster="assets/q-intro-poster.jpg?v=53654e18"
+             muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
+      <!-- backup if the video can't play: the Q of dots, oval by oval -->
+      <svg class="qmark" id="qMark" width="834" height="1194" viewBox="0 0 834 1194" aria-hidden="true" hidden></svg>
     </section>
 
     <section class="screen screen--choose" id="chooseScreen" aria-label="Choose your instrument" hidden>
@@ -172,6 +176,6 @@
   </div>
 
   <script src="screens-data.js?v=9f5fdcd2"></script>
-  <script src="app.js?v=9b738b0f"></script>
+  <script src="app.js?v=ff3a1900"></script>
 </body>
 </html>
