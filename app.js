@@ -575,13 +575,13 @@
       minY = Math.min(minY, +y - 3); minX = Math.min(minX, +x); maxX = Math.max(maxX, +x);
     });
     iconLayer.appendChild(icon);
-    // the instrument's name, shown above it when selected
-    const label = document.createElementNS(SVGNS, 'text');
+    // the instrument's name (Figma text box), shown only when it is selected
+    const nm = D.names[name], label = document.createElementNS(SVGNS, 'text');
     label.setAttribute('class', 'name');
     label.dataset.instrument = name;
-    label.setAttribute('x', (ic.box[0] + (minX + maxX) / 2).toFixed(1));
-    label.setAttribute('y', (ic.box[1] + minY - 14).toFixed(1));
-    label.textContent = name;
+    label.setAttribute('x', (nm.box[0] + nm.box[2] / 2).toFixed(1));
+    label.setAttribute('y', (nm.box[1] + 37 / 2).toFixed(1));
+    label.textContent = nm.text;
     iconLayer.appendChild(label);
   });
   const lines = document.createElementNS(SVGNS, 'path');

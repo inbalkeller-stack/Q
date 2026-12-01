@@ -1,3 +1,13 @@
+/* Eczar, served with the site (OFL licence: assets/fonts/Eczar-OFL.txt).
+   Variable font, weights 400–800, Latin subset. */
+@font-face {
+  font-family: 'Eczar';
+  src: url('assets/fonts/eczar-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Design canvas: iPad 11" portrait, 834 × 1194 (Figma frame 1:2).
    The stage is laid out at 834px and scaled to the screen width by app.js. */
 
@@ -368,10 +378,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 @keyframes q-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 
 /* choose your wind */
-.choose__title {
-  position: absolute; left: 0; right: 0; top: 108px;
-  font-weight: 600; font-size: 34px; letter-spacing: 1.36px; line-height: 60px;
-  text-align: center;
+.choose__title {                       /* Figma: x 151, y 93, 532 × 107 · Eczar SemiBold 60 / 2.4 */
+  position: absolute; left: 0; right: 0; top: 93px; height: 107px;
+  font-weight: 600; font-size: 60px; letter-spacing: 2.4px; line-height: 107px;
+  text-align: center; white-space: nowrap;
 }
 .choose__field { position: absolute; left: 0; top: 0; }
 .choose__field .panel { fill: #fff; cursor: pointer; transition: fill .15s; }
@@ -382,29 +392,29 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__field .panel.is-selected { fill: #000; }
 .choose__field .icon.is-selected { fill: #fff; }
 
-/* Bottom row. Golden ratio from the title (34px):
-   text 34 / φ = 21px · checkbox 21 × φ = 34px · gap 21 / φ = 13px. */
-.choose__bottom {
-  position: absolute; left: 0; right: 0;
-  top: calc((888px + var(--vis, 1194px)) / 2);      /* centre of the free space under the panels */
-  transform: translateY(-50%);
-  display: flex; align-items: center; justify-content: center; gap: 89px;
-}
+/* Bottom row, as placed in Figma:
+   checkbox 190,963 · 50×50 · 0.6 line   |   "remember me" Eczar 21 / 0.84, centred on x 319.5, y 988.5
+   NEXT 539,963 · 105×50 · 0.4 line · Eczar 24 / 0.96 */
+.choose__bottom { position: absolute; inset: 0; pointer-events: none; }
+.choose__bottom > * { pointer-events: auto; }
 .remember {
-  display: flex; align-items: center; gap: 13px;
-  background: none; padding: 5px 0; position: relative;
+  position: absolute; left: 190px; top: 963px; width: 260px; height: 50px;
+  background: none; padding: 0; text-align: left;
 }
-.remember__box { width: 34px; height: 34px; border: 0.6px solid #000; background: #fff; flex: none; }
-.remember__box svg { display: block; width: 34px; height: 34px; }
+.remember__box { position: absolute; left: 0; top: 0; width: 50px; height: 50px; border: 0.6px solid #000; background: #fff; }
+.remember__box svg { display: block; width: 50px; height: 50px; }
 .remember__tick { opacity: 0; }
 .remember[aria-checked="true"] .remember__tick { opacity: 1; }
-.remember__label, .next { font-size: 21px; letter-spacing: 0.84px; line-height: 1; }
-.remember__label { padding-top: 3px; }               /* optical centring of Eczar */
-.next {
-  height: 34px; padding: 3px 21px 0;
-  border: 1px solid #000; background: #fff; position: relative;
+.remember__label {
+  position: absolute; left: 129.5px; top: 25.5px; transform: translate(-50%, -50%);
+  font-size: 21px; letter-spacing: 0.84px; line-height: 37px; white-space: nowrap;
 }
-.remember::after, .next::after { content: ''; position: absolute; inset: -5px; }   /* 44px touch targets */
+.next {
+  position: absolute; left: 539px; top: 963px; width: 105px; height: 50px;
+  border: 0.4px solid #000; background: #fff;
+  font-size: 24px; letter-spacing: 0.96px; line-height: 43px; padding: 0;
+}
+.remember::after, .next::after { content: ''; position: absolute; inset: -4px; }
 .next:disabled { opacity: .3; cursor: default; }
 .next:not(:disabled):active { background: #000; color: #fff; }
 
@@ -417,9 +427,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer__change:active { background: #000; color: #fff; }
 
 /* instrument name: white on the black selection, above the icon */
-.choose__field .name {
+.choose__field .name {                  /* Figma: Eczar Regular 21 / 0.84, centred in each text box */
   font-family: 'Eczar', Georgia, serif; font-size: 21px; letter-spacing: 0.84px;
-  fill: #fff; text-anchor: middle; opacity: 0; pointer-events: none;
+  fill: #fff; text-anchor: middle; dominant-baseline: central; opacity: 0; pointer-events: none;
   transition: opacity .2s ease;
 }
 .choose__field .name.is-selected { opacity: 1; }
