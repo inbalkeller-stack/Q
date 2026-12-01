@@ -669,14 +669,32 @@
     setTimeout(hold, (D.q.length - 1) * Q_STEP + Q_POP + 2500);
     requestAnimationFrame(() => qMark.classList.add('is-playing'));
   }
-  qVideo.addEventListener('ended', afterLoad);
+  // The intro video is a seamless loop: dots → serif Q (hold) → back to dots.
+  // Each time it reaches the serif Q we check if the page has finished loading:
+  // loaded → stop on the Q and move on; not yet → keep looping.
+  const SERIF_FROM = 2.20, SERIF_TO = 2.65;            // the hold on the serif Q (seconds)
+  let pageReady = false;
+  const markReady = () => { pageReady = true; };
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  if (document.readyState === 'complete') fontsReady.then(markReady);
+  else window.addEventListener('load', () => fontsReady.then(markReady), { once: true });
+  qVideo.loop = true;
   qVideo.addEventListener('error', startDots);
   let videoStarted = false;
   qVideo.addEventListener('playing', () => { videoStarted = true; });
+  (function watch() {
+    if (loadDone) return;
+    const t = qVideo.currentTime;
+    if (pageReady && t >= SERIF_FROM && t <= SERIF_TO) {
+      qVideo.pause();
+      setTimeout(afterLoad, Math.max(0, (SERIF_TO - t) * 1000) + 150);   // finish the hold, then go
+      return;
+    }
+    requestAnimationFrame(watch);
+  })();
   const p = qVideo.play();
   if (p && p.catch) p.catch(startDots);
   setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 2500);   // never stuck on a blank screen
-  setTimeout(() => { if (!loadDone) afterLoad(); }, 9000);                    // absolute safety net
   loadScreen.addEventListener('click', () => { qMark.classList.add('is-complete'); try { qVideo.pause(); } catch (e) {} afterLoad(); });
 
   /* ---------- Init ---------- */
