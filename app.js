@@ -534,7 +534,7 @@
   };
 
   // Loading: the Q, oval by oval (top row, around, then the tail) — quick, with a short hold at the end
-  const Q_STEP = 32, Q_POP = 220, Q_HOLD = 350;
+  const Q_STEP = 18, Q_POP = 160, Q_HOLD = 700;   // build ≈ 0.5 s, then the full logo holds
   const qMark = $('qMark');
   D.q.forEach(([cx, cy, rx, ry, rot], i) => {
     const wrap = document.createElementNS(SVGNS, 'g');          // animated wrapper; the oval keeps its tilt
@@ -618,16 +618,20 @@
     leave(loadScreen, remembered ? openPlayer : () => { showChoose(); });
   }
   // start once the page (and its font) is ready, so the animation is seen from its first oval
+  // Move on only after the LAST oval has really appeared (the iPad can lag behind timers while
+  // the music video loads), then hold the finished logo for a moment.
   function startLoad() {
     if (qMark.classList.contains('is-playing')) return;
-    requestAnimationFrame(() => {
-      qMark.classList.add('is-playing');
-      setTimeout(afterLoad, (D.q.length - 1) * Q_STEP + Q_POP + Q_HOLD);
-    });
+    const last = qMark.lastElementChild;
+    let held = false;
+    const hold = () => { if (held) return; held = true; qMark.classList.add('is-complete'); setTimeout(afterLoad, Q_HOLD); };
+    last.addEventListener('animationend', hold, { once: true });
+    setTimeout(hold, (D.q.length - 1) * Q_STEP + Q_POP + 2500);   // safety net if no animation runs
+    requestAnimationFrame(() => qMark.classList.add('is-playing'));
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(startLoad);
   setTimeout(startLoad, 800);                         // never wait longer than this
-  loadScreen.addEventListener('click', afterLoad);
+  loadScreen.addEventListener('click', () => { qMark.classList.add('is-complete'); afterLoad(); });
 
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);

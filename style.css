@@ -345,7 +345,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* loading: the Q's ovals appear one after another */
 .qmark > g { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.qmark.is-playing > g { animation: q-pop .22s cubic-bezier(.2, .9, .3, 1.3) forwards; }
+.qmark.is-playing > g { animation: q-pop .16s cubic-bezier(.2, .9, .3, 1.3) forwards; }
+.qmark.is-complete > g { animation: none; opacity: 1; transform: none; }   /* the finished logo, always whole */
 @keyframes q-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 
 /* choose your wind */
