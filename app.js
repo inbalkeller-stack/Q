@@ -586,6 +586,7 @@
   });
   const lines = document.createElementNS(SVGNS, 'path');
   lines.setAttribute('d', D.lines); lines.setAttribute('class', 'lines');
+  lines.setAttribute('pathLength', '1000');                         // for the draw-in
   field.appendChild(lines);
 
   function select(name) {
@@ -608,19 +609,33 @@
   }
   function openPlayer() { screensEl.classList.add('is-done'); }
   // Entrance: every dot flies in from the left or right edge of the screen to its place
+  // Entrance: 1) the dots fly in from the left/right edges onto an empty screen,
+  //           2) once the last one has landed, the "buttons" appear around them:
+  //              the panel lines draw in, remember me + NEXT fade in, and tapping is enabled.
   function flyIn() {
-    if (!Element.prototype.animate) return;
+    chooseScreen.classList.add('is-entering');
+    chooseScreen.classList.remove('is-ready');
     const dots = field.querySelectorAll('.icon > g');
-    dots.forEach((dot) => {
-      const ax = +dot.dataset.ax;
-      const fromLeft = Math.random() < (ax < 417 ? 0.75 : 0.25);     // mostly from the nearer side
-      const dx = fromLeft ? -(ax + 20 + Math.random() * 160) : (834 - ax) + 20 + Math.random() * 160;
-      const dy = (Math.random() - 0.5) * 260;
-      dot.animate(
-        [{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }, { offset: 0.25, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }],
-        { duration: 750 + Math.random() * 350, delay: Math.random() * 300, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }
-      );
-    });
+    let longest = 0;
+    if (Element.prototype.animate) {
+      dots.forEach((dot) => {
+        const ax = +dot.dataset.ax;
+        const fromLeft = Math.random() < (ax < 417 ? 0.75 : 0.25);     // mostly from the nearer side
+        const dx = fromLeft ? -(ax + 20 + Math.random() * 160) : (834 - ax) + 20 + Math.random() * 160;
+        const dy = (Math.random() - 0.5) * 260;
+        const duration = 750 + Math.random() * 350, delay = Math.random() * 300;
+        longest = Math.max(longest, duration + delay);
+        dot.animate(
+          [{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }, { offset: 0.25, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }],
+          { duration, delay, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }
+        );
+      });
+    }
+    clearTimeout(flyIn.t);
+    flyIn.t = setTimeout(() => {                                     // all dots have landed
+      chooseScreen.classList.remove('is-entering');
+      chooseScreen.classList.add('is-ready');
+    }, longest + 60);
   }
   function showChoose() {
     screensEl.classList.remove('is-done');

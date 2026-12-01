@@ -414,3 +414,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   transition: opacity .2s ease;
 }
 .choose__field .name.is-selected { opacity: 1; }
+
+/* Entrance order on the choose screen: dots first, then the "buttons" */
+.screen--choose.is-entering .panel { pointer-events: none; }
+.screen--choose.is-entering .lines { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+.screen--choose.is-entering .choose__bottom { opacity: 0; pointer-events: none; }
+.screen--choose.is-ready .lines {
+  stroke-dasharray: 1000; stroke-dashoffset: 0;
+  transition: stroke-dashoffset .7s cubic-bezier(.4, 0, .2, 1);
+}
+.screen--choose .choose__bottom { transition: opacity .45s ease .25s; }
+.screen--choose.is-ready .choose__bottom { opacity: 1; }
