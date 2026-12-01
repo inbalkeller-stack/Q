@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Eczar:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=d2c2198d">
+  <link rel="stylesheet" href="style.css?v=eeef04e8">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '0bc25961';
+    window.Q_BUILD = '1a8ff3d3';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -69,8 +69,10 @@
       <div class="part-box"><p>oboe ||</p></div>
 
       <div class="bars-box">
-        <video id="counterVideo" src="assets/counter.mp4?v=8e5e4282"
+        <span class="counter-clip">   <!-- clips the video's edges (iPad draws a dark sliver there) -->
+          <video id="counterVideo" src="assets/counter.mp4?v=8e5e4282"
                muted playsinline webkit-playsinline preload="auto" aria-label="Bar counter"></video>
+        </span>
       </div>
 
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">

@@ -123,7 +123,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
   padding: 10px 0 10px 10px; flex-direction: column;
 }
-.bars-box video { width: 97px; height: 31px; object-fit: contain; flex-shrink: 0; pointer-events: none; background: #fff; }
+.bars-box .counter-clip {                 /* the visible counter area: 97 × 31, edges clipped */
+  width: 97px; height: 31px; flex-shrink: 0; overflow: hidden; position: relative;
+  background: #fff;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);   /* forces Safari to really clip the video layer */
+}
+.bars-box video {
+  position: absolute; left: -3px; top: -1px;  /* 3px / 1px larger on every side → edges fall outside the clip */
+  width: 103px; height: 33px; object-fit: cover;
+  pointer-events: none; background: #fff;
+}
 
 .edit {
   left: 742px; top: 13px; width: 65px; height: 70px;
