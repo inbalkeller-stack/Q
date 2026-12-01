@@ -22,11 +22,11 @@ window.Q_SCREENS = {
   lines: "M0.5 295 L411 333.5 V499.5 H295.5 M411.6 334 L835.6 278.5 M835.6 586 L411.6 500 M0.5 882.5 L295.5 861.5 L307.5 499.5 H0.5 M572 533.5 L528 861.5 M528 861.5 H294 M528 861.5 L834 881.5",
   // names shown when an instrument is chosen (Figma text boxes: x, y, width; height 37)
   names: {
-    flute:     { text: 'Flute',     box: [245, 424.5, 49] },
+    flute:     { text: 'Flute',     box: [201, 424, 49] },
     saxophone: { text: 'Saxophone', box: [537, 438.5, 105] },
     bassoon:   { text: 'Basson',    box: [190, 637.5, 68] },
-    clarinet:  { text: 'Clarinet',  box: [372, 548.5, 78] },
-    oboe:      { text: 'Oboe',      box: [657, 808.5, 47] },
+    clarinet:  { text: 'Clarinet',  box: [376, 550, 78] },
+    oboe:      { text: 'Oboe',      box: [650, 808, 47] },
   },
   // loading screen: the Q made of note-head ovals (frame coordinates: cx, cy, rx, ry, rotation°)
   q: (() => {
