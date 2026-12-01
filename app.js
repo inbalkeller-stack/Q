@@ -627,9 +627,14 @@
     loadScreen.hidden = true;
     chooseScreen.hidden = false;
     flyIn();
-    rememberBtn.setAttribute('aria-checked', store.get(REMEMBER) === '1' ? 'true' : 'false');
-    const prev = store.get(PICK);
-    if (prev && D.panels[prev]) select(prev);
+    // arrive with nothing pressed: no instrument chosen, "remember me" unticked, NEXT inactive
+    chosen = null;
+    field.querySelectorAll('[data-instrument]').forEach((el) => {
+      el.classList.remove('is-selected');
+      if (el.classList.contains('panel')) el.setAttribute('aria-checked', 'false');
+    });
+    rememberBtn.setAttribute('aria-checked', 'false');
+    nextBtn.disabled = true;
   }
   nextBtn.addEventListener('click', () => {
     if (!chosen) return;
