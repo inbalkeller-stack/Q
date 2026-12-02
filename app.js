@@ -29,7 +29,12 @@
       screensEl.style.transform = t;
     }
     ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
-    screensEl.style.setProperty('--vis', Math.min(1194, H / Z) + 'px');   // visible part of the start-up screens
+    // Start-up screens: when Safari's bars leave less than the full 1194 px frame visible,
+    // the screens end at the visible bottom and their content moves up by the missing height
+    // (the lower part fully, the title and the Q by half), so nothing is cut off at the bottom.
+    const vis = Math.min(DESIGN_H, H / Z), lift = Math.min(400, DESIGN_H - vis);
+    screensEl.style.setProperty('--vis', Math.max(vis, H / Z) + 'px');   // always fills the window
+    screensEl.style.setProperty('--lift', lift + 'px');
     sizer.style.height = (stage.offsetHeight * Z) + 'px';
     resizeInk();
   }
@@ -545,6 +550,9 @@
   });
 
   // Choose your wind: each instrument = icon + its name, one tappable group (hover / chosen → red)
+  const lower = document.createElementNS(SVGNS, 'g');               // moved up together on short screens
+  lower.setAttribute('class', 'choose__lower');
+  field.appendChild(lower);
   D.instruments.forEach((it) => {
     const g = document.createElementNS(SVGNS, 'g');
     g.setAttribute('class', 'inst');
@@ -564,7 +572,7 @@
     name.setAttribute('x', it.name[0]); name.setAttribute('y', it.name[1]);
     name.textContent = it.label;
     g.appendChild(name);
-    field.appendChild(g);
+    lower.appendChild(g);
     // a generous invisible tap area around icon + name
     const hit = document.createElementNS(SVGNS, 'rect');
     hit.setAttribute('class', 'hit');

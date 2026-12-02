@@ -349,7 +349,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* ---------- Start-up screens (loading · choose your wind) ---------- */
 .screens {
   position: fixed; top: 0; left: 0;
-  width: 834px; height: 1194px;
+  width: 834px; height: var(--vis, 1194px);   /* ends at the visible bottom of the screen */
+  overflow: hidden;
   transform-origin: 0 0;                 /* scale set in app.js, like the player */
   z-index: 50;
 }
@@ -367,13 +368,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* loading: the Q_dots_to_serif video, placed like the Figma layer */
 .qvideo {                               /* q_load_final (1400 × 1064) at the Figma layer's width */
-  position: absolute; left: -40px; top: 150px; width: 942px; height: 716px;
+  position: absolute; left: -40px; top: calc(150px - var(--lift, 0px) / 2); width: 942px; height: 716px;
   object-fit: cover; background: #fff; pointer-events: none;
 }
+.qmark { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); }
 .qvideo[hidden], .qmark[hidden] { display: none; }
 .screen--load { overflow: hidden; }
 /* the blow-out: the dot Q flies to the edges while the screen underneath shows through */
-.qblow { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; }
+.qblow { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); pointer-events: none; z-index: 4; }
 .screen--load.is-blowing { z-index: 3; background: transparent; transition: background-color 1.6s ease .2s; pointer-events: none; }
 .screen--load.is-blowing::after { display: none; }
 
@@ -387,7 +389,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* ---------- Choose your wind (Figma "sign up" 11:1409) ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .choose__field { position: absolute; left: 0; top: 0; font-family: 'Brygada 1918', Georgia, serif; }
-.choose__title { font-size: 45px; letter-spacing: 1.8px; text-anchor: middle; fill: #000; }
+.choose__lower { transform: translateY(calc(-1 * var(--lift, 0px))); }
+.choose__title { transform: translateY(calc(-0.5 * var(--lift, 0px))); font-size: 45px; letter-spacing: 1.8px; text-anchor: middle; fill: #000; }
 .choose__field .inst { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .choose__field .inst .hit { fill: transparent; }
 .choose__field .inst .art,
@@ -405,7 +408,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__field .inst.is-selected .art { transform: translateY(-6px) scale(1.04); }
 .choose__field .inst:focus-visible .name { text-decoration: underline; }
 
-.choose__bottom { position: absolute; inset: 0; pointer-events: none; }
+.choose__bottom { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * var(--lift, 0px))); }
 .choose__bottom > * { pointer-events: auto; }
 .remember, .next { position: absolute; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
 .remember { left: 303.5px; top: 1052.5px; width: 200px; height: 29px; }
