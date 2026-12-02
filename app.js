@@ -264,9 +264,9 @@
   const layer = $('stickerLayer');
 
   function stickerContent(kind) {
-    return kind === 'glasses'
-      ? '<img src="assets/glasses.svg?v=7e78f16d" alt="glasses" draggable="false">'
-      : '<span>' + (kind === 'L' ? 'L' : 'R') + '</span>';
+    if (kind === 'glasses') return '<img src="assets/glasses.svg?v=7e78f16d" alt="glasses" draggable="false">';
+    if (kind === 'fork') return '<img src="assets/fork.svg?v=0808df65" alt="fork sign" draggable="false">';
+    return '<span>' + (kind === 'L' ? 'L' : 'R') + '</span>';
   }
   function renderStickers() {
     layer.innerHTML = '';
