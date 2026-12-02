@@ -11,10 +11,10 @@
   <title>Q — Player display</title>
   <link rel="icon" href="assets/pencil.svg?v=c8111f75" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=573e4a6c">
-  <link rel="stylesheet" href="style.css?v=9b95da56">
+  <link rel="stylesheet" href="style.css?v=a5378d8f">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '93f38fa0';
+    window.Q_BUILD = '67d60b81';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -135,10 +135,11 @@
     <!-- Library drawer -->
     <aside class="drawer" id="drawer" aria-hidden="true">
       <div class="drawer__head">
-        <p>library</p>
-        <button id="drawerClose" aria-label="Close library">×</button>
+        <svg class="drawer__icon" width="13" height="45" viewBox="0 0 13 45" aria-hidden="true"><g transform="scale(0.56522 0.40965) translate(-548.5 -706.56)"><path d="M556.521 706.561H566.247L561.384 731.433H558.26"/><path d="M556.521 751.758L548.535 756.998C548.535 756.998 550.962 766.459 552.528 766.108C554.093 765.757 566.247 766.116 566.247 766.116C566.247 766.116 570.066 761.569 570.761 758.937C571.457 756.305 564.515 751.758 564.515 751.758H556.529H556.521Z"/><path d="M556.521 749.46H563.345V744.036H555.683"/><path d="M561.384 732.852H558.458V741.404H561.384V732.852Z"/><path d="M551.761 768.74H568.587L568.081 816.402L550.749 815.892"/></g></svg>
+        <p>Library</p>
+        <button id="drawerClose" aria-label="Close library"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0.5 0.5L15.5 15.5M15.5 0.5L0.5 15.5"/></svg></button>
       </div>
-      <button class="drawer__change" id="changeInstrument">change instrument</button>
+      <button class="drawer__change" id="changeInstrument">Change Instrument</button>
       <!-- pieces stack up from the bottom of the screen (easy to reach); the first one is the lowest -->
       <ul class="drawer__list">
         <li class="is-current">

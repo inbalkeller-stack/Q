@@ -327,13 +327,23 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .drawer { display: flex; flex-direction: column; }
 .drawer.is-open { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
-.drawer__head {
-  display: flex; align-items: center; justify-content: space-between;
-  height: 70px; margin-top: 13px; padding: 0 20px;
+.drawer__head {                          /* reference: oboe icon · "Library" · thin × */
+  position: relative; flex: none;
+  height: 70px; margin-top: 13px;
   border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
-  font-size: 22px; letter-spacing: 0.9px;
 }
-.drawer__head button { font-size: 32px; line-height: 1; width: 44px; height: 44px; }
+.drawer__icon { position: absolute; left: 35px; top: 11.2px; fill: #000; }
+.drawer__head p {
+  position: absolute; left: 62px; top: 0; height: 100%;
+  display: flex; align-items: center;
+  font-size: 28px; letter-spacing: 0.3px; line-height: 1; padding-top: 2px;
+}
+.drawer__head button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+}
+.drawer__head button svg { display: block; }
+.drawer__head button path { stroke: #000; stroke-width: 1.2; fill: none; }
 .drawer__list {                          /* at the bottom of the screen, first piece lowest */
   list-style: none; margin-top: auto;
   display: flex; flex-direction: column-reverse;
