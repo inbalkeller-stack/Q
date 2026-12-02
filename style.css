@@ -373,11 +373,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .screen.is-leaving { opacity: 0; pointer-events: none; }
 
 /* loading: the Q_dots_to_serif video, placed like the Figma layer */
-.qvideo {
-  position: absolute; left: -40px; top: 150px; width: 942px; height: 718px;
+.qvideo {                               /* q_load_final (1400 × 1064) at the Figma layer's width */
+  position: absolute; left: -40px; top: 150px; width: 942px; height: 716px;
   object-fit: cover; background: #fff; pointer-events: none;
 }
 .qvideo[hidden], .qmark[hidden] { display: none; }
+.screen--load { overflow: hidden; }
+/* the blow-out: the dot Q flies to the edges while the screen underneath shows through */
+.qblow { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 4; }
+.screen--load.is-blowing { z-index: 3; background: transparent; transition: background-color 1.6s ease .2s; pointer-events: none; }
+.screen--load.is-blowing::after { display: none; }
 
 /* backup: the Q's ovals appear one after another */
 .qmark > g { opacity: 0; transform-box: fill-box; transform-origin: center; }

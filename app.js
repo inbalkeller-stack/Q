@@ -604,14 +604,14 @@
   }
   function openPlayer() { screensEl.classList.add('is-done'); }
   // Entrance: the instruments rise in one after another, then remember me + the arrow fade in
-  function flyIn() {
+  function flyIn(wait) {
     chooseScreen.classList.add('is-entering');
     chooseScreen.classList.remove('is-ready');
     sizeHits();
     let longest = 0;
     if (Element.prototype.animate) {
       field.querySelectorAll('.inst').forEach((g, i) => {
-        const delay = 120 + i * 110, duration = 650;
+        const delay = (wait || 0) + 120 + i * 110, duration = 650;
         longest = Math.max(longest, delay + duration);
         g.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
           { duration, delay, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' });
@@ -623,11 +623,10 @@
       chooseScreen.classList.add('is-ready');
     }, longest + 40);
   }
-  function showChoose() {
+  function showChoose(wait) {
     screensEl.classList.remove('is-done');
-    loadScreen.hidden = true;
     chooseScreen.hidden = false;
-    flyIn();
+    flyIn(wait);
     // arrive with nothing pressed: no instrument chosen, "remember me" unticked, NEXT inactive
     chosen = null;
     field.querySelectorAll('[data-instrument]').forEach((el) => {
@@ -651,11 +650,57 @@
 
   // Run the loading screen, then go on (tap to skip)
   let loadDone = false;
-  function afterLoad() {
+  function afterLoad(ovals) {
     if (loadDone) return; loadDone = true;
     const remembered = store.get(REMEMBER) === '1' && D.instruments.some((it) => it.id === store.get(PICK));
-    leave(loadScreen, remembered ? openPlayer : () => { showChoose(); });
+    blowAway(ovals || D.qEnd, remembered);
   }
+  // The dot Q blows softly out towards every edge, revealing the next screen underneath.
+  function blowAway(ovals, toPlayer) {
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'qblow'); svg.setAttribute('width', '834'); svg.setAttribute('height', '1194');
+    svg.setAttribute('viewBox', '0 0 834 1194');
+    let cx = 0, cy = 0;
+    ovals.forEach((o) => { cx += o[0]; cy += o[1]; });
+    cx /= ovals.length; cy /= ovals.length;
+    const groups = ovals.map(([x, y, rx, ry, rot]) => {
+      const g = document.createElementNS(SVGNS, 'g');
+      g.appendChild(ellipse(x, y, rx, ry, rot));
+      svg.appendChild(g);
+      return [g, x, y];
+    });
+    loadScreen.appendChild(svg);
+    qVideo.hidden = true; qMark.setAttribute('hidden', '');
+    // the next screen goes underneath, the loading screen turns see-through around the dots
+    if (toPlayer) { chooseScreen.hidden = true; screensEl.classList.add('is-revealing'); }
+    else showChoose(450);                                             // underneath now; its instruments rise as the dots part
+    loadScreen.classList.add('is-blowing');
+    let longest = 0;
+    groups.forEach(([g, x, y]) => {
+      let dx = x - cx, dy = y - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.5;     // a little drift off the straight line
+      const dist = 900 + Math.random() * 350;                         // well past every edge
+      dx = Math.cos(a) * dist; dy = Math.sin(a) * dist;
+      const delay = (1 - len / 260) * 160 + Math.random() * 220;      // the outer dots leave a touch earlier
+      const duration = 2300 + Math.random() * 700;
+      longest = Math.max(longest, delay + duration);
+      const spin = (Math.random() - 0.5) * 90;
+      g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center';
+      if (g.animate) {
+        g.animate([
+          { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+          { offset: 0.3, transform: 'translate(' + dx * 0.07 + 'px,' + dy * 0.07 + 'px) rotate(' + spin * 0.15 + 'deg) scale(1.05)', opacity: 1 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg) scale(1.5)', opacity: 0.85 },
+        ], { duration, delay: Math.max(0, delay), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      } else g.style.opacity = 0;
+    });
+    setTimeout(() => {
+      loadScreen.hidden = true; svg.remove(); loadScreen.classList.remove('is-blowing');
+      if (toPlayer) { screensEl.classList.remove('is-revealing'); openPlayer(); }
+    }, longest + 50);
+  }
+
   // start once the page (and its font) is ready, so the animation is seen from its first oval
   // Loading: play the Q_dots_to_serif video (fast cut, ends on the serif Q) and move on when it ends.
   // If it can't play (e.g. the browser blocks it), fall back to the Q of dots built from ovals.
@@ -665,15 +710,14 @@
     qVideo.hidden = true; qMark.removeAttribute('hidden');   // (SVG: use the attribute)
     const last = qMark.lastElementChild;
     let held = false;
-    const hold = () => { if (held) return; held = true; qMark.classList.add('is-complete'); setTimeout(afterLoad, Q_HOLD); };
+    const hold = () => { if (held) return; held = true; qMark.classList.add('is-complete'); setTimeout(() => afterLoad(D.q.map((o) => o.slice(0, 5))), Q_HOLD); };
     last.addEventListener('animationend', hold, { once: true });
     setTimeout(hold, (D.q.length - 1) * Q_STEP + Q_POP + 2500);
     requestAnimationFrame(() => qMark.classList.add('is-playing'));
   }
-  // The intro video is a seamless loop: dots → serif Q (hold) → back to dots.
-  // Each time it reaches the serif Q we check if the page has finished loading:
-  // loaded → stop on the Q and move on; not yet → keep looping.
-  const SERIF_FROM = 2.20, SERIF_TO = 2.65;            // the hold on the serif Q (seconds)
+  // The intro video is a seamless loop: dots → serif Q → back to dots.
+  // While the page loads it keeps looping; once it's ready, the current pass plays to its end
+  // (the dot Q) and the dots blow away.
   let pageReady = false;
   const markReady = () => { pageReady = true; };
   // wait for the fonts, including Brygada 1918 for the (still hidden) choose screen
@@ -686,20 +730,20 @@
   qVideo.addEventListener('error', startDots);
   let videoStarted = false;
   qVideo.addEventListener('playing', () => { videoStarted = true; });
+  qVideo.addEventListener('ended', () => { if (!qVideo.loop) afterLoad(); });
   (function watch() {
     if (loadDone) return;
-    const t = qVideo.currentTime;
-    if (pageReady && t >= SERIF_FROM && t <= SERIF_TO) {
-      qVideo.pause();
-      setTimeout(afterLoad, Math.max(0, (SERIF_TO - t) * 1000) + 150);   // finish the hold, then go
-      return;
+    if (pageReady && videoStarted && qVideo.loop) {
+      qVideo.loop = false;                               // finish this pass, then 'ended'
+      const left = (qVideo.duration || 5) - qVideo.currentTime;
+      setTimeout(() => afterLoad(), (left + 1.2) * 1000); // safety if 'ended' never comes
     }
     requestAnimationFrame(watch);
   })();
   const p = qVideo.play();
   if (p && p.catch) p.catch(startDots);
   setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 2500);   // never stuck on a blank screen
-  loadScreen.addEventListener('click', () => { qMark.classList.add('is-complete'); try { qVideo.pause(); } catch (e) {} afterLoad(); });
+  loadScreen.addEventListener('click', () => { if (!qVideo.hidden) { try { qVideo.pause(); } catch (e) {} afterLoad(); } else { qMark.classList.add('is-complete'); afterLoad(D.q.map((o) => o.slice(0, 5))); } });
 
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);
