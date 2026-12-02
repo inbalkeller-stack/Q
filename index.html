@@ -11,10 +11,10 @@
   <title>Q — Player display</title>
   <link rel="icon" href="assets/pencil.svg?v=c8111f75" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=573e4a6c">
-  <link rel="stylesheet" href="style.css?v=03a31a9b">
+  <link rel="stylesheet" href="style.css?v=9b95da56">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '9224f709';
+    window.Q_BUILD = '28ce42f4';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -138,6 +138,7 @@
         <button id="drawerClose" aria-label="Close library">×</button>
       </div>
       <button class="drawer__change" id="changeInstrument">change instrument</button>
+      <!-- pieces stack up from the bottom of the screen (easy to reach); the first one is the lowest -->
       <ul class="drawer__list">
         <li class="is-current">
           <span>Dvorak, 8&nbsp; symphony</span>
@@ -147,6 +148,10 @@
         <li class="is-display" aria-disabled="true">
           <span>Dvorak, 8&nbsp; symphony</span>
           <small>oboe |</small>
+        </li>
+        <li class="is-display" aria-disabled="true">
+          <span>Dvorak, 8&nbsp; symphony</span>
+          <small>english horn</small>
         </li>
         <li class="is-display" aria-disabled="true">
           <span>Le Tombeau de Couperin</span>

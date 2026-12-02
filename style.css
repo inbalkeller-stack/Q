@@ -325,6 +325,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   transition: transform .28s ease, visibility 0s linear .28s;
   padding-top: env(safe-area-inset-top);
 }
+.drawer { display: flex; flex-direction: column; }
 .drawer.is-open { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
 .drawer__head {
   display: flex; align-items: center; justify-content: space-between;
@@ -333,10 +334,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   font-size: 22px; letter-spacing: 0.9px;
 }
 .drawer__head button { font-size: 32px; line-height: 1; width: 44px; height: 44px; }
-.drawer__list { list-style: none; }
+.drawer__list {                          /* at the bottom of the screen, first piece lowest */
+  list-style: none; margin-top: auto;
+  display: flex; flex-direction: column-reverse;
+  padding-bottom: env(safe-area-inset-bottom);
+}
 .drawer__list li {
   display: flex; flex-direction: column; gap: 2px;
-  padding: 14px 20px; border-bottom: 1.4px solid #000;
+  padding: 14px 20px; border-top: 1.4px solid #000;
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__list li small { font-size: 15px; opacity: .6; }
