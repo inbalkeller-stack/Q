@@ -11,10 +11,10 @@
   <title>Q — Player display</title>
   <link rel="icon" href="assets/pencil.svg?v=c8111f75" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=573e4a6c">
-  <link rel="stylesheet" href="style.css?v=65b4591f">
+  <link rel="stylesheet" href="style.css?v=9060d416">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '278bf67e';
+    window.Q_BUILD = '57c5d2fa';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -166,27 +166,27 @@
     <section class="screen screen--choose" id="chooseScreen" aria-labelledby="chooseTitle" hidden>
       <h1 class="sr-only" id="chooseTitle">Choose your wind.</h1>
       <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-labelledby="chooseTitle">
-        <text class="choose__title" x="418.5" y="290" aria-hidden="true">Choose your wind.</text>
+        <text class="choose__title" x="418.4" y="285.5" aria-hidden="true">Choose your wind.</text>
       </svg>
-      <!-- bottom row: oval checkbox + "remember me", oval arrow (54 × 43 ovals) -->
+      <!-- bottom row (Figma: ovals 38 × 29 at 214,1028 and 582,1028) -->
       <div class="choose__bottom">
         <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false" aria-label="remember me">
-          <svg width="210" height="43" viewBox="0 0 210 43" aria-hidden="true">
-            <ellipse class="remember__oval" cx="27" cy="21.5" rx="26.5" ry="21"/>
-            <text class="remember__label" x="132.9" y="26">remember me</text>
+          <svg width="200" height="29" viewBox="0 0 200 29" aria-hidden="true">
+            <ellipse class="remember__oval" cx="19" cy="14.5" rx="18.5" ry="14"/>
+            <text class="remember__label" x="114.9" y="21">remember me</text>
           </svg>
         </button>
         <button class="next" id="nextBtn" aria-label="next" disabled>
-          <svg width="54" height="43" viewBox="0 0 54 43" aria-hidden="true">
-            <ellipse cx="27" cy="21.5" rx="26.5" ry="21"/>
-            <path d="M18.5 21.25H37.5M30.5 26.25L37.5 21.25L30.5 16.75"/>
+          <svg width="38" height="29" viewBox="0 0 38 29" aria-hidden="true">
+            <ellipse cx="19" cy="14.5" rx="18.5" ry="14"/>
+            <path d="M9 13.5H28M21 18.5L28 13.5L21 9"/>
           </svg>
         </button>
       </div>
     </section>
   </div>
 
-  <script src="screens-data.js?v=7bbb7030"></script>
+  <script src="screens-data.js?v=a78b9f98"></script>
   <script src="app.js?v=07422a7a"></script>
 </body>
 </html>

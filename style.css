@@ -386,10 +386,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 @keyframes q-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 
 /* choose your wind */
-/* ---------- Choose your wind (Figma "sign up") ---------- */
+/* ---------- Choose your wind (Figma "sign up" 11:1409) ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .choose__field { position: absolute; left: 0; top: 0; font-family: 'Brygada 1918', Georgia, serif; }
-.choose__title { font-size: 50px; letter-spacing: 2px; text-anchor: middle; fill: #000; }
+.choose__title { font-size: 45px; letter-spacing: 1.8px; text-anchor: middle; fill: #000; }
 .choose__field .inst { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .choose__field .inst .hit { fill: transparent; }
 .choose__field .inst .art,
@@ -409,15 +409,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; }
 .choose__bottom > * { pointer-events: auto; }
-.remember, .next { position: absolute; top: 997px; height: 43px; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
-.remember { left: 214px; width: 210px; }
-.next { left: 566px; width: 54px; }
+.remember, .next { position: absolute; top: 1028px; height: 29px; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.remember { left: 214px; width: 200px; }
+.next { left: 582px; width: 38px; }
 .remember svg, .next svg { display: block; overflow: visible; }
 .remember ellipse, .next ellipse { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .2s; }
 .remember[aria-checked="true"] .remember__oval { fill: #000; }       /* ticked: a filled note-head */
 .remember__label { font-family: 'Brygada 1918', Georgia, serif; font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; fill: #000; }
 .next path { fill: none; stroke: #000; stroke-width: 1; }
-.remember::after, .next::after { content: ''; position: absolute; inset: -6px; }
+.remember::after, .next::after { content: ''; position: absolute; inset: -8px; }
 .next:disabled { opacity: .3; cursor: default; }
 .next:not(:disabled):active ellipse { fill: #000; }
 .next:not(:disabled):active path { stroke: #fff; }
