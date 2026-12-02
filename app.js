@@ -715,6 +715,7 @@
   const qVideo = $('qVideo');
   function startDots() {
     if (qMark.classList.contains('is-playing')) return;
+    try { qVideo.pause(); } catch (e) {}
     qVideo.hidden = true; qMark.removeAttribute('hidden');   // (SVG: use the attribute)
     const last = qMark.lastElementChild;
     let held = false;
@@ -734,10 +735,12 @@
     : Promise.resolve();
   if (document.readyState === 'complete') fontsReady.then(markReady);
   else window.addEventListener('load', () => fontsReady.then(markReady), { once: true });
+  setTimeout(markReady, 12000);                     // a stalled network must not keep the loading screen forever
   qVideo.loop = true;
   qVideo.addEventListener('error', startDots);
   let videoStarted = false;
   qVideo.addEventListener('playing', () => { videoStarted = true; });
+  setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 6000);
   qVideo.addEventListener('ended', () => { if (!qVideo.loop) afterLoad(); });
   (function watch() {
     if (loadDone) return;

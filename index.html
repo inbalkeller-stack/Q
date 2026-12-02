@@ -11,10 +11,466 @@
   <title>Q — Player display</title>
   <link rel="icon" href="assets/pencil.svg?v=c8111f75" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=573e4a6c">
-  <link rel="stylesheet" href="style.css?v=a5378d8f">
+  <!-- style.css, built into the page by tools/stamp.py (one download is enough to show the site) -->
+  <style data-inline="style.css">
+/* Brygada 1918 — the font of the whole site, served with it
+   (OFL licence: assets/fonts/Brygada1918-OFL.txt). Variable, weights 400–700, Latin subset. */
+@font-face {
+  font-family: 'Brygada 1918';
+  src: url('assets/fonts/brygada1918-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Design canvas: iPad 11" portrait, 834 × 1194 (Figma frame 1:2).
+   The stage is laid out at 834px and scaled to the screen width by app.js. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; color: #000; height: 100%; overflow: hidden; }
+body {
+  font-family: 'Brygada 1918', Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  touch-action: pan-x pan-y;          /* scrolling yes, pinch-zoom no */
+}
+button { touch-action: manipulation; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* Score layer: scrolls vertically; never zooms */
+.scroller {
+  position: fixed; inset: 0;
+  overflow-x: hidden; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+.sizer { position: relative; }                 /* height = scaled stage height (set in app.js) */
+.stage {
+  position: absolute; top: 0; left: 0;
+  width: 834px;
+  background: #fff;
+  overflow: hidden;
+  transform-origin: 0 0;                        /* scale set in app.js */
+}
+
+/* UI layer: bar, edit panel, timeline, drawer — fixed above the score, same scale */
+.ui {
+  position: fixed; top: 0; left: 0;
+  width: 834px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 10;
+}
+.ui > * { pointer-events: auto; }
+
+/* ---------- Score ---------- */
+.score {
+  position: relative;
+  width: 958px;
+  margin-left: -67px;        /* Figma: x = -67 */
+  padding-top: 69px;         /* Figma: y = 69 */
+}
+.score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
+
+/* Play / pause layer over the score (double-tap anywhere) */
+.play {
+  position: absolute; left: 67px; top: 69px;
+  width: 834px; height: 1372px;
+  display: flex; justify-content: center; align-items: flex-start;
+  padding-top: 430px;
+  background: transparent;
+  z-index: 2;
+}
+/* Start: a note-head oval, shown until the music has started once */
+.start {
+  width: 206px; height: 150px;
+  border-radius: 50%;
+  background: #000; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; letter-spacing: 1.3px; line-height: 1;
+  padding-top: 4px;                     /* optical centring of the text */
+  transition: opacity .25s, transform .25s;
+}
+.has-started .start { opacity: 0; transform: scale(.9); pointer-events: none; }
+.is-editing .play { display: none; }
+.score__ink {
+  position: absolute;
+  left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
+  pointer-events: none;
+  touch-action: auto;
+}
+.is-editing .score__ink { pointer-events: auto; touch-action: none; }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: absolute;         /* in the fixed UI layer, so it stays put while the score scrolls */
+  top: 0; left: 0;
+  width: 834px; height: 0;    /* children are absolutely placed, score sits underneath */
+  z-index: 10;
+}
+.topbar::before {             /* white strip behind the controls */
+  content: '';
+  position: absolute; left: 0; top: 0;
+  width: 834px; height: 13px;
+  background: #fff;
+}
+.topbar > * { position: absolute; }
+
+.library   { left: 15px;  top: 13px; width: 62px; height: 70px; }
+.close-bar { left: 15px;  top: 83px; width: 62px; height: 23px; }
+/* bigger invisible touch area, so the strip is easy to hit with a finger */
+.close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
+.close-bar:active img, .show-bar:active svg { opacity: .7; }
+
+.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; }
+
+.title-box {
+  z-index: 1;                 /* its bottom line runs over the top of the oboe box, as in Figma */
+  left: 77px; top: 13px; width: 372px; height: 36px;
+  border: 1.4px solid #000;
+}
+.part-box {
+  left: 77px; top: 47px; width: 125px; height: 36px;
+  border: 1.4px solid #000; border-top: 0;
+}
+.title-box p, .part-box p {
+  font-size: 17.766px; line-height: normal; letter-spacing: 0.7106px;
+  white-space: pre-wrap; word-break: break-word;
+}
+.title-box p { width: 334px; }
+.part-box p  { width: 84px; }
+
+.bars-box {
+  left: 449px; top: 13px; width: 293px; height: 36px;
+  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
+  padding: 10px 0 10px 10px; flex-direction: column;
+}
+.bars-box .counter-clip {                 /* the visible counter area: 97 × 31, edges clipped */
+  width: 97px; height: 31px; flex-shrink: 0; overflow: hidden; position: relative;
+  background: #fff;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);   /* forces Safari to really clip the video layer */
+}
+.bars-box video {
+  position: absolute; left: -3px; top: -1px;  /* 3px / 1px larger on every side → edges fall outside the clip */
+  width: 103px; height: 33px; object-fit: cover;
+  pointer-events: none; background: #fff;
+}
+
+.edit {
+  left: 742px; top: 13px; width: 65px; height: 70px;
+  border: 1.4px solid #000; background: #fff;
+}
+.edit[aria-pressed="true"] { background: #000; }
+.edit[aria-pressed="true"] .pencil img { filter: invert(1); }
+
+/* Pencil icon (Figma instance 1:20 at 741,15, 68x68) */
+.pencil {
+  position: absolute; left: -2px; top: 1px;   /* instance at 741,15 vs button at 742,13 */
+  width: 68px; height: 68px;
+}
+.pencil img { width: 68px; height: 68px; }
+
+/* ---------- Edit panel (opens under the pencil) ----------
+   Right-aligned to the pencil box (right edge 807), 1.4px black lines,
+   touch targets >= 40px. Layout follows the Figma "edit bar open" frame. */
+.tools {
+  left: 634px; top: 83px; width: 173px;
+  display: flex; flex-direction: column; align-items: flex-end;
+}
+.tools[hidden] { display: none; }
+
+/* Undo: small box sitting on the brushes row, right corner */
+.undo {
+  width: 44px; height: 44px; margin-top: -1.4px;      /* shares the pencil box's bottom line */
+  border: 1.4px solid #000; background: #fff; color: #000;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.undo:active, .undo.is-pressed { background: #000; color: #fff; }
+
+/* Pencil: two brush sizes */
+.brushes {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.4px;   /* two identical boxes; the gap is the dividing line */
+  width: 173px; margin-top: -1.4px;
+  background: #000; border: 1.4px solid #000;
+}
+.brushes button {
+  height: 90px; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: #000; background: #fff;
+}
+.brushes button svg { width: 56px; height: 58px; }
+.brushes button.is-active { background: #000; color: #fff; }
+
+/* Colours + opacity, side by side under the brushes */
+.mix { display: flex; margin-top: 16px; }      /* gap: colours stay separate from the brush boxes */
+
+.swatches {
+  width: 80px; height: 210px;
+  display: grid; grid-template-rows: repeat(5, 1fr);   /* five equal rows */
+  border: 1.4px solid #000; border-right: 0;
+}
+.swatches button { background: var(--c); border-bottom: 1.4px solid #000; }
+.swatches button:last-child { border-bottom: 0; }
+.swatches button.is-active { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px #fff, inset 0 0 0 5.4px #000; }
+
+/* Opacity: vertical track, faint at the top to full at the bottom */
+.opacity {
+  position: relative;
+  width: 48px; height: 210px;
+  border: 1.4px solid #000;
+  /* tinted with the selected colour: faint at the top, full at the bottom */
+  background: linear-gradient(color-mix(in srgb, var(--c, #000) 6%, #fff), var(--c, #000));
+  touch-action: none; cursor: ns-resize;
+}
+.opacity__knob {                               /* note-head handle */
+  position: absolute; left: 50%; top: 0;
+  width: 34px; height: 24px;
+  margin: -12px 0 0 -17px;
+  border-radius: 50%;
+  background: #000;
+  border: 2px solid #e0302a;
+  pointer-events: none;
+}
+.opacity:focus-visible { outline: 2px solid #e0302a; outline-offset: 3px; }
+
+/* Stickers: drag onto the score */
+.stickers { display: flex; flex-direction: column; margin-top: 28px; border: 1.4px solid #000; background: #fff; }
+.stickers button {
+  width: 78px; height: 78px; background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: none; cursor: grab;
+  font-size: 30px; line-height: 1;
+}
+.stickers button + button { border-top: 1.4px solid #000; }
+.stickers img { width: 62px; height: 62px; pointer-events: none; }
+
+/* Stickers placed on the score (same layer box as the ink) */
+.score__stickers {
+  position: absolute; left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
+  pointer-events: none;
+  z-index: 1;
+}
+.bar-hidden .score__stickers { top: 0; height: 100%; }
+.sticker {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  font-family: 'Brygada 1918', Georgia, serif; font-size: 30px; line-height: 1;
+  user-select: none; -webkit-user-select: none;
+  pointer-events: none;
+}
+.sticker img { width: 52px; height: 52px; display: block; }
+.is-editing .sticker { pointer-events: auto; touch-action: none; cursor: grab; }
+.sticker.is-dragging, .sticker-ghost { opacity: .75; }
+.sticker-ghost {
+  position: fixed; z-index: 100; pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-family: 'Brygada 1918', Georgia, serif; line-height: 1; color: #000;
+}
+.sticker-ghost img { display: block; }
+
+/* ---------- Timeline (shown while paused) ----------
+   Spans the header's grid (x 77 → 807), 1.4px lines, note-head handle. */
+.seek {
+  position: absolute; left: 77px; bottom: 28px; z-index: 12;
+  width: 730px; height: 52px;
+  display: flex; align-items: stretch;
+  background: #fff; border: 1.4px solid #000;
+}
+.seek[hidden] { display: none; }
+.seek__step {
+  width: 52px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  color: #000; background: #fff;
+}
+.seek__step:first-child { border-right: 1.4px solid #000; }
+.seek__step:last-child  { border-left: 1.4px solid #000; }
+.seek__step:active, .seek__step.is-pressed { background: #000; color: #fff; }
+.seek__track {
+  position: relative; flex: 1 1 auto; margin: 0 26px;
+  touch-action: none; cursor: ew-resize;
+}
+.seek__track::before {                 /* the line */
+  content: ''; position: absolute; left: 0; right: 0; top: 50%;
+  border-top: 1.4px solid #000;
+}
+.seek__fill {                          /* played part, slightly heavier */
+  position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px;
+  background: #000; width: 0;
+}
+.seek__knob {
+  position: absolute; top: 50%; left: 0;
+  width: 30px; height: 21px; margin: -10.5px 0 0 -15px;
+  border-radius: 50%; background: #000; border: 2px solid #e0302a;
+  pointer-events: none;
+}
+.seek__track:focus-visible { outline: 2px solid #e0302a; outline-offset: 4px; }
+.seek__time {
+  flex: none; width: 92px;
+  display: flex; align-items: center; justify-content: center;
+  border-left: 1.4px solid #000;
+  font-size: 16px; letter-spacing: 0.6px; font-variant-numeric: tabular-nums;
+}
+
+/* Hidden-bar state */
+.bar-hidden .topbar { display: none; }
+.show-bar {               /* same black tab as the close bar, pinned to the top */
+  position: absolute; top: 0; left: 15px; z-index: 11;
+  width: 62px; height: 23px; background: #000;
+}
+.show-bar svg { display: block; }
+
+/* With the bar closed the sheets move up to the top of the screen */
+.bar-hidden .score { padding-top: 0; }
+.bar-hidden .score__ink { top: 0; height: 100%; }
+.bar-hidden .play { top: 0; }
+.show-bar[hidden] { display: none; }
+
+/* ---------- Library drawer ---------- */
+.drawer {
+  position: absolute; top: 0; left: 0; bottom: 0; z-index: 30;
+  width: 320px; background: #fff;
+  border-right: 1.4px solid #000;
+  transform: translateX(-102%);
+  visibility: hidden;                     /* fully hidden when closed (also in landscape margins) */
+  transition: transform .28s ease, visibility 0s linear .28s;
+  padding-top: env(safe-area-inset-top);
+}
+.drawer { display: flex; flex-direction: column; }
+.drawer.is-open { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
+.drawer__head {                          /* reference: oboe icon · "Library" · thin × */
+  position: relative; flex: none;
+  height: 70px; margin-top: 13px;
+  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
+}
+.drawer__icon { position: absolute; left: 35px; top: 11.2px; fill: #000; }
+.drawer__head p {
+  position: absolute; left: 62px; top: 0; height: 100%;
+  display: flex; align-items: center;
+  font-size: 28px; letter-spacing: 0.3px; line-height: 1; padding-top: 2px;
+}
+.drawer__head button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+}
+.drawer__head button svg { display: block; }
+.drawer__head button path { stroke: #000; stroke-width: 1.2; fill: none; }
+.drawer__list {                          /* at the bottom of the screen, first piece lowest */
+  list-style: none; margin-top: auto;
+  display: flex; flex-direction: column-reverse;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.drawer__list li {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 20px; border-top: 1.4px solid #000;
+  font-size: 17.766px; letter-spacing: 0.7106px;
+}
+.drawer__list li small { font-size: 15px; opacity: .6; }
+.drawer__list li.is-current { background: #000; color: #fff; }
+.drawer__list li.is-current small { opacity: .8; }
+.drawer__list li.is-display { pointer-events: none; user-select: none; -webkit-user-select: none; cursor: default; }
+.scrim { position: absolute; inset: 0; z-index: 25; background: rgba(0,0,0,.15); }
+.scrim[hidden] { display: none; }
+
+/* ---------- Start-up screens (loading · choose your wind) ---------- */
+.screens {
+  position: fixed; top: 0; left: 0;
+  width: 834px; height: var(--vis, 1194px);   /* ends at the visible bottom of the screen */
+  overflow: hidden;
+  transform-origin: 0 0;                 /* scale set in app.js, like the player */
+  z-index: 50;
+}
+.screens.is-done { display: none; }
+.screen {
+  position: absolute; inset: 0;
+  background: #fff;
+  transition: opacity .3s ease;
+}
+.screen::after {                         /* the frame's black outline, drawn above the video */
+  content: ''; position: absolute; inset: 0; border: 1px solid #000; pointer-events: none; z-index: 5;
+}
+.screen[hidden] { display: none; }
+.screen.is-leaving { opacity: 0; pointer-events: none; }
+
+/* loading: the Q_dots_to_serif video, placed like the Figma layer */
+.qvideo {                               /* q_load_final (1400 × 1064) at the Figma layer's width */
+  position: absolute; left: -40px; top: calc(150px - var(--lift, 0px) / 2); width: 942px; height: 716px;
+  object-fit: cover; background: #fff; pointer-events: none;
+}
+.qmark { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); }
+.qvideo[hidden], .qmark[hidden] { display: none; }
+.screen--load { overflow: hidden; }
+/* the blow-out: the dot Q flies to the edges while the screen underneath shows through */
+.qblow { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); pointer-events: none; z-index: 4; }
+.screen--load.is-blowing { z-index: 3; background: transparent; transition: background-color 1.6s ease .2s; pointer-events: none; }
+.screen--load.is-blowing::after { display: none; }
+
+/* backup: the Q's ovals appear one after another */
+.qmark > g { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.qmark.is-playing > g { animation: q-pop .16s cubic-bezier(.2, .9, .3, 1.3) forwards; }
+.qmark.is-complete > g { animation: none; opacity: 1; transform: none; }   /* the finished logo, always whole */
+@keyframes q-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+
+/* choose your wind */
+/* ---------- Choose your wind (Figma "sign up" 11:1409) ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.choose__field { position: absolute; left: 0; top: 0; font-family: 'Brygada 1918', Georgia, serif; }
+.choose__lower { transform: translateY(calc(-1 * var(--lift, 0px))); }
+.choose__title { transform: translateY(calc(-0.5 * var(--lift, 0px))); font-size: 45px; letter-spacing: 1.8px; text-anchor: middle; fill: #000; }
+.choose__field .inst { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.choose__field .inst .hit { fill: transparent; }
+.choose__field .inst .art,
+.choose__field .inst .name { fill: #000; transition: fill .25s ease, transform .35s cubic-bezier(.2,.8,.3,1); }
+.choose__field .inst .art { transform-box: fill-box; transform-origin: 50% 100%; }
+.choose__field .inst .name { font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; }
+/* hover (mouse / pencil hover) and the chosen one: red, the icon lifts a little */
+@media (hover: hover) {
+  .screen--choose.is-ready .inst:hover .art,
+  .screen--choose.is-ready .inst:hover .name { fill: #f00; }
+  .screen--choose.is-ready .inst:hover .art { transform: translateY(-6px) scale(1.04); }
+}
+.choose__field .inst.is-selected .art,
+.choose__field .inst.is-selected .name { fill: #f00; }
+.choose__field .inst.is-selected .art { transform: translateY(-6px) scale(1.04); }
+.choose__field .inst:focus-visible .name { text-decoration: underline; }
+
+.choose__bottom { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * var(--lift, 0px))); }
+.choose__bottom > * { pointer-events: auto; }
+.remember, .next { position: absolute; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.remember { left: 303.5px; top: 1052.5px; width: 200px; height: 29px; }
+.next { left: 632px; top: 1020px; width: 128px; height: 91px; }
+.remember svg, .next svg { display: block; overflow: visible; }
+.remember ellipse, .next ellipse { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .2s; }
+.remember[aria-checked="true"] .remember__oval { fill: #000; }       /* ticked: a filled note-head */
+.remember__label { font-family: 'Brygada 1918', Georgia, serif; font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; fill: #000; }
+.next path { fill: none; stroke: #000; stroke-width: 1; }
+.remember::after, .next::after { content: ''; position: absolute; inset: -8px; }
+.next:disabled { opacity: .3; cursor: default; }
+.next:not(:disabled):active ellipse { fill: #000; }
+.next:not(:disabled):active path { stroke: #fff; }
+
+/* entrance: the instruments rise in one by one, then the bottom row fades in */
+.screen--choose.is-entering .inst { pointer-events: none; }
+.screen--choose.is-entering .choose__bottom { opacity: 0; pointer-events: none; }
+.screen--choose .choose__bottom { transition: opacity .45s ease .1s; }
+.screen--choose.is-ready .choose__bottom { opacity: 1; }
+
+/* library drawer: back to the instrument choice */
+.drawer__change {
+  display: block; width: 100%; text-align: left;
+  padding: 14px 20px; border-bottom: 1.4px solid #000;
+  font-size: 17.766px; letter-spacing: 0.7106px;
+}
+.drawer__change:active { background: #000; color: #fff; }
+
+</style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '67d60b81';
+    window.Q_BUILD = '862a5cac';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -168,7 +624,7 @@
   <div class="screens" id="screens">
     <section class="screen screen--load" id="loadScreen" aria-label="Loading">
       <!-- Q_dots_to_serif (fast cut): dots → serif Q. Figma layer: x -40, y 150, 942 × 718 -->
-      <video class="qvideo" id="qVideo" src="assets/q-intro.mp4?v=2fc557a7" poster="assets/q-intro-poster.jpg?v=7733ba79"
+      <video class="qvideo" id="qVideo" width="942" height="716" src="assets/q-intro.mp4?v=2fc557a7" poster="assets/q-intro-poster.jpg?v=7733ba79"
              muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
       <!-- backup if the video can't play: the Q of dots, oval by oval -->
       <svg class="qmark" id="qMark" width="834" height="1194" viewBox="0 0 834 1194" aria-hidden="true" hidden></svg>
@@ -197,7 +653,802 @@
     </section>
   </div>
 
-  <script src="screens-data.js?v=afba4f13"></script>
-  <script src="app.js?v=bfcbebfa"></script>
+  <!-- screens-data.js + app.js, built into the page by tools/stamp.py -->
+  <script data-inline="screens-data.js">
+/* Data for the loading + "choose your wind" screens, measured from the Figma file.
+   Each oval: cx, cy, rx, ry, rotation° (local to the icon's box). */
+window.Q_SCREENS = {
+  // Choose your wind (Figma frame "sign up" 11:1409). Icon paths in the frame's coordinates
+  // (dx/dy = 0: drawn exactly where Figma has them). Names: centre x and baseline y.
+  instruments: [
+    { id: 'bassoon', label: 'Basson', dx: 0, dy: 0, name: [138.9, 790],
+      paths: ["M108.226 907.664H117.499L123.682 913.86L161.167 820.516L144.552 813.545", "M106.68 913.86H114.408L122.136 917.345L108.226 947.171L95.0884 943.298", "M112.177 947.171L122.136 951.404L127.573 936.453L125.01 932.111L129.02 918.933L134.697 914.749L140.405 912.66L142.653 920.7L144.095 926.165L147.622 928.413L163.214 932.765L163.459 932.062L147.301 926.165L144.574 922.145L144.253 916.036L143.295 911.695L139.605 909.927H135.595L128.215 916.2L123.725 923.111L122.136 930.518H117.793", "M165.162 932.662V933.502L171.616 935.929L171.959 934.478"] },
+    { id: 'clarinet', label: 'Clarinet', dx: 0, dy: 0, name: [419.4, 787],
+      paths: ["M410.323 853.014L411.984 821.144L414.055 816.787L420.625 814.439L424.008 822.403L425.662 853.014", "M410.323 859.297H425.662L428.568 886.134H408.669", "M410.323 894.097H428.568V942.737H410.323", "M404.557 842.91H409.17L408.669 846.546H404.345", "M404.974 838.506H409.17L410.323 834.616L404.974 834.678"] },
+    { id: 'flute', label: 'Flute', dx: 0, dy: 0, name: [693.9, 891],
+      paths: ["M711.591 937.003L732.382 940.466L733.13 935.955L711.214 932.308", "M712.14 931.101L717.881 932.055L718.232 929.953L711.779 928.88", "M712.036 927.325L733.432 930.887L732.917 927.792L713.592 924.578", "M729.727 931.21L733.804 931.886L733.348 934.628L728.821 933.873", "M736.106 932.268L734.69 940.848L754.357 944.793L755.779 936.198", "M757.938 937.311L756.635 945.171L759.3 944.942L760.434 938.056", "M710.011 926.987L708.619 935.398L672.266 928.145L674.906 918.989", "M655.437 914.905L653.441 923.927L668.844 926.823L669.75 917.284", "M651.079 914.179L648.548 922.446L610.467 914.189L612.002 904.879"] },
+    { id: 'saxophone', label: 'Saxophone', dx: 0, dy: 0, name: [278.4, 668],
+      paths: ["M231.703 696.619L242.341 706.038L247.638 698.411", "M253.271 698.411L247.638 702.227V709.358L255.585 715.99L258.898 707.201H265.517", "M267.502 710.352L292.334 727.273L306.242 740.545V761.773L291.342 759.784L292.334 740.874L282.731 731.917L265.517 719.645", "M244.26 711.083L239.16 710.352L239.925 713.258", "M250.12 715.176H244.894L246.807 717.47", "M291.533 764.224L282.104 814.956L303.007 819.887L304.442 767.717", "M264.709 708.459L261.026 709.232L260.004 715.99L262.826 718.501L264.369 711.203L266.766 710.352"] },
+    { id: 'oboe', label: 'oboe', dx: 0, dy: 0, name: [561.4, 680],
+      paths: ["M556.521 706.561H566.247L561.384 731.433H558.26", "M556.521 751.758L548.535 756.998C548.535 756.998 550.962 766.459 552.528 766.108C554.093 765.757 566.247 766.116 566.247 766.116C566.247 766.116 570.066 761.569 570.761 758.937C571.457 756.305 564.515 751.758 564.515 751.758H556.529H556.521Z", "M556.521 749.46H563.345V744.036H555.683", "M561.384 732.852H558.458V741.404H561.384V732.852Z", "M551.761 768.74H568.587L568.081 816.402L550.749 815.892"] },
+  ],
+  // loading video's last frame (the dot Q), in frame coordinates: cx, cy, rx, ry, rotation°.
+  // The video is swapped for these ovals, which then blow out to the edges.
+  qEnd: [[374.13, 338.73, 28.56, 19.9, -28.3], [430.65, 338.74, 28.57, 19.88, -28.4], [487.17, 338.75, 28.56, 19.9, -28.2], [317.63, 395.24, 28.58, 19.89, -28.3], [374.14, 395.25, 28.56, 19.91, -28.3], [543.69, 395.25, 28.57, 19.87, -28.5], [487.19, 395.26, 28.58, 19.89, -28.4], [543.7, 450.42, 28.57, 19.91, -28.3], [317.63, 450.43, 28.56, 19.9, -28.3], [374.14, 450.43, 28.57, 19.91, -28.4], [317.62, 506.96, 28.57, 19.9, -28.3], [543.71, 506.96, 28.57, 19.89, -28.3], [374.15, 506.97, 28.57, 19.9, -28.3], [543.69, 563.47, 28.58, 19.87, -28.4], [317.62, 563.48, 28.56, 19.92, -28.2], [374.16, 563.48, 28.57, 19.9, -28.4], [430.67, 563.48, 28.56, 19.89, -28.3], [374.14, 619.97, 28.56, 19.9, -28.4], [430.67, 619.99, 28.54, 19.9, -28.2], [487.17, 619.99, 28.57, 19.92, -28.4], [543.69, 676.51, 28.57, 19.89, -28.4]],
+  // loading screen: the Q made of note-head ovals (frame coordinates: cx, cy, rx, ry, rotation°)
+  q: (() => {
+    const raw = "615.5,280.5;699.5,280.5;783.5,280.5;531.5,364.5;615.5,364.5;783.5,364.5;867.5,364.5;531.5,446.5;615.5,446.5;867.5,446.5;531.5,530.5;615.5,530.5;867.5,530.5;531.5,614.5;615.5,614.5;699.5,614.5;867.5,614.5;615.5,698.5;699.5,698.5;783.5,698.5;867.5,782.5";
+    // image (1400 × 1064) placed at x -41, y 149, 942 × 718 in the frame
+    const sx = 942 / 1400, sy = 718 / 1064;
+    return raw.split(';').map((p) => { const [x, y] = p.split(',').map(Number); return [-41 + x * sx, 149 + y * sy, 42.95 * sx, 29.9 * sy, -28]; });
+  })(),
+};
+
+</script>
+  <script data-inline="app.js">
+(() => {
+  const DESIGN_W = 834;
+  const $ = (id) => document.getElementById(id);
+  const DESIGN_H = 1194;
+  const stage = $('stage'), sizer = $('sizer'), ui = $('ui'), screensEl = $('screens');
+  let Z = 1;   // current scale of the design
+
+  /* ---------- Fit the 834 × 1194 design frame to the screen ----------
+     The whole frame always fits (never bigger), so the sheets are never zoomed in.
+     Scaling uses a transform, which Safari maps touch positions through correctly. */
+  function fit() {
+    const W = window.innerWidth, H = window.innerHeight;
+    // Use only values that don't change while the page is in use: Safari's toolbar
+    // showing/hiding changes innerHeight, so the scale must not depend on it.
+    const shortSide = Math.min(screen.width, screen.height) || Math.min(W, H);
+    const portrait = H >= W;
+    // Only re-scale when the width or orientation changes — never for height-only changes
+    if (W === fit.lastW && portrait === fit.lastPortrait && fit.lastZ) {
+      Z = fit.lastZ;
+    } else Z = portrait
+      ? W / DESIGN_W                                    // portrait: fill the width exactly
+      : Math.min(W / DESIGN_W, shortSide / DESIGN_H);  // landscape: whole frame height ≈ screen height
+    fit.lastW = W; fit.lastPortrait = portrait; fit.lastZ = Z;
+    const left = Math.max(0, (W - DESIGN_W * Z) / 2);
+    const t = 'translateX(' + left + 'px) scale(' + Z + ')';
+    if (stage.style.transform !== t) {
+      stage.style.transform = t;
+      ui.style.transform = t;
+      screensEl.style.transform = t;
+    }
+    ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
+    // Start-up screens: when Safari's bars leave less than the full 1194 px frame visible,
+    // the screens end at the visible bottom and their content moves up by the missing height
+    // (the lower part fully, the title and the Q by half), so nothing is cut off at the bottom.
+    const vis = Math.min(DESIGN_H, H / Z), lift = Math.min(400, DESIGN_H - vis);
+    screensEl.style.setProperty('--vis', Math.max(vis, H / Z) + 'px');   // always fills the window
+    screensEl.style.setProperty('--lift', lift + 'px');
+    sizer.style.height = (stage.offsetHeight * Z) + 'px';
+    resizeInk();
+  }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 200));
+
+  /* ---------- Library drawer ---------- */
+  const drawer = $('drawer'), scrim = $('scrim');
+  function openDrawer(open) {
+    drawer.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', String(!open));
+    scrim.hidden = !open;
+  }
+  $('libraryBtn').onclick = () => openDrawer(true);
+  $('drawerClose').onclick = () => openDrawer(false);
+  scrim.onclick = () => openDrawer(false);
+
+  /* ---------- Close bar: hide / show the top bar ---------- */
+  $('closeBarBtn').onclick = () => {
+    document.body.classList.add('bar-hidden');
+    $('showBarBtn').hidden = false;
+    fit();
+  };
+  $('showBarBtn').onclick = () => {
+    document.body.classList.remove('bar-hidden');
+    $('showBarBtn').hidden = true;
+    fit();
+  };
+
+  /* ---------- Annotation (pencil) ----------
+     Drawing lives on its own layer above the score video, so it never
+     touches the printed music. */
+  // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
+  // Bumping the key also starts everyone over with a clean page.
+  const STORE = 'q.marks.v3.dvorak8.oboe2';
+  const PREFS = 'q.pen.prefs.v2';
+  const canvas = $('ink'), ctx = canvas.getContext('2d');
+  const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
+  const editBtn = $('editBtn'), tools = $('tools');
+  const RATIO = 2;
+  const MIN_OP = 0.1;
+  let brush = 'thin', color = '#000000', opacity = 1;
+  let drawing = false, last = null, current = null;
+  // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
+  let strokes = [], stickers = [], ops = [];
+
+  try {
+    ['q.annotations.dvorak8.oboe2', 'q.stickers.dvorak8.oboe2'].forEach((k) => localStorage.removeItem(k));
+    const m = JSON.parse(localStorage.getItem(STORE) || '{}');
+    strokes = m.strokes || []; stickers = m.stickers || []; ops = m.ops || [];
+  } catch (e) {}
+  try {
+    const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
+    if (pr.brush) brush = pr.brush;
+    if (pr.color) color = pr.color;
+    if (pr.opacity) opacity = pr.opacity;
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ strokes, stickers, ops: ops.slice(-200) })); } catch (e) {}
+  }
+  const saveStickers = save;
+
+  function segment(c, a, b, w) {
+    c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = w;
+    c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+  }
+  // Paint one stroke: opaque on the scratch layer, then onto the ink at its opacity
+  function paintStroke(st) {
+    lctx.clearRect(0, 0, live.width, live.height);
+    lctx.strokeStyle = st.c;
+    const P = st.p;
+    segment(lctx, P[0], [P[0][0] + 0.01, P[0][1]], P[0][2]);
+    for (let i = 1; i < P.length; i++) segment(lctx, P[i - 1], P[i], P[i][2]);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = st.o; ctx.drawImage(live, 0, 0);
+    ctx.restore();
+    lctx.clearRect(0, 0, live.width, live.height);
+  }
+  function redraw() {
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    strokes.forEach(paintStroke);
+  }
+
+  function resizeInk() {
+    const w = canvas.offsetWidth, h = canvas.offsetHeight;
+    if (!w || !h) return;
+    if (canvas.width === w * RATIO && canvas.height === h * RATIO) return;
+    for (const c of [canvas, live]) {
+      c.width = w * RATIO; c.height = h * RATIO;
+      c.getContext('2d').setTransform(RATIO, 0, 0, RATIO, 0, 0);
+    }
+    redraw();
+  }
+
+  /* Undo: removes the last stroke, or reverses the last sticker change */
+  const undoBtn = $('undoBtn');
+  function remember(op) { ops.push(op); }
+  // Undo fires when the finger lifts off the button (more reliable on iPad than waiting for "click");
+  // the button flashes black while pressed.
+  let undoPressed = false;
+  undoBtn.addEventListener('pointerdown', () => { undoPressed = true; undoBtn.classList.add('is-pressed'); });
+  undoBtn.addEventListener('pointerup', () => {
+    if (undoPressed) undo();
+    undoPressed = false;
+    setTimeout(() => undoBtn.classList.remove('is-pressed'), 140);
+  });
+  undoBtn.addEventListener('pointerleave', () => { undoPressed = false; undoBtn.classList.remove('is-pressed'); });
+  undoBtn.addEventListener('click', (e) => { if (e.detail === 0) undo(); });   // keyboard
+  function undo() {
+    const op = ops.pop();
+    if (!op) return;
+    if (op.t === 'stroke') { strokes.pop(); redraw(); }
+    else if (op.t === 'stickers') { stickers = op.prev; renderStickers(); }
+    save();
+  }
+
+  function savePrefs() {
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, color, opacity })); } catch (e) {}
+  }
+
+  /* Panel state */
+  const opTrack = $('opacity'), opKnob = $('opacityKnob');
+  function syncTools() {
+    tools.querySelectorAll('[data-brush]').forEach((x) => {
+      const on = x.dataset.brush === brush;
+      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
+    });
+    tools.querySelectorAll('[data-color]').forEach((x) => {
+      const on = x.dataset.color === color;
+      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
+    });
+    const t = (opacity - MIN_OP) / (1 - MIN_OP);           // 0 = top (faint) … 1 = bottom (full)
+    opKnob.style.top = 'calc(15px + ' + t + ' * (100% - 30px))';   // knob stays inside the track
+    opTrack.style.setProperty('--c', color);
+    opTrack.setAttribute('aria-valuenow', String(Math.round(opacity * 100)));
+  }
+
+  editBtn.onclick = () => {
+    const on = editBtn.getAttribute('aria-pressed') !== 'true';
+    editBtn.setAttribute('aria-pressed', String(on));
+    document.body.classList.toggle('is-editing', on);
+    tools.hidden = !on;
+  };
+  tools.querySelectorAll('[data-brush]').forEach((b) => {
+    b.onclick = () => { brush = b.dataset.brush; savePrefs(); syncTools(); };
+  });
+  tools.querySelectorAll('[data-color]').forEach((b) => {
+    b.onclick = () => { color = b.dataset.color; savePrefs(); syncTools(); };
+  });
+
+  // Opacity slider (drag the note-head)
+  function setOpacityFromY(clientY) {
+    const r = opTrack.getBoundingClientRect();
+    const pad = 15 * (r.height / opTrack.offsetHeight);
+    const t = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
+    opacity = Math.round((MIN_OP + t * (1 - MIN_OP)) * 100) / 100;
+    syncTools();
+  }
+  opTrack.addEventListener('pointerdown', (e) => {
+    opTrack.setPointerCapture(e.pointerId); setOpacityFromY(e.clientY);
+  });
+  opTrack.addEventListener('pointermove', (e) => {
+    if (opTrack.hasPointerCapture(e.pointerId)) setOpacityFromY(e.clientY);
+  });
+  opTrack.addEventListener('pointerup', savePrefs);
+  opTrack.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 0.1, ArrowUp: -0.1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    opacity = Math.min(1, Math.max(MIN_OP, Math.round((opacity + step) * 10) / 10));
+    savePrefs(); syncTools();
+  });
+  syncTools();
+
+  // Convert a pointer position to coordinates inside an element (accounts for zoom)
+  function local(el, clientX, clientY) {
+    const r = el.getBoundingClientRect();
+    return {
+      x: (clientX - r.left) * (el.offsetWidth / r.width),
+      y: (clientY - r.top) * (el.offsetHeight / r.height),
+      inside: clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom,
+    };
+  }
+  function pt(e) {
+    const p = local(canvas, e.clientX, e.clientY);
+    const pr = e.pressure || 0.5;
+    const w = brush === 'thick' ? 7 + pr * 3 : 1.2 + pr * 1.6;
+    return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!document.body.classList.contains('is-editing')) return;
+    drawing = true; last = pt(e);
+    canvas.setPointerCapture(e.pointerId);
+    current = { c: color, o: opacity, p: [last] };
+    // Live preview: opaque on the scratch layer, shown at the chosen opacity
+    lctx.clearRect(0, 0, live.width, live.height);
+    lctx.strokeStyle = color;
+    live.style.opacity = opacity;
+    segment(lctx, last, [last[0] + 0.01, last[1]], last[2]);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drawing) return;
+    const p = pt(e);
+    segment(lctx, last, p, p[2]);
+    current.p.push(p);
+    last = p;
+  });
+  const end = () => {
+    if (!drawing) return;
+    drawing = false;
+    live.style.opacity = 1;
+    strokes.push(current); current = null;
+    remember({ t: 'stroke' });
+    paintStroke(strokes[strokes.length - 1]);
+    save();
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+
+  /* ---------- Stickers: glasses, L, R ----------
+     Drag from the panel onto the score; they stick to the music and scroll with it.
+     Drag a placed sticker to move it; drop it back on the panel (or off the score) to remove it. */
+  const layer = $('stickerLayer');
+
+  function stickerContent(kind) {
+    if (kind === 'glasses') return '<img src="assets/glasses.svg?v=7e78f16d" alt="glasses" draggable="false">';
+    if (kind === 'fork') return '<img src="assets/fork.svg?v=0808df65" alt="fork sign" draggable="false">';
+    return '<span>' + (kind === 'L' ? 'L' : 'R') + '</span>';
+  }
+  function renderStickers() {
+    layer.innerHTML = '';
+    stickers.forEach((st, i) => {
+      const el = document.createElement('div');
+      el.className = 'sticker';
+      el.style.left = st.x + 'px'; el.style.top = st.y + 'px';
+      el.style.setProperty('--s', st.s || 1);
+      el.innerHTML = stickerContent(st.kind);
+      el.dataset.i = i;
+      el.addEventListener('pointerdown', (e) => startGesture(e, el, i));
+      el.addEventListener('wheel', (e) => {          // trackpad / mouse: scroll on a sticker to resize
+        if (!document.body.classList.contains('is-editing')) return;
+        e.preventDefault();
+        const prev = stickers.map((x) => ({ ...x }));
+        st.s = clampScale((st.s || 1) * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
+        el.style.setProperty('--s', st.s);
+        clearTimeout(el._wheelT);
+        if (!el._wheelPrev) el._wheelPrev = prev;
+        el._wheelT = setTimeout(() => { remember({ t: 'stickers', prev: el._wheelPrev }); el._wheelPrev = null; save(); }, 400);
+      }, { passive: false });
+      layer.appendChild(el);
+    });
+  }
+
+  const clampScale = (v) => Math.min(3, Math.max(0.5, v));
+
+  /* One finger moves a placed sticker; a second finger (anywhere) pinches it to resize.
+     Dropping it on the panel or the bar removes it. */
+  let gesture = null;
+  function startGesture(e, el, i) {
+    if (!document.body.classList.contains('is-editing')) return;
+    e.preventDefault(); e.stopPropagation();
+    if (gesture) return;
+    const st = stickers[i];
+    gesture = {
+      el, st, prev: stickers.map((x) => ({ ...x })),
+      pts: new Map([[e.pointerId, [e.clientX, e.clientY]]]),
+      startX: st.x, startY: st.y, startS: st.s || 1,
+      anchor: [e.clientX, e.clientY], d0: 0, pinched: false, moved: false,
+    };
+    el.classList.add('is-dragging');
+  }
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  // Second finger: claimed for the pinch before the canvas can start drawing with it
+  document.addEventListener('pointerdown', (e) => {
+    if (!gesture || gesture.pts.has(e.pointerId) || gesture.pts.size >= 2) return;
+    e.preventDefault(); e.stopPropagation();
+    gesture.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const [a, b] = [...gesture.pts.values()];
+    gesture.d0 = dist(a, b); gesture.anchor = mid(a, b);
+    gesture.startX = gesture.st.x; gesture.startY = gesture.st.y; gesture.startS = gesture.st.s || 1;
+    gesture.pinched = true;
+  }, true);
+  document.addEventListener('pointermove', (e) => {
+    if (!gesture || !gesture.pts.has(e.pointerId)) return;
+    e.preventDefault();
+    gesture.pts.set(e.pointerId, [e.clientX, e.clientY]);
+    const z = (layer.getBoundingClientRect().width / layer.offsetWidth) || 1;
+    const P = [...gesture.pts.values()];
+    const c = P.length === 2 ? mid(P[0], P[1]) : P[0];
+    const st = gesture.st;
+    st.x = Math.round(gesture.startX + (c[0] - gesture.anchor[0]) / z);
+    st.y = Math.round(gesture.startY + (c[1] - gesture.anchor[1]) / z);
+    if (P.length === 2 && gesture.d0 > 0) st.s = Math.round(clampScale(gesture.startS * dist(P[0], P[1]) / gesture.d0) * 100) / 100;
+    gesture.moved = true;
+    gesture.el.style.left = st.x + 'px'; gesture.el.style.top = st.y + 'px';
+    gesture.el.style.setProperty('--s', st.s || 1);
+  }, { passive: false, capture: true });
+  const endGesture = (e) => {
+    if (!gesture || !gesture.pts.has(e.pointerId)) return;
+    e.stopPropagation();
+    gesture.pts.delete(e.pointerId);
+    if (gesture.pts.size === 1) {                    // pinch → back to one-finger move
+      const [p] = [...gesture.pts.values()];
+      gesture.anchor = p; gesture.startX = gesture.st.x; gesture.startY = gesture.st.y;
+      return;
+    }
+    if (gesture.pts.size) return;
+    const g = gesture; gesture = null;
+    g.el.classList.remove('is-dragging');
+    const overUI = [...document.querySelectorAll('.topbar > *')]
+      .some((el) => el.offsetParent !== null && local(el, e.clientX, e.clientY).inside);
+    const onScore = local(layer, e.clientX, e.clientY).inside;
+    if (!g.pinched && (overUI || !onScore)) {        // dragged back to the panel / off the music
+      stickers.splice(stickers.indexOf(g.st), 1);
+    } else if (!g.moved) {
+      return;                                         // just a tap — nothing changed
+    }
+    remember({ t: 'stickers', prev: g.prev });
+    save(); renderStickers();
+  };
+  document.addEventListener('pointerup', endGesture, true);
+  document.addEventListener('pointercancel', endGesture, true);
+
+  function makeGhost(kind) {
+    const z = Z;
+    const g = document.createElement('div');
+    g.className = 'sticker-ghost';
+    g.style.fontSize = (30 * z) + 'px';
+    g.innerHTML = stickerContent(kind);
+    const img = g.querySelector('img');
+    if (img) { img.style.width = img.style.height = (52 * z) + 'px'; }
+    document.body.appendChild(g);
+    return g;
+  }
+
+  function startDrag(e, kind, index) {
+    if (!document.body.classList.contains('is-editing')) return;
+    e.preventDefault(); e.stopPropagation();
+    const src = e.currentTarget;
+    src.setPointerCapture(e.pointerId);
+    const ghost = makeGhost(kind);
+    if (index != null) src.style.visibility = 'hidden';
+    const move = (ev) => { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; };
+    move(e);
+    const up = (ev) => {
+      src.removeEventListener('pointermove', move);
+      src.removeEventListener('pointerup', up);
+      src.removeEventListener('pointercancel', up);
+      ghost.remove();
+      const p = local(layer, ev.clientX, ev.clientY);
+      // Dropping on the bar or the edit panel means "not on the music"
+      const overUI = [...document.querySelectorAll('.topbar > *')]
+        .some((el) => el.offsetParent !== null && local(el, ev.clientX, ev.clientY).inside);
+      const keep = p.inside && !overUI && ev.type === 'pointerup';
+      if (index != null || keep) remember({ t: 'stickers', prev: stickers.map((x) => ({ ...x })) });
+      if (index != null) {
+        if (keep) { stickers[index].x = Math.round(p.x); stickers[index].y = Math.round(p.y); }
+        else stickers.splice(index, 1);          // dropped back on the panel / off the score: remove
+      } else if (keep) {
+        stickers.push({ kind, x: Math.round(p.x), y: Math.round(p.y) });
+      }
+      saveStickers(); renderStickers();
+    };
+    src.addEventListener('pointermove', move);
+    src.addEventListener('pointerup', up);
+    src.addEventListener('pointercancel', up);
+  }
+  tools.querySelectorAll('[data-sticker]').forEach((b) => {
+    b.addEventListener('pointerdown', (e) => startDrag(e, b.dataset.sticker, null));
+  });
+  renderStickers();
+
+  /* ---------- Score + counter playback (kept in sync) ---------- */
+  const score = $('scoreVideo'), counter = $('counterVideo'), playBtn = $('playBtn');
+
+  function setPlaying(on) {
+    document.body.classList.toggle('is-playing', on);
+    if (on) document.body.classList.add('has-started');
+    playBtn.setAttribute('aria-label', on ? 'Double-tap to pause' : 'Double-tap to play');
+  }
+  function togglePlay() {
+    if (score.paused) {
+      score.play().catch(() => {});
+      counter.currentTime = score.currentTime;
+      counter.play().catch(() => {});
+    } else {
+      score.pause();
+      counter.pause();
+    }
+  }
+  // Double-tap on the score: pause / play. (Detected by hand — iPad Safari has no reliable dblclick for touch.)
+  let lastTap = { t: 0, x: 0, y: 0 };
+  // Start: one tap on the oval begins the music the first time
+  $('startBtn').addEventListener('pointerup', (e) => {
+    if (document.body.classList.contains('has-started')) return;
+    e.stopPropagation();
+    togglePlay();
+  });
+  playBtn.addEventListener('pointerup', (e) => {
+    const now = e.timeStamp;
+    const near = Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 60;
+    if (now - lastTap.t < 380 && near) { togglePlay(); lastTap.t = 0; }
+    else lastTap = { t: now, x: e.clientX, y: e.clientY };
+  });
+  playBtn.addEventListener('keydown', (e) => {          // keyboard: Enter / Space
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); }
+  });
+  score.addEventListener('play', () => setPlaying(true));
+  score.addEventListener('pause', () => { counter.pause(); setPlaying(false); });
+  score.addEventListener('ended', () => {
+    counter.pause(); setPlaying(false);
+    score.currentTime = 0; counter.currentTime = 0;
+  });
+  score.addEventListener('seeked', () => { counter.currentTime = score.currentTime; });
+  // Correct drift between the two videos
+  score.addEventListener('timeupdate', () => {
+    if (!score.paused && Math.abs(counter.currentTime - score.currentTime) > 0.15) {
+      counter.currentTime = score.currentTime;
+    }
+  });
+
+  /* ---------- Timeline while paused: drag, or step 5 s back / forward ---------- */
+  const seek = $('seek'), seekTrack = $('seekTrack'), seekKnob = $('seekKnob'),
+        seekFill = $('seekFill'), seekTime = $('seekTime');
+  const fmt = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  function showSeek() {
+    const started = document.body.classList.contains('has-started');
+    seek.hidden = !(started && score.paused);
+    updateSeek();
+  }
+  function updateSeek() {
+    const d = score.duration || 335, t = score.currentTime;
+    const f = Math.min(1, Math.max(0, t / d));
+    seekKnob.style.left = (f * 100) + '%';
+    seekFill.style.width = (f * 100) + '%';
+    seekTime.textContent = fmt(t) + ' / ' + fmt(d);
+    seekTrack.setAttribute('aria-valuenow', String(Math.round(t)));
+  }
+  function seekTo(t) {
+    const d = score.duration || 335;
+    t = Math.min(d - 0.05, Math.max(0, t));
+    score.currentTime = t;
+    counter.currentTime = t;
+    updateSeek();
+  }
+  function seekFromX(clientX) {
+    const r = seekTrack.getBoundingClientRect();
+    seekTo(((clientX - r.left) / r.width) * (score.duration || 335));
+  }
+  seekTrack.addEventListener('pointerdown', (e) => { seekTrack.setPointerCapture(e.pointerId); seekFromX(e.clientX); });
+  seekTrack.addEventListener('pointermove', (e) => { if (seekTrack.hasPointerCapture(e.pointerId)) seekFromX(e.clientX); });
+  seekTrack.addEventListener('keydown', (e) => {
+    const step = { ArrowLeft: -5, ArrowRight: 5 }[e.key];
+    if (step) { e.preventDefault(); seekTo(score.currentTime + step); }
+  });
+  [['seekBack', -5], ['seekFwd', 5]].forEach(([id, d]) => {
+    const b = $(id);
+    b.addEventListener('pointerdown', () => b.classList.add('is-pressed'));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) =>
+      b.addEventListener(t, () => setTimeout(() => b.classList.remove('is-pressed'), 140)));
+    b.addEventListener('click', () => seekTo(score.currentTime + d));
+  });
+  score.addEventListener('play', showSeek);
+  score.addEventListener('pause', showSeek);
+  score.addEventListener('seeked', updateSeek);
+  score.addEventListener('loadedmetadata', updateSeek);
+
+  /* Counter stays empty until the first beat of bar 1 (music starts at 1.6s) */
+  const FIRST_BEAT = 1.6;
+  function updateCounterVisibility() {
+    counter.style.visibility = score.currentTime >= FIRST_BEAT ? 'visible' : 'hidden';
+  }
+  (function tick() { updateCounterVisibility(); requestAnimationFrame(tick); })();
+
+  /* ---------- No zooming the page ---------- */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>
+    document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  // double-tap zoom is switched off in CSS (touch-action), so quick repeated taps on undo still work
+
+  /* ---------- Start-up: loading (Q) → choose your wind → player ---------- */
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const D = window.Q_SCREENS;
+  const PICK = 'q.instrument', REMEMBER = 'q.remember';
+  const loadScreen = $('loadScreen'), chooseScreen = $('chooseScreen');
+  const field = $('chooseField'), nextBtn = $('nextBtn'), rememberBtn = $('rememberBtn');
+  let chosen = null;
+  const store = {
+    get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
+    del: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
+  };
+  const ellipse = (cx, cy, rx, ry, rot) => {
+    const e = document.createElementNS(SVGNS, 'ellipse');
+    e.setAttribute('cx', cx); e.setAttribute('cy', cy); e.setAttribute('rx', rx); e.setAttribute('ry', ry);
+    if (rot) e.setAttribute('transform', 'rotate(' + rot + ' ' + cx + ' ' + cy + ')');
+    return e;
+  };
+
+  // Loading: the Q, oval by oval (top row, around, then the tail) — quick, with a short hold at the end
+  const Q_STEP = 18, Q_POP = 160, Q_HOLD = 700;   // build ≈ 0.5 s, then the full logo holds
+  const qMark = $('qMark');
+  D.q.forEach(([cx, cy, rx, ry, rot], i) => {
+    const wrap = document.createElementNS(SVGNS, 'g');          // animated wrapper; the oval keeps its tilt
+    wrap.appendChild(ellipse(cx.toFixed(1), cy.toFixed(1), rx.toFixed(1), ry.toFixed(1), rot));
+    wrap.style.animationDelay = (i * Q_STEP) + 'ms';
+    qMark.appendChild(wrap);
+  });
+
+  // Choose your wind: each instrument = icon + its name, one tappable group (hover / chosen → red)
+  const lower = document.createElementNS(SVGNS, 'g');               // moved up together on short screens
+  lower.setAttribute('class', 'choose__lower');
+  field.appendChild(lower);
+  D.instruments.forEach((it) => {
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('class', 'inst');
+    g.dataset.instrument = it.id;
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'radio');
+    g.setAttribute('aria-checked', 'false');
+    g.setAttribute('aria-label', it.label);
+    const place = document.createElementNS(SVGNS, 'g');            // moves the Figma paths to their place
+    place.setAttribute('transform', 'translate(' + it.dx + ' ' + it.dy + ')');
+    const art = document.createElementNS(SVGNS, 'g');              // lifted by the hover / chosen style
+    art.setAttribute('class', 'art');
+    it.paths.forEach((d) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); art.appendChild(p); });
+    place.appendChild(art); g.appendChild(place);
+    const name = document.createElementNS(SVGNS, 'text');
+    name.setAttribute('class', 'name');
+    name.setAttribute('x', it.name[0]); name.setAttribute('y', it.name[1]);
+    name.textContent = it.label;
+    g.appendChild(name);
+    lower.appendChild(g);
+    // a generous invisible tap area around icon + name
+    const hit = document.createElementNS(SVGNS, 'rect');
+    hit.setAttribute('class', 'hit');
+    g.insertBefore(hit, g.firstChild);
+    g._hit = hit;
+    const pick = () => select(it.id);
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+  function sizeHits() {                     // after layout/fonts: tap area = icon + name, padded 14px
+    field.querySelectorAll('.inst').forEach((g) => {
+      const hit = g._hit; hit.removeAttribute('width');
+      let b; try { b = g.getBBox(); } catch (e) { return; }
+      if (!b.width) return;
+      hit.setAttribute('x', b.x - 14); hit.setAttribute('y', b.y - 14);
+      hit.setAttribute('width', b.width + 28); hit.setAttribute('height', b.height + 28);
+    });
+  }
+
+  function select(name) {
+    chosen = name;
+    field.querySelectorAll('[data-instrument]').forEach((el) => {
+      const on = el.dataset.instrument === name;
+      el.classList.toggle('is-selected', on);
+      el.setAttribute('aria-checked', String(on));
+    });
+    nextBtn.disabled = false;
+  }
+  rememberBtn.addEventListener('click', () => {
+    const on = rememberBtn.getAttribute('aria-checked') !== 'true';
+    rememberBtn.setAttribute('aria-checked', String(on));
+  });
+
+  function leave(el, then) {
+    el.classList.add('is-leaving');
+    setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 300);
+  }
+  function openPlayer() { screensEl.classList.add('is-done'); }
+  // Entrance: the instruments rise in one after another, then remember me + the arrow fade in
+  function flyIn(wait) {
+    chooseScreen.classList.add('is-entering');
+    chooseScreen.classList.remove('is-ready');
+    sizeHits();
+    let longest = 0;
+    if (Element.prototype.animate) {
+      field.querySelectorAll('.inst').forEach((g, i) => {
+        const delay = (wait || 0) + 120 + i * 110, duration = 650;
+        longest = Math.max(longest, delay + duration);
+        g.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration, delay, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' });
+      });
+    }
+    clearTimeout(flyIn.t);
+    flyIn.t = setTimeout(() => {
+      chooseScreen.classList.remove('is-entering');
+      chooseScreen.classList.add('is-ready');
+    }, longest + 40);
+  }
+  function showChoose(wait) {
+    screensEl.classList.remove('is-done');
+    chooseScreen.hidden = false;
+    flyIn(wait);
+    // arrive with nothing pressed: no instrument chosen, "remember me" unticked, NEXT inactive
+    chosen = null;
+    field.querySelectorAll('[data-instrument]').forEach((el) => {
+      el.classList.remove('is-selected');
+      el.setAttribute('aria-checked', 'false');
+    });
+    rememberBtn.setAttribute('aria-checked', 'false');
+    nextBtn.disabled = true;
+  }
+  nextBtn.addEventListener('click', () => {
+    if (!chosen) return;
+    store.set(PICK, chosen);
+    if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
+    leave(chooseScreen, openPlayer);
+  });
+  $('changeInstrument').addEventListener('click', () => {
+    openDrawer(false);
+    store.del(REMEMBER);
+    showChoose();
+  });
+
+  // Run the loading screen, then go on (tap to skip)
+  let loadDone = false;
+  function afterLoad(ovals) {
+    if (loadDone) return; loadDone = true;
+    const remembered = store.get(REMEMBER) === '1' && D.instruments.some((it) => it.id === store.get(PICK));
+    blowAway(ovals || D.qEnd, remembered);
+  }
+  // The dot Q blows softly out towards every edge, revealing the next screen underneath.
+  function blowAway(ovals, toPlayer) {
+    const svg = document.createElementNS(SVGNS, 'svg');
+    svg.setAttribute('class', 'qblow'); svg.setAttribute('width', '834'); svg.setAttribute('height', '1194');
+    svg.setAttribute('viewBox', '0 0 834 1194');
+    let cx = 0, cy = 0;
+    ovals.forEach((o) => { cx += o[0]; cy += o[1]; });
+    cx /= ovals.length; cy /= ovals.length;
+    const groups = ovals.map(([x, y, rx, ry, rot]) => {
+      const g = document.createElementNS(SVGNS, 'g');
+      g.appendChild(ellipse(x, y, rx, ry, rot));
+      svg.appendChild(g);
+      return [g, x, y];
+    });
+    loadScreen.appendChild(svg);
+    qVideo.hidden = true; qMark.setAttribute('hidden', '');
+    // the next screen goes underneath, the loading screen turns see-through around the dots
+    if (toPlayer) { chooseScreen.hidden = true; screensEl.classList.add('is-revealing'); }
+    else showChoose(450);                                             // underneath now; its instruments rise as the dots part
+    loadScreen.classList.add('is-blowing');
+    let longest = 0;
+    groups.forEach(([g, x, y]) => {
+      let dx = x - cx, dy = y - cy;
+      const len = Math.hypot(dx, dy) || 1;
+      const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.5;     // a little drift off the straight line
+      const dist = 900 + Math.random() * 350;                         // well past every edge
+      dx = Math.cos(a) * dist; dy = Math.sin(a) * dist;
+      const delay = (1 - len / 260) * 160 + Math.random() * 220;      // the outer dots leave a touch earlier
+      const duration = 2300 + Math.random() * 700;
+      longest = Math.max(longest, delay + duration);
+      const spin = (Math.random() - 0.5) * 90;
+      g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center';
+      if (g.animate) {
+        g.animate([
+          { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
+          { offset: 0.3, transform: 'translate(' + dx * 0.07 + 'px,' + dy * 0.07 + 'px) rotate(' + spin * 0.15 + 'deg) scale(1.05)', opacity: 1 },
+          { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg) scale(1.5)', opacity: 0.85 },
+        ], { duration, delay: Math.max(0, delay), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      } else g.style.opacity = 0;
+    });
+    setTimeout(() => {
+      loadScreen.hidden = true; svg.remove(); loadScreen.classList.remove('is-blowing');
+      if (toPlayer) { screensEl.classList.remove('is-revealing'); openPlayer(); }
+    }, longest + 50);
+  }
+
+  // start once the page (and its font) is ready, so the animation is seen from its first oval
+  // Loading: play the Q_dots_to_serif video (fast cut, ends on the serif Q) and move on when it ends.
+  // If it can't play (e.g. the browser blocks it), fall back to the Q of dots built from ovals.
+  const qVideo = $('qVideo');
+  function startDots() {
+    if (qMark.classList.contains('is-playing')) return;
+    try { qVideo.pause(); } catch (e) {}
+    qVideo.hidden = true; qMark.removeAttribute('hidden');   // (SVG: use the attribute)
+    const last = qMark.lastElementChild;
+    let held = false;
+    const hold = () => { if (held) return; held = true; qMark.classList.add('is-complete'); setTimeout(() => afterLoad(D.q.map((o) => o.slice(0, 5))), Q_HOLD); };
+    last.addEventListener('animationend', hold, { once: true });
+    setTimeout(hold, (D.q.length - 1) * Q_STEP + Q_POP + 2500);
+    requestAnimationFrame(() => qMark.classList.add('is-playing'));
+  }
+  // The intro video is a seamless loop: dots → serif Q → back to dots.
+  // While the page loads it keeps looping; once it's ready, the current pass plays to its end
+  // (the dot Q) and the dots blow away.
+  let pageReady = false;
+  const markReady = () => { pageReady = true; };
+  // wait for the fonts, including Brygada 1918 for the (still hidden) choose screen
+  const fontsReady = document.fonts && document.fonts.ready
+    ? Promise.all([document.fonts.ready, document.fonts.load('20px "Brygada 1918"').catch(() => {})])
+    : Promise.resolve();
+  if (document.readyState === 'complete') fontsReady.then(markReady);
+  else window.addEventListener('load', () => fontsReady.then(markReady), { once: true });
+  setTimeout(markReady, 12000);                     // a stalled network must not keep the loading screen forever
+  qVideo.loop = true;
+  qVideo.addEventListener('error', startDots);
+  let videoStarted = false;
+  qVideo.addEventListener('playing', () => { videoStarted = true; });
+  setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 6000);
+  qVideo.addEventListener('ended', () => { if (!qVideo.loop) afterLoad(); });
+  (function watch() {
+    if (loadDone) return;
+    if (pageReady && videoStarted && qVideo.loop) {
+      qVideo.loop = false;                               // finish this pass, then 'ended'
+      const left = (qVideo.duration || 5) - qVideo.currentTime;
+      setTimeout(() => afterLoad(), (left + 1.2) * 1000); // safety if 'ended' never comes
+    }
+    requestAnimationFrame(watch);
+  })();
+  const p = qVideo.play();
+  if (p && p.catch) p.catch(startDots);
+  setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 2500);   // never stuck on a blank screen
+  loadScreen.addEventListener('click', () => { if (!qVideo.hidden) { try { qVideo.pause(); } catch (e) {} afterLoad(); } else { qMark.classList.add('is-complete'); afterLoad(D.q.map((o) => o.slice(0, 5))); } });
+
+  /* ---------- Init ---------- */
+  score.addEventListener('loadedmetadata', fit);
+  fit();
+})();
+
+</script>
 </body>
 </html>
