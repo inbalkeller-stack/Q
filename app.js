@@ -544,57 +544,52 @@
     qMark.appendChild(wrap);
   });
 
-  // Choose your wind: panels first, then all icons on top (an icon may reach past its panel, as in Figma)
-  const order = ['flute', 'saxophone', 'bassoon', 'clarinet', 'oboe'];
-  const panelLayer = document.createElementNS(SVGNS, 'g'), iconLayer = document.createElementNS(SVGNS, 'g');
-  field.appendChild(panelLayer); field.appendChild(iconLayer);
-  order.forEach((name) => {
-    const poly = document.createElementNS(SVGNS, 'polygon');
-    poly.setAttribute('points', D.panels[name].map((p) => p.join(',')).join(' '));
-    poly.setAttribute('class', 'panel');
-    poly.dataset.instrument = name;
-    poly.setAttribute('tabindex', '0');
-    poly.setAttribute('role', 'radio');
-    poly.setAttribute('aria-checked', 'false');
-    poly.setAttribute('aria-label', name);
-    const pick = () => select(name);
-    poly.addEventListener('click', pick);
-    poly.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-    panelLayer.appendChild(poly);
-    const ic = D.icons[name], icon = document.createElementNS(SVGNS, 'g');
-    icon.setAttribute('class', 'icon');
-    icon.dataset.instrument = name;
-    icon.setAttribute('transform', 'translate(' + ic.box[0] + ' ' + ic.box[1] + ')');
-    let minY = 1e9, minX = 1e9, maxX = -1e9;
-    ic.ovals.split(';').forEach((o) => {
-      const [x, y, a, b, r] = o.split(',');
-      const dot = document.createElementNS(SVGNS, 'g');               // wrapper, animated by the fly-in
-      dot.appendChild(ellipse(x, y, a, b, +r));
-      dot.dataset.ax = ic.box[0] + +x;                                // final position in the frame
-      icon.appendChild(dot);
-      minY = Math.min(minY, +y - 3); minX = Math.min(minX, +x); maxX = Math.max(maxX, +x);
-    });
-    iconLayer.appendChild(icon);
-    // the instrument's name (Figma text box), shown only when it is selected
-    const nm = D.names[name], label = document.createElementNS(SVGNS, 'text');
-    label.setAttribute('class', 'name');
-    label.dataset.instrument = name;
-    label.setAttribute('x', (nm.box[0] + nm.box[2] / 2).toFixed(1));
-    label.setAttribute('y', (nm.box[1] + 37 / 2).toFixed(1));
-    label.textContent = nm.text;
-    iconLayer.appendChild(label);
+  // Choose your wind: each instrument = icon + its name, one tappable group (hover / chosen → red)
+  D.instruments.forEach((it) => {
+    const g = document.createElementNS(SVGNS, 'g');
+    g.setAttribute('class', 'inst');
+    g.dataset.instrument = it.id;
+    g.setAttribute('tabindex', '0');
+    g.setAttribute('role', 'radio');
+    g.setAttribute('aria-checked', 'false');
+    g.setAttribute('aria-label', it.label);
+    const place = document.createElementNS(SVGNS, 'g');            // moves the Figma paths to their place
+    place.setAttribute('transform', 'translate(' + it.dx + ' ' + it.dy + ')');
+    const art = document.createElementNS(SVGNS, 'g');              // lifted by the hover / chosen style
+    art.setAttribute('class', 'art');
+    it.paths.forEach((d) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); art.appendChild(p); });
+    place.appendChild(art); g.appendChild(place);
+    const name = document.createElementNS(SVGNS, 'text');
+    name.setAttribute('class', 'name');
+    name.setAttribute('x', it.name[0]); name.setAttribute('y', it.name[1]);
+    name.textContent = it.label;
+    g.appendChild(name);
+    field.appendChild(g);
+    // a generous invisible tap area around icon + name
+    const hit = document.createElementNS(SVGNS, 'rect');
+    hit.setAttribute('class', 'hit');
+    g.insertBefore(hit, g.firstChild);
+    g._hit = hit;
+    const pick = () => select(it.id);
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   });
-  const lines = document.createElementNS(SVGNS, 'path');
-  lines.setAttribute('d', D.lines); lines.setAttribute('class', 'lines');
-  lines.setAttribute('pathLength', '1000');                         // for the draw-in
-  field.appendChild(lines);
+  function sizeHits() {                     // after layout/fonts: tap area = icon + name, padded 14px
+    field.querySelectorAll('.inst').forEach((g) => {
+      const hit = g._hit; hit.removeAttribute('width');
+      let b; try { b = g.getBBox(); } catch (e) { return; }
+      if (!b.width) return;
+      hit.setAttribute('x', b.x - 14); hit.setAttribute('y', b.y - 14);
+      hit.setAttribute('width', b.width + 28); hit.setAttribute('height', b.height + 28);
+    });
+  }
 
   function select(name) {
     chosen = name;
     field.querySelectorAll('[data-instrument]').forEach((el) => {
       const on = el.dataset.instrument === name;
       el.classList.toggle('is-selected', on);
-      if (el.classList.contains('panel')) el.setAttribute('aria-checked', String(on));
+      el.setAttribute('aria-checked', String(on));
     });
     nextBtn.disabled = false;
   }
@@ -608,34 +603,25 @@
     setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 300);
   }
   function openPlayer() { screensEl.classList.add('is-done'); }
-  // Entrance: every dot flies in from the left or right edge of the screen to its place
-  // Entrance: 1) the dots fly in from the left/right edges onto an empty screen,
-  //           2) once the last one has landed, the "buttons" appear around them:
-  //              the panel lines draw in, remember me + NEXT fade in, and tapping is enabled.
+  // Entrance: the instruments rise in one after another, then remember me + the arrow fade in
   function flyIn() {
     chooseScreen.classList.add('is-entering');
     chooseScreen.classList.remove('is-ready');
-    const dots = field.querySelectorAll('.icon > g');
+    sizeHits();
     let longest = 0;
     if (Element.prototype.animate) {
-      dots.forEach((dot) => {
-        const ax = +dot.dataset.ax;
-        const fromLeft = Math.random() < (ax < 417 ? 0.75 : 0.25);     // mostly from the nearer side
-        const dx = fromLeft ? -(ax + 20 + Math.random() * 160) : (834 - ax) + 20 + Math.random() * 160;
-        const dy = (Math.random() - 0.5) * 260;
-        const duration = 750 + Math.random() * 350, delay = Math.random() * 300;
-        longest = Math.max(longest, duration + delay);
-        dot.animate(
-          [{ transform: 'translate(' + dx + 'px,' + dy + 'px)', opacity: 0 }, { offset: 0.25, opacity: 1 }, { transform: 'translate(0,0)', opacity: 1 }],
-          { duration, delay, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }
-        );
+      field.querySelectorAll('.inst').forEach((g, i) => {
+        const delay = 120 + i * 110, duration = 650;
+        longest = Math.max(longest, delay + duration);
+        g.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+          { duration, delay, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' });
       });
     }
     clearTimeout(flyIn.t);
-    flyIn.t = setTimeout(() => {                                     // all dots have landed
+    flyIn.t = setTimeout(() => {
       chooseScreen.classList.remove('is-entering');
       chooseScreen.classList.add('is-ready');
-    }, longest + 60);
+    }, longest + 40);
   }
   function showChoose() {
     screensEl.classList.remove('is-done');
@@ -646,7 +632,7 @@
     chosen = null;
     field.querySelectorAll('[data-instrument]').forEach((el) => {
       el.classList.remove('is-selected');
-      if (el.classList.contains('panel')) el.setAttribute('aria-checked', 'false');
+      el.setAttribute('aria-checked', 'false');
     });
     rememberBtn.setAttribute('aria-checked', 'false');
     nextBtn.disabled = true;
@@ -667,7 +653,7 @@
   let loadDone = false;
   function afterLoad() {
     if (loadDone) return; loadDone = true;
-    const remembered = store.get(REMEMBER) === '1' && D.panels[store.get(PICK)];
+    const remembered = store.get(REMEMBER) === '1' && D.instruments.some((it) => it.id === store.get(PICK));
     leave(loadScreen, remembered ? openPlayer : () => { showChoose(); });
   }
   // start once the page (and its font) is ready, so the animation is seen from its first oval
@@ -690,7 +676,10 @@
   const SERIF_FROM = 2.20, SERIF_TO = 2.65;            // the hold on the serif Q (seconds)
   let pageReady = false;
   const markReady = () => { pageReady = true; };
-  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  // wait for the fonts, including Brygada 1918 for the (still hidden) choose screen
+  const fontsReady = document.fonts && document.fonts.ready
+    ? Promise.all([document.fonts.ready, document.fonts.load('20px "Brygada 1918"').catch(() => {})])
+    : Promise.resolve();
   if (document.readyState === 'complete') fontsReady.then(markReady);
   else window.addEventListener('load', () => fontsReady.then(markReady), { once: true });
   qVideo.loop = true;

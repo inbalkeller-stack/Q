@@ -1,5 +1,12 @@
 /* Eczar, served with the site (OFL licence: assets/fonts/Eczar-OFL.txt).
    Variable font, weights 400–800, Latin subset. */
+@font-face {                       /* choose screen (Figma: Brygada 1918), OFL: assets/fonts/Brygada1918-OFL.txt */
+  font-family: 'Brygada 1918';
+  src: url('assets/fonts/brygada1918-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Eczar';
   src: url('assets/fonts/eczar-latin.woff2') format('woff2');
@@ -379,45 +386,47 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 @keyframes q-pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
 
 /* choose your wind */
-.choose__title {                       /* Figma: x 151, y 148, 532 × 107 · Eczar SemiBold 60 / 2.4 */
-  position: absolute; left: 0; right: 0; top: 148px; height: 107px;
-  font-weight: 600; font-size: 60px; letter-spacing: 2.4px; line-height: 107px;
-  text-align: center; white-space: nowrap;
+/* ---------- Choose your wind (Figma "sign up") ---------- */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.choose__field { position: absolute; left: 0; top: 0; font-family: 'Brygada 1918', Georgia, serif; }
+.choose__title { font-size: 50px; letter-spacing: 2px; text-anchor: middle; fill: #000; }
+.choose__field .inst { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.choose__field .inst .hit { fill: transparent; }
+.choose__field .inst .art,
+.choose__field .inst .name { fill: #000; transition: fill .25s ease, transform .35s cubic-bezier(.2,.8,.3,1); }
+.choose__field .inst .art { transform-box: fill-box; transform-origin: 50% 100%; }
+.choose__field .inst .name { font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; }
+/* hover (mouse / pencil hover) and the chosen one: red, the icon lifts a little */
+@media (hover: hover) {
+  .screen--choose.is-ready .inst:hover .art,
+  .screen--choose.is-ready .inst:hover .name { fill: #f00; }
+  .screen--choose.is-ready .inst:hover .art { transform: translateY(-6px) scale(1.04); }
 }
-.choose__field { position: absolute; left: 0; top: 0; }
-.choose__field .panel { fill: #fff; cursor: pointer; transition: fill .15s; }
-.choose__field .panel:focus { outline: none; }
-.choose__field .panel:focus-visible { stroke: #e0302a; stroke-width: 3; }
-.choose__field .icon { fill: #000; pointer-events: none; transition: fill .15s; }
-.choose__field .lines { stroke: #000; stroke-width: 1; fill: none; pointer-events: none; }
-.choose__field .panel.is-selected { fill: #000; }
-.choose__field .icon.is-selected { fill: #fff; }
+.choose__field .inst.is-selected .art,
+.choose__field .inst.is-selected .name { fill: #f00; }
+.choose__field .inst.is-selected .art { transform: translateY(-6px) scale(1.04); }
+.choose__field .inst:focus-visible .name { text-decoration: underline; }
 
-/* Bottom row, as placed in Figma:
-   checkbox 190,990 (raised from Figma 1019, away from the bottom edge) · 50×50 · 0.6 line   |   "remember me" Eczar 21 / 0.84, centred on x 319.5, y 1015.5
-   NEXT 539,990 · 105×50 · 0.4 line · Eczar 24 / 0.96 */
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; }
 .choose__bottom > * { pointer-events: auto; }
-.remember {
-  position: absolute; left: 190px; top: 990px; width: 260px; height: 50px;
-  background: none; padding: 0; text-align: left;
-}
-.remember__box { position: absolute; left: 0; top: 0; width: 50px; height: 50px; border: 0.6px solid #000; background: #fff; }
-.remember__box svg { display: block; width: 50px; height: 50px; }
-.remember__tick { opacity: 0; }
-.remember[aria-checked="true"] .remember__tick { opacity: 1; }
-.remember__label {
-  position: absolute; left: 129.5px; top: 25.5px; transform: translate(-50%, -50%);
-  font-size: 21px; letter-spacing: 0.84px; line-height: 37px; white-space: nowrap;
-}
-.next {
-  position: absolute; left: 539px; top: 990px; width: 105px; height: 50px;
-  border: 0.4px solid #000; background: #fff;
-  font-size: 24px; letter-spacing: 0.96px; line-height: 43px; padding: 0;
-}
-.remember::after, .next::after { content: ''; position: absolute; inset: -4px; }
+.remember, .next { position: absolute; top: 997px; height: 43px; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.remember { left: 214px; width: 210px; }
+.next { left: 566px; width: 54px; }
+.remember svg, .next svg { display: block; overflow: visible; }
+.remember ellipse, .next ellipse { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .2s; }
+.remember[aria-checked="true"] .remember__oval { fill: #000; }       /* ticked: a filled note-head */
+.remember__label { font-family: 'Brygada 1918', Georgia, serif; font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; fill: #000; }
+.next path { fill: none; stroke: #000; stroke-width: 1; }
+.remember::after, .next::after { content: ''; position: absolute; inset: -6px; }
 .next:disabled { opacity: .3; cursor: default; }
-.next:not(:disabled):active { background: #000; color: #fff; }
+.next:not(:disabled):active ellipse { fill: #000; }
+.next:not(:disabled):active path { stroke: #fff; }
+
+/* entrance: the instruments rise in one by one, then the bottom row fades in */
+.screen--choose.is-entering .inst { pointer-events: none; }
+.screen--choose.is-entering .choose__bottom { opacity: 0; pointer-events: none; }
+.screen--choose .choose__bottom { transition: opacity .45s ease .1s; }
+.screen--choose.is-ready .choose__bottom { opacity: 1; }
 
 /* library drawer: back to the instrument choice */
 .drawer__change {
@@ -426,22 +435,3 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__change:active { background: #000; color: #fff; }
-
-/* instrument name: white on the black selection, above the icon */
-.choose__field .name {                  /* Figma: Eczar Regular 21 / 0.84, centred in each text box */
-  font-family: 'Eczar', Georgia, serif; font-size: 21px; letter-spacing: 0.84px;
-  fill: #fff; text-anchor: middle; dominant-baseline: central; opacity: 0; pointer-events: none;
-  transition: opacity .2s ease;
-}
-.choose__field .name.is-selected { opacity: 1; }
-
-/* Entrance order on the choose screen: dots first, then the "buttons" */
-.screen--choose.is-entering .panel { pointer-events: none; }
-.screen--choose.is-entering .lines { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
-.screen--choose.is-entering .choose__bottom { opacity: 0; pointer-events: none; }
-.screen--choose.is-ready .lines {
-  stroke-dasharray: 1000; stroke-dashoffset: 0;
-  transition: stroke-dashoffset .7s cubic-bezier(.4, 0, .2, 1);
-}
-.screen--choose .choose__bottom { transition: opacity .45s ease .25s; }
-.screen--choose.is-ready .choose__bottom { opacity: 1; }
