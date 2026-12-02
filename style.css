@@ -1,16 +1,9 @@
-/* Eczar, served with the site (OFL licence: assets/fonts/Eczar-OFL.txt).
-   Variable font, weights 400–800, Latin subset. */
-@font-face {                       /* choose screen (Figma: Brygada 1918), OFL: assets/fonts/Brygada1918-OFL.txt */
+/* Brygada 1918 — the font of the whole site, served with it
+   (OFL licence: assets/fonts/Brygada1918-OFL.txt). Variable, weights 400–700, Latin subset. */
+@font-face {
   font-family: 'Brygada 1918';
   src: url('assets/fonts/brygada1918-latin.woff2') format('woff2');
   font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Eczar';
-  src: url('assets/fonts/eczar-latin.woff2') format('woff2');
-  font-weight: 400 800;
   font-style: normal;
   font-display: swap;
 }
@@ -21,7 +14,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: #fff; color: #000; height: 100%; overflow: hidden; }
 body {
-  font-family: 'Eczar', Georgia, serif;
+  font-family: 'Brygada 1918', Georgia, serif;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
@@ -82,7 +75,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   background: #000; color: #fff;
   display: flex; align-items: center; justify-content: center;
   font-size: 34px; letter-spacing: 1.3px; line-height: 1;
-  padding-top: 4px;                     /* optical centring of Eczar */
+  padding-top: 4px;                     /* optical centring of the text */
   transition: opacity .25s, transform .25s;
 }
 .has-started .start { opacity: 0; transform: scale(.9); pointer-events: none; }
@@ -251,7 +244,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .sticker {
   position: absolute;
   transform: translate(-50%, -50%) scale(var(--s, 1));
-  font-family: 'Eczar', Georgia, serif; font-size: 30px; line-height: 1;
+  font-family: 'Brygada 1918', Georgia, serif; font-size: 30px; line-height: 1;
   user-select: none; -webkit-user-select: none;
   pointer-events: none;
 }
@@ -261,7 +254,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .sticker-ghost {
   position: fixed; z-index: 100; pointer-events: none;
   transform: translate(-50%, -50%);
-  font-family: 'Eczar', Georgia, serif; line-height: 1; color: #000;
+  font-family: 'Brygada 1918', Georgia, serif; line-height: 1; color: #000;
 }
 .sticker-ghost img { display: block; }
 
