@@ -11,10 +11,10 @@
   <title>Q — Player display</title>
   <link rel="icon" href="assets/pencil.svg?v=c8111f75" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=573e4a6c">
-  <link rel="stylesheet" href="style.css?v=f43ba7f1">
+  <link rel="stylesheet" href="style.css?v=ce6c1b10">
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'f8dd3619';
+    window.Q_BUILD = 'c27dfbb1';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -168,18 +168,18 @@
       <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-labelledby="chooseTitle">
         <text class="choose__title" x="418.4" y="285.5" aria-hidden="true">Choose your wind.</text>
       </svg>
-      <!-- bottom row (Figma: ovals 38 × 29 at 214,1028 and 582,1028) -->
+      <!-- bottom row: oval 38 × 29 + "remember me" at 303.5,1052.5 · arrow in a 128 × 91 oval at 632,1020 -->
       <div class="choose__bottom">
         <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false" aria-label="remember me">
           <svg width="200" height="29" viewBox="0 0 200 29" aria-hidden="true">
             <ellipse class="remember__oval" cx="19" cy="14.5" rx="18.5" ry="14"/>
-            <text class="remember__label" x="114.9" y="21">remember me</text>
+            <text class="remember__label" x="119.55" y="22.3">remember me</text>
           </svg>
         </button>
         <button class="next" id="nextBtn" aria-label="next" disabled>
-          <svg width="38" height="29" viewBox="0 0 38 29" aria-hidden="true">
-            <ellipse cx="19" cy="14.5" rx="18.5" ry="14"/>
-            <path d="M9 13.5H28M21 18.5L28 13.5L21 9"/>
+          <svg width="128" height="91" viewBox="0 0 128 91" aria-hidden="true">
+            <ellipse cx="64" cy="45.5" rx="63.5" ry="45"/>
+            <path d="M34.65 44.97H97.35M74.25 61.47L97.35 44.97L74.25 30.13"/>
           </svg>
         </button>
       </div>

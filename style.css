@@ -414,9 +414,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; }
 .choose__bottom > * { pointer-events: auto; }
-.remember, .next { position: absolute; top: 1028px; height: 29px; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
-.remember { left: 214px; width: 200px; }
-.next { left: 582px; width: 38px; }
+.remember, .next { position: absolute; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
+.remember { left: 303.5px; top: 1052.5px; width: 200px; height: 29px; }
+.next { left: 632px; top: 1020px; width: 128px; height: 91px; }
 .remember svg, .next svg { display: block; overflow: visible; }
 .remember ellipse, .next ellipse { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .2s; }
 .remember[aria-checked="true"] .remember__oval { fill: #000; }       /* ticked: a filled note-head */
