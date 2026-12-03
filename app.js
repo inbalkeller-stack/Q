@@ -412,8 +412,8 @@
   });
   renderStickers();
 
-  /* ---------- Score + counter playback (kept in sync) ---------- */
-  const score = $('scoreVideo'), counter = $('counterVideo'), playBtn = $('playBtn');
+  /* ---------- Score playback ---------- */
+  const score = $('scoreVideo'), playBtn = $('playBtn');
 
   function setPlaying(on) {
     document.body.classList.toggle('is-playing', on);
@@ -423,11 +423,8 @@
   function togglePlay() {
     if (score.paused) {
       score.play().catch(() => {});
-      counter.currentTime = score.currentTime;
-      counter.play().catch(() => {});
     } else {
       score.pause();
-      counter.pause();
     }
   }
   // Double-tap on the score: pause / play. (Detected by hand — iPad Safari has no reliable dblclick for touch.)
@@ -448,17 +445,10 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); }
   });
   score.addEventListener('play', () => setPlaying(true));
-  score.addEventListener('pause', () => { counter.pause(); setPlaying(false); });
+  score.addEventListener('pause', () => { setPlaying(false); });
   score.addEventListener('ended', () => {
-    counter.pause(); setPlaying(false);
-    score.currentTime = 0; counter.currentTime = 0;
-  });
-  score.addEventListener('seeked', () => { counter.currentTime = score.currentTime; });
-  // Correct drift between the two videos
-  score.addEventListener('timeupdate', () => {
-    if (!score.paused && Math.abs(counter.currentTime - score.currentTime) > 0.15) {
-      counter.currentTime = score.currentTime;
-    }
+    setPlaying(false);
+    score.currentTime = 0;
   });
 
   /* ---------- Timeline while paused: drag, or step 5 s back / forward ---------- */
@@ -482,7 +472,6 @@
     const d = score.duration || 335;
     t = Math.min(d - 0.05, Math.max(0, t));
     score.currentTime = t;
-    counter.currentTime = t;
     updateSeek();
   }
   function seekFromX(clientX) {
@@ -507,12 +496,24 @@
   score.addEventListener('seeked', updateSeek);
   score.addEventListener('loadedmetadata', updateSeek);
 
-  /* Counter stays empty until the first beat of bar 1 (music starts at 1.6s) */
+  /* Bar counter: the bar number as text (Brygada, as in Figma), following the score.
+     Bar 1 starts at the first beat (1.6 s); BAR_STARTS[i] is when bar i + 2 begins
+     (read from the original counter video, frame by frame). Empty before the first beat. */
   const FIRST_BEAT = 1.6;
-  function updateCounterVisibility() {
-    counter.style.visibility = score.currentTime >= FIRST_BEAT ? 'visible' : 'hidden';
+  const BAR_STARTS = [5.733, 9.833, 13.867, 18.867, 22.267, 26.633, 30.633, 33.933, 38.4, 42.533, 46.067, 50.267, 53.4, 57.067, 59.833, 62.4, 64.733, 66.467, 68.167, 69.867, 71.5, 73.167, 74.8, 76.267, 77.833, 79.433, 81.1, 82.6, 84.433, 86.133, 88.2, 89.933, 91.6, 93.067, 94.667, 96.267, 97.833, 99.5, 101.0, 102.6, 104.2, 105.833, 107.367, 109.1, 110.7, 112.4, 114.0, 115.7, 117.367, 119.033, 120.767, 122.467, 124.433, 126.233, 128.0, 129.733, 131.333, 133.133, 134.933, 136.6, 138.267, 139.8, 141.667, 143.3, 144.833, 146.8, 148.367, 150.367, 152.3, 154.267, 156.167, 157.967, 159.833, 161.633, 163.433, 165.333, 167.233, 169.033, 170.833, 172.6, 174.5, 176.267, 178.1, 179.9, 181.6, 183.267, 184.967, 187.067, 188.867, 190.833, 192.567, 194.4, 196.133, 198.0, 199.667, 201.433, 203.167, 204.9, 207.0, 208.767, 210.533, 212.167, 213.833, 215.533, 217.167, 218.967, 220.667, 222.4, 224.133, 225.667, 227.267, 229.033, 230.633, 232.367, 234.067, 235.667, 237.533, 239.3, 241.067, 242.833, 244.5, 246.9, 248.667, 250.867, 253.067, 255.1, 256.967, 258.933, 263.433, 265.733, 267.933, 270.2, 272.133, 274.0, 276.367, 278.367, 280.533, 282.833, 284.967, 286.6, 288.533, 290.5, 292.367, 294.2, 296.033, 297.8, 299.533, 301.267, 303.033, 304.833, 306.567, 308.1, 309.733, 311.4, 313.033, 314.633, 316.267, 317.933, 319.7, 321.333, 323.033, 324.7, 326.467, 328.033, 329.8, 331.467, 333.333, 335.133];
+  const barNo = $('barNo');
+  let shownBar = -1;
+  function barAt(t) {
+    if (t < FIRST_BEAT) return 0;
+    let lo = 0, hi = BAR_STARTS.length;                 // count of bar starts <= t
+    while (lo < hi) { const m = (lo + hi) >> 1; if (BAR_STARTS[m] <= t) lo = m + 1; else hi = m; }
+    return lo + 1;
   }
-  (function tick() { updateCounterVisibility(); requestAnimationFrame(tick); })();
+  (function tick() {
+    const n = barAt(score.currentTime);
+    if (n !== shownBar) { shownBar = n; barNo.textContent = n ? String(n) : ''; }
+    requestAnimationFrame(tick);
+  })();
 
   /* ---------- No zooming the page ---------- */
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>

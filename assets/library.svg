@@ -1,22 +1,12 @@
-<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="62" height="70" viewBox="0 0 62 70" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="library">
-<g clip-path="url(#clip0_0_4)">
-<mask id="path-1-inside-1_0_4" fill="white">
-<path d="M0 0H62V70H0V0Z"/>
-</mask>
-<path d="M0 0H62V70H0V0Z" fill="white"/>
-<g id="Vector 14">
-<use xlink:href="#stroke0_0_4" stroke="black"/>
-<use xlink:href="#stroke0_0_4" stroke="black" stroke-opacity="0.2"/>
-</g>
-<rect id="Rectangle 3" x="1.5" y="69.5" width="184" height="15" fill="black" stroke="black"/>
-</g>
-<path d="M0 0V-1.4H-1.4V0H0ZM0 70H-1.4V71.4H0V70ZM0 0V1.4H62V0V-1.4H0V0ZM62 70V68.6H0V70V71.4H62V70ZM0 70H1.4V0H0H-1.4V70H0Z" fill="black" mask="url(#path-1-inside-1_0_4)"/>
-</g>
-<defs>
-<clipPath id="clip0_0_4">
-<path d="M0 0H62V70H0V0Z" fill="white"/>
-</clipPath>
-<path id="stroke0_0_4" d="M14 14H47.925M14 26.7574H47.925M14 39.3H47.925" stroke-width="0.805" stroke-linecap="square"/>
-</defs>
+<svg width="62" height="70" viewBox="0 0 62 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Figma "library" (18:1633): white box, 1.4 lines top/left/bottom, black strip at the foot,
+       three lines = Figma "Frame 67" (rotated Brygada "|" glyphs, exported outlines) -->
+  <rect width="62" height="70" fill="#fff"/>
+  <rect x="0" y="67.6" width="62" height="2.4" fill="#000"/>
+  <path d="M0 0.7H62M0.7 0V70" stroke="#000" stroke-width="1.4"/>
+  <g transform="translate(0 15)" fill="#000">
+    <path d="M40.9973 11.559L18.9976 11.4486L19.0026 10.4586L41.0023 10.569L40.9973 11.559Z"/>
+    <path d="M40.9973 19.559L18.9976 19.4486L19.0026 18.4586L41.0023 18.569L40.9973 19.559Z"/>
+    <path d="M40.9973 27.559L18.9976 27.4486L19.0026 26.4586L41.0023 26.569L40.9973 27.559Z"/>
+  </g>
 </svg>

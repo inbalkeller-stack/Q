@@ -105,7 +105,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .topbar > * { position: absolute; }
 
 .library   { left: 15px;  top: 13px; width: 62px; height: 70px; }
-.close-bar { left: 15px;  top: 83px; width: 62px; height: 23px; }
+.close-bar { left: 15px;  top: 83px; width: 63px; height: 28px; }   /* Figma 18:1638 */
 /* bigger invisible touch area, so the strip is easy to hit with a finger */
 .close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
 .close-bar:active img, .show-bar:active svg { opacity: .7; }
@@ -117,8 +117,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   left: 77px; top: 13px; width: 372px; height: 36px;
   border: 1.4px solid #000;
 }
-.part-box {
-  left: 77px; top: 47px; width: 125px; height: 36px;
+.part-box {                    /* Figma 18:1631: 125 × 35 under the title, lines left/right/bottom */
+  left: 77px; top: 48px; width: 125px; height: 35px;
   border: 1.4px solid #000; border-top: 0;
 }
 .title-box p, .part-box p {
@@ -133,36 +133,30 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
   padding: 10px 0 10px 10px; flex-direction: column;
 }
-.bars-box .counter-clip {                 /* the visible counter area: 97 × 31, edges clipped */
-  width: 97px; height: 31px; flex-shrink: 0; overflow: hidden; position: relative;
-  background: #fff;
-  -webkit-mask-image: -webkit-radial-gradient(white, black);   /* forces Safari to really clip the video layer */
-}
-.bars-box video {
-  position: absolute; left: -3px; top: -1px;  /* 3px / 1px larger on every side → edges fall outside the clip */
-  width: 103px; height: 33px; object-fit: cover;
-  pointer-events: none; background: #fff;
+.bar-no {                      /* Figma 18:1642: the bar number, Brygada 22 / 0.88, centred */
+  font-size: 22px; letter-spacing: 0.88px; line-height: normal; text-align: center;
+  font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {
-  left: 742px; top: 13px; width: 65px; height: 70px;
-  border: 1.4px solid #000; background: #fff;
+.edit {                       /* Figma 18:1661: 68 × 68, 1px line */
+  left: 742px; top: 13px; width: 68px; height: 68px;
+  border: 1px solid #000; background: #fff;
 }
 .edit[aria-pressed="true"] { background: #000; }
 .edit[aria-pressed="true"] .pencil img { filter: invert(1); }
 
 /* Pencil icon (Figma instance 1:20 at 741,15, 68x68) */
 .pencil {
-  position: absolute; left: -2px; top: 1px;   /* instance at 741,15 vs button at 742,13 */
+  position: absolute; left: -1px; top: -1px;  /* the icon's 68 × 68 box sits on the button's outer edge */
   width: 68px; height: 68px;
 }
 .pencil img { width: 68px; height: 68px; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
-   Right-aligned to the pencil box (right edge 807), 1.4px black lines,
+   Right-aligned to the pencil box (right edge 810), 1.4px black lines,
    touch targets >= 40px. Layout follows the Figma "edit bar open" frame. */
 .tools {
-  left: 634px; top: 83px; width: 173px;
+  left: 637px; top: 81px; width: 173px;      /* under the 68 × 68 pencil box (742–810, bottom 81) */
   display: flex; flex-direction: column; align-items: flex-end;
 }
 .tools[hidden] { display: none; }
@@ -259,10 +253,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .sticker-ghost img { display: block; }
 
 /* ---------- Timeline (shown while paused) ----------
-   Spans the header's grid (x 77 → 807), 1.4px lines, note-head handle. */
+   Spans the header's grid (x 77 → 810), 1.4px lines, note-head handle. */
 .seek {
   position: absolute; left: 77px; bottom: 28px; z-index: 12;
-  width: 730px; height: 52px;
+  width: 733px; height: 52px;
   display: flex; align-items: stretch;
   background: #fff; border: 1.4px solid #000;
 }
@@ -305,7 +299,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
   position: absolute; top: 0; left: 15px; z-index: 11;
-  width: 62px; height: 23px; background: #000;
+  width: 63px; height: 28px; background: #000;
 }
 .show-bar svg { display: block; }
 
