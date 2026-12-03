@@ -1,12 +1,13 @@
 <svg width="62" height="70" viewBox="0 0 62 70" fill="none" xmlns="http://www.w3.org/2000/svg">
   <!-- Figma "library" (18:1633): white box, 1.4 lines top/left/bottom, black strip at the foot,
-       three lines = Figma "Frame 67" (rotated Brygada "|" glyphs, exported outlines) -->
+       three lines as in Figma "Frame 67", drawn straight -->
   <rect width="62" height="70" fill="#fff"/>
   <rect x="0" y="67.6" width="62" height="2.4" fill="#000"/>
   <path d="M0 0.7H62M0.7 0V70" stroke="#000" stroke-width="1.4"/>
-  <g transform="translate(0 15)" fill="#000">
-    <path d="M40.9973 11.559L18.9976 11.4486L19.0026 10.4586L41.0023 10.569L40.9973 11.559Z"/>
-    <path d="M40.9973 19.559L18.9976 19.4486L19.0026 18.4586L41.0023 18.569L40.9973 19.559Z"/>
-    <path d="M40.9973 27.559L18.9976 27.4486L19.0026 26.4586L41.0023 26.569L40.9973 27.559Z"/>
+  <!-- three lines, exactly horizontal: x 19–41, 1px thick, centred on y 26 / 34 / 42 -->
+  <g fill="#000">
+    <rect x="19" y="25.5" width="22" height="1"/>
+    <rect x="19" y="33.5" width="22" height="1"/>
+    <rect x="19" y="41.5" width="22" height="1"/>
   </g>
 </svg>
