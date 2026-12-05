@@ -352,15 +352,19 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__field .inst .name { fill: #000; transition: fill .25s ease, transform .35s cubic-bezier(.2,.8,.3,1); }
 .choose__field .inst .art { transform-box: fill-box; transform-origin: 50% 100%; }
 .choose__field .inst .name { font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; }
-/* hover (mouse / pencil hover) and the chosen one: red, the icon lifts a little */
+/* On arrival (Figma 27:1810) the instruments sit 5px left / 26px lower with no names; once one is
+   chosen (10:1301) they all rise into place and the names fade in above them. */
+.choose__field .pos { transform: translate(-5px, 26px); transition: transform .55s cubic-bezier(.2,.8,.3,1); }
+.choose__field .inst .name { opacity: 0; transition: opacity .45s ease .1s, fill .25s ease; }
+.screen--choose.has-choice .pos { transform: none; }
+.screen--choose.has-choice .inst .name { opacity: 1; }
+/* hover (mouse / pencil hover) and the chosen one: red */
 @media (hover: hover) {
   .screen--choose.is-ready .inst:hover .art,
   .screen--choose.is-ready .inst:hover .name { fill: #f00; }
-  .screen--choose.is-ready .inst:hover .art { transform: translateY(-6px) scale(1.04); }
 }
 .choose__field .inst.is-selected .art,
 .choose__field .inst.is-selected .name { fill: #f00; }
-.choose__field .inst.is-selected .art { transform: translateY(-6px) scale(1.04); }
 .choose__field .inst:focus-visible .name { text-decoration: underline; }
 
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * var(--lift, 0px))); }

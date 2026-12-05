@@ -598,8 +598,8 @@
     g.setAttribute('role', 'radio');
     g.setAttribute('aria-checked', 'false');
     g.setAttribute('aria-label', it.label);
-    const place = document.createElementNS(SVGNS, 'g');            // moves the Figma paths to their place
-    place.setAttribute('transform', 'translate(' + it.dx + ' ' + it.dy + ')');
+    const place = document.createElementNS(SVGNS, 'g');            // arrival → chosen position (CSS)
+    place.setAttribute('class', 'pos');
     const art = document.createElementNS(SVGNS, 'g');              // lifted by the hover / chosen style
     art.setAttribute('class', 'art');
     it.paths.forEach((d) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); art.appendChild(p); });
@@ -637,6 +637,7 @@
       el.setAttribute('aria-checked', String(on));
     });
     nextBtn.disabled = false;
+    chooseScreen.classList.add('has-choice');           // instruments rise, the names appear
     syncNext();
   }
   // The arrow is black at first; it turns red (with its box's line) once an instrument is chosen
@@ -687,6 +688,7 @@
     });
     rememberBtn.setAttribute('aria-checked', 'false');
     nextBtn.disabled = true;
+    chooseScreen.classList.remove('has-choice');
     syncNext();
   }
   nextBtn.addEventListener('click', () => {
