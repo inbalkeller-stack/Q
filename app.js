@@ -593,6 +593,8 @@
   Object.values(STEPS).forEach((st) => st.options.forEach((o) => { if (o.final) FINALS[o.id] = o; }));
   const titleEl = field.querySelector('.choose__title');
   let lower = null, step = 'belong';
+  const history = [];                                      // the steps behind the current one (for back)
+  const backBtn = $('backBtn');
 
   function buildStep(name) {
     const st = STEPS[name];
@@ -637,8 +639,10 @@
   }
   // Show a step. With "shift", the old vectors slide out to the left and the new ones come in
   // from the right, one after another, while the title changes.
-  function setStep(name, shift) {
+  function setStep(name, shift, dir) {
     step = name; chosen = null;
+    backBtn.disabled = history.length === 0;
+    const away = dir === 'back' ? 70 : -70;                 // back: everything slides the other way
     nextBtn.disabled = true;
     const fresh = buildStep(name);
     const old = lower;
@@ -647,7 +651,7 @@
     if (anim) {
       old.classList.add('is-out');
       [...old.children].forEach((g, i) => g.animate(
-        [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-70px)', opacity: 0 }],
+        [{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + away + 'px)', opacity: 0 }],
         { duration: 420, delay: i * 45, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
       setTimeout(() => old.remove(), 420 + old.children.length * 45 + 30);
       titleEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => {
@@ -655,7 +659,7 @@
         titleEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards' });
       };
       [...fresh.children].forEach((g, i) => g.animate(
-        [{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        [{ transform: 'translateX(' + (-away) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
         { duration: 560, delay: 300 + i * 60, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }));
     } else {
       if (old) old.remove();
@@ -716,6 +720,7 @@
     chooseScreen.hidden = false;
     // arrive at the first question with nothing pressed and "remember me" unticked
     rememberBtn.setAttribute('aria-checked', 'false');
+    history.length = 0;
     setStep('belong', false);
     flyIn(wait);
   }
@@ -723,11 +728,16 @@
     if (!chosen) return;
     const opt = STEPS[step].options.find((o) => o.id === chosen);
     if (!opt) return;
-    if (opt.next) { setStep(opt.next, true); return; }          // shift to the next question
+    if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
     store.set(PICK, chosen);                                      // an instrument: on to the player
     if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
     setPart();
     leave(chooseScreen, openPlayer);
+  });
+  // "{" goes back one question (on the first question there is nothing before it)
+  backBtn.addEventListener('click', () => {
+    if (!history.length) return;
+    setStep(history.pop(), true, 'back');
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
   function setPart() {

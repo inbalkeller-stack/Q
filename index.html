@@ -383,9 +383,17 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__bottom > * { pointer-events: auto; }
 /* Bottom strip: box 0–148 · "remember me" 148–481 · arrow 481–834, y 1077–1194.
    Not ticked (Figma 27:1810): empty white box, text 20.5 in. Ticked (10:1301): black box with a white v, text 64.5 in. */
-.remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
-.remember { left: 0; width: 481px; display: flex; }
-.remember__box { width: 148px; height: 117px; border: 1px solid #000; background: #fff; flex: none; transition: background-color .2s; }
+.back, .remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
+.back { left: 0; width: 65px; border: 1px solid #000; }          /* Figma 27:1819: "{" = back */
+.back svg { display: block; margin: -1px; }
+.back path { fill: #000; transition: fill .2s; }
+.back:active { background: #000; }
+.back:active path { fill: #fff; }
+.back:disabled { cursor: default; }
+.back:disabled path { fill: #000; }
+.back:disabled:active { background: #fff; }
+.remember { left: 64px; width: 417px; display: flex; }
+.remember__box { width: 84px; height: 117px; border: 1px solid #000; background: #fff; flex: none; transition: background-color .2s; }
 .remember__box svg { display: block; margin: -1px; }
 .remember__box path { fill: transparent; transition: fill .2s; }
 .remember[aria-checked="true"] .remember__box { background: #000; }
@@ -422,7 +430,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'e006df5a';
+    window.Q_BUILD = 'ac1653af';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -579,11 +587,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-labelledby="chooseTitle">
         <text class="choose__title" x="418.4" y="473.5" aria-hidden="true">Where Do You Belong?</text>
       </svg>
-      <!-- bottom strip (Figma "sign up" 10:1301 ticked / 27:1810 not ticked): y 1077–1194, three boxes, 1px lines.
+      <!-- bottom strip (Figma "sign up" 27:1810): y 1077–1194 — back "{" 0–64 · "v" 64–148 · remember me 148–481 · arrow 481–834, 1px lines.
            "v" box + "remember me" toggle together; the arrow box goes on. -->
       <div class="choose__bottom">
+        <button class="back" id="backBtn" aria-label="back"><svg width="64" height="117" viewBox="0 0 64 117" aria-hidden="true"><path d="M27.2619 60.6751V60.1526C28.5391 60.1526 29.3867 59.8275 29.8047 59.1773C30.2459 58.5271 30.4665 57.7724 30.4665 56.9132C30.4665 55.8683 30.4085 54.893 30.2924 53.9873C30.1762 53.0585 30.0601 52.1412 29.944 51.2356C29.8279 50.3067 29.7699 49.3314 29.7699 48.3097C29.7699 46.9628 30.2459 45.8366 31.198 44.9309C32.1733 44.0253 33.5317 43.5725 35.2734 43.5725V44.7916C34.0194 44.7916 33.0441 45.1399 32.3475 45.8366C31.674 46.51 31.3373 47.3924 31.3373 48.4838C31.3373 49.5056 31.3954 50.4809 31.5115 51.4097C31.6276 52.3154 31.7437 53.2326 31.8598 54.1615C31.9759 55.0671 32.034 56.0424 32.034 57.0874C32.034 57.993 31.825 58.7709 31.407 59.4211C30.989 60.0481 30.3736 60.4661 29.5609 60.6751H27.2619ZM35.2734 77.7081C33.5317 77.7081 32.1733 77.2668 31.198 76.3844C30.2459 75.502 29.7699 74.3874 29.7699 73.0405C29.7699 71.9956 29.8279 71.0203 29.944 70.1146C30.0601 69.209 30.1762 68.3034 30.2924 67.3977C30.4085 66.4689 30.4665 65.4936 30.4665 64.4718C30.4665 63.6126 30.2459 62.8579 29.8047 62.2077C29.3867 61.5343 28.5391 61.1976 27.2619 61.1976V60.6751H29.5609C30.3736 60.8841 30.989 61.3137 31.407 61.9639C31.825 62.6141 32.034 63.392 32.034 64.2977C32.034 65.3194 31.9759 66.2947 31.8598 67.2236C31.7437 68.1292 31.6276 69.0348 31.5115 69.9405C31.3954 70.8461 31.3373 71.8214 31.3373 72.8664C31.3373 73.9578 31.674 74.8286 32.3475 75.4788C33.0441 76.1522 34.0194 76.4889 35.2734 76.4889V77.7081Z"/></svg></button>
         <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false" aria-label="remember me">
-          <span class="remember__box"><svg width="148" height="117" viewBox="0 0 148 117" aria-hidden="true"><path d="M76.173 47.98H82.907V49.275H80.687L74.989 65H72.584L66.405 49.275H63.815V47.98H72.362V49.275H69.957L69.772 49.46L74.434 61.67H74.619L78.948 49.46L78.763 49.275H76.173V47.98Z"/></svg></span>
+          <span class="remember__box"><svg width="84" height="117" viewBox="0 0 84 117" aria-hidden="true"><path transform="translate(-31.4 0)" d="M76.173 47.98H82.907V49.275H80.687L74.989 65H72.584L66.405 49.275H63.815V47.98H72.362V49.275H69.957L69.772 49.46L74.434 61.67H74.619L78.948 49.46L78.763 49.275H76.173V47.98Z"/></svg></span>
           <span class="remember__label">remember me</span>
         </button>
         <button class="next" id="nextBtn" aria-label="next" disabled>
@@ -1408,6 +1417,8 @@ window.Q_SCREENS = {
   Object.values(STEPS).forEach((st) => st.options.forEach((o) => { if (o.final) FINALS[o.id] = o; }));
   const titleEl = field.querySelector('.choose__title');
   let lower = null, step = 'belong';
+  const history = [];                                      // the steps behind the current one (for back)
+  const backBtn = $('backBtn');
 
   function buildStep(name) {
     const st = STEPS[name];
@@ -1452,8 +1463,10 @@ window.Q_SCREENS = {
   }
   // Show a step. With "shift", the old vectors slide out to the left and the new ones come in
   // from the right, one after another, while the title changes.
-  function setStep(name, shift) {
+  function setStep(name, shift, dir) {
     step = name; chosen = null;
+    backBtn.disabled = history.length === 0;
+    const away = dir === 'back' ? 70 : -70;                 // back: everything slides the other way
     nextBtn.disabled = true;
     const fresh = buildStep(name);
     const old = lower;
@@ -1462,7 +1475,7 @@ window.Q_SCREENS = {
     if (anim) {
       old.classList.add('is-out');
       [...old.children].forEach((g, i) => g.animate(
-        [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-70px)', opacity: 0 }],
+        [{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + away + 'px)', opacity: 0 }],
         { duration: 420, delay: i * 45, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
       setTimeout(() => old.remove(), 420 + old.children.length * 45 + 30);
       titleEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => {
@@ -1470,7 +1483,7 @@ window.Q_SCREENS = {
         titleEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards' });
       };
       [...fresh.children].forEach((g, i) => g.animate(
-        [{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        [{ transform: 'translateX(' + (-away) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
         { duration: 560, delay: 300 + i * 60, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }));
     } else {
       if (old) old.remove();
@@ -1531,6 +1544,7 @@ window.Q_SCREENS = {
     chooseScreen.hidden = false;
     // arrive at the first question with nothing pressed and "remember me" unticked
     rememberBtn.setAttribute('aria-checked', 'false');
+    history.length = 0;
     setStep('belong', false);
     flyIn(wait);
   }
@@ -1538,11 +1552,16 @@ window.Q_SCREENS = {
     if (!chosen) return;
     const opt = STEPS[step].options.find((o) => o.id === chosen);
     if (!opt) return;
-    if (opt.next) { setStep(opt.next, true); return; }          // shift to the next question
+    if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
     store.set(PICK, chosen);                                      // an instrument: on to the player
     if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
     setPart();
     leave(chooseScreen, openPlayer);
+  });
+  // "{" goes back one question (on the first question there is nothing before it)
+  backBtn.addEventListener('click', () => {
+    if (!history.length) return;
+    setStep(history.pop(), true, 'back');
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
   function setPart() {
