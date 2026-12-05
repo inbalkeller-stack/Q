@@ -1,13 +1,11 @@
-<svg width="62" height="70" viewBox="0 0 62 70" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Figma "library" (18:1633): white box, 1.4 lines top/left/bottom, black strip at the foot,
-       three lines as in Figma "Frame 67", drawn straight -->
-  <rect width="62" height="70" fill="#fff"/>
-  <rect x="0" y="67.6" width="62" height="2.4" fill="#000"/>
-  <path d="M0 0.7H62M0.7 0V70" stroke="#000" stroke-width="1.4"/>
-  <!-- three lines, exactly horizontal: x 19–41, 1px thick, centred on y 26 / 34 / 42 -->
+<svg width="65" height="73" viewBox="0 0 65 73" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Figma "library" (23:1725): white box, 1px lines top / left / bottom (the right line is the title box's),
+       three straight lines as in "Frame 67": 23 long, 1 thick, 8.4 apart -->
+  <rect width="65" height="73" fill="#fff"/>
+  <path d="M0 0.5H65M0.5 0V73M0 72.5H65" stroke="#000" stroke-width="1"/>
   <g fill="#000">
-    <rect x="19" y="25.5" width="22" height="1"/>
-    <rect x="19" y="33.5" width="22" height="1"/>
-    <rect x="19" y="41.5" width="22" height="1"/>
+    <rect x="21" y="19.4" width="23" height="1"/>
+    <rect x="21" y="27.8" width="23" height="1"/>
+    <rect x="21" y="36.2" width="23" height="1"/>
   </g>
 </svg>

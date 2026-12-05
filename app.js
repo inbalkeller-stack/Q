@@ -70,13 +70,14 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v2';
+  const PREFS = 'q.pen.prefs.v3';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
-  const MIN_OP = 0.1;
-  let brush = 'thin', color = '#000000', opacity = 1;
+  // Marker = broad and see-through (the notes stay readable under it); pen = fine and solid.
+  const MARKER_OPACITY = 0.45;
+  let brush = 'thin', colourT = 0.26, color = '#f8adff';
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -89,8 +90,7 @@
   try {
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
     if (pr.brush) brush = pr.brush;
-    if (pr.color) color = pr.color;
-    if (pr.opacity) opacity = pr.opacity;
+    if (typeof pr.t === 'number') colourT = pr.t;
   } catch (e) {}
 
   function save() {
@@ -132,47 +132,37 @@
     redraw();
   }
 
-  /* Undo: removes the last stroke, or reverses the last sticker change */
-  const undoBtn = $('undoBtn');
   function remember(op) { ops.push(op); }
-  // Undo fires when the finger lifts off the button (more reliable on iPad than waiting for "click");
-  // the button flashes black while pressed.
-  let undoPressed = false;
-  undoBtn.addEventListener('pointerdown', () => { undoPressed = true; undoBtn.classList.add('is-pressed'); });
-  undoBtn.addEventListener('pointerup', () => {
-    if (undoPressed) undo();
-    undoPressed = false;
-    setTimeout(() => undoBtn.classList.remove('is-pressed'), 140);
-  });
-  undoBtn.addEventListener('pointerleave', () => { undoPressed = false; undoBtn.classList.remove('is-pressed'); });
-  undoBtn.addEventListener('click', (e) => { if (e.detail === 0) undo(); });   // keyboard
-  function undo() {
-    const op = ops.pop();
-    if (!op) return;
-    if (op.t === 'stroke') { strokes.pop(); redraw(); }
-    else if (op.t === 'stickers') { stickers = op.prev; renderStickers(); }
-    save();
-  }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ brush, color, opacity })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT })); } catch (e) {}
   }
 
-  /* Panel state */
-  const opTrack = $('opacity'), opKnob = $('opacityKnob');
+  /* Colour strip (Figma "Rectangle 5"): top white → … → bottom black. The oval shows the colour
+     under its centre; drag it (or tap the strip) to choose. */
+  const STOPS = [[0, [255, 255, 255]], [0.14904, [255, 182, 183]], [0.30769, [248, 173, 255]],
+    [0.46635, [255, 253, 163]], [0.64423, [196, 254, 181]], [0.8125, [187, 249, 255]], [1, [0, 0, 0]]];
+  function colourAt(t) {
+    for (let i = 1; i < STOPS.length; i++) {
+      if (t <= STOPS[i][0]) {
+        const [t0, a] = STOPS[i - 1], [t1, b] = STOPS[i], f = (t - t0) / (t1 - t0);
+        return '#' + a.map((v, j) => Math.round(v + (b[j] - v) * f).toString(16).padStart(2, '0')).join('');
+      }
+    }
+    return '#000000';
+  }
+  const strip = $('colours'), knob = $('colourKnob');
+  const KNOB_PAD = 12.25;                        // the oval stays inside the strip
   function syncTools() {
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    tools.querySelectorAll('[data-color]').forEach((x) => {
-      const on = x.dataset.color === color;
-      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
-    });
-    const t = (opacity - MIN_OP) / (1 - MIN_OP);           // 0 = top (faint) … 1 = bottom (full)
-    opKnob.style.top = 'calc(15px + ' + t + ' * (100% - 30px))';   // knob stays inside the track
-    opTrack.style.setProperty('--c', color);
-    opTrack.setAttribute('aria-valuenow', String(Math.round(opacity * 100)));
+    color = colourAt(colourT);
+    knob.style.top = 'calc(' + KNOB_PAD + 'px + ' + colourT + ' * (100% - ' + 2 * KNOB_PAD + 'px))';
+    knob.style.setProperty('--c', color);
+    strip.setAttribute('aria-valuenow', String(Math.round(colourT * 100)));
+    document.body.classList.toggle('is-erasing', brush === 'erase');
   }
 
   editBtn.onclick = () => {
@@ -184,33 +174,41 @@
   tools.querySelectorAll('[data-brush]').forEach((b) => {
     b.onclick = () => { brush = b.dataset.brush; savePrefs(); syncTools(); };
   });
-  tools.querySelectorAll('[data-color]').forEach((b) => {
-    b.onclick = () => { color = b.dataset.color; savePrefs(); syncTools(); };
-  });
-
-  // Opacity slider (drag the note-head)
-  function setOpacityFromY(clientY) {
-    const r = opTrack.getBoundingClientRect();
-    const pad = 15 * (r.height / opTrack.offsetHeight);
-    const t = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
-    opacity = Math.round((MIN_OP + t * (1 - MIN_OP)) * 100) / 100;
+  function setColourFromY(clientY) {
+    const r = strip.getBoundingClientRect(), k = r.height / strip.offsetHeight, pad = KNOB_PAD * k;
+    colourT = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
+    if (brush === 'erase') brush = 'thin';         // picking a colour means drawing again
     syncTools();
   }
-  opTrack.addEventListener('pointerdown', (e) => {
-    opTrack.setPointerCapture(e.pointerId); setOpacityFromY(e.clientY);
-  });
-  opTrack.addEventListener('pointermove', (e) => {
-    if (opTrack.hasPointerCapture(e.pointerId)) setOpacityFromY(e.clientY);
-  });
-  opTrack.addEventListener('pointerup', savePrefs);
-  opTrack.addEventListener('keydown', (e) => {
-    const step = { ArrowDown: 0.1, ArrowUp: -0.1 }[e.key];
+  strip.addEventListener('pointerdown', (e) => { strip.setPointerCapture(e.pointerId); setColourFromY(e.clientY); });
+  strip.addEventListener('pointermove', (e) => { if (strip.hasPointerCapture(e.pointerId)) setColourFromY(e.clientY); });
+  strip.addEventListener('pointerup', savePrefs);
+  strip.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
     if (!step) return;
     e.preventDefault();
-    opacity = Math.min(1, Math.max(MIN_OP, Math.round((opacity + step) * 10) / 10));
+    colourT = Math.min(1, Math.max(0, Math.round((colourT + step) * 100) / 100));
     savePrefs(); syncTools();
   });
   syncTools();
+
+  /* Eraser: wipe over a drawing to remove it (whole strokes, like lifting off a pencil line) */
+  const ERASE_R = 12;
+  function eraseAt(x, y) {
+    let hit = false;
+    for (let i = strokes.length - 1; i >= 0; i--) {
+      const P = strokes[i].p;
+      for (let j = 0; j < P.length; j++) {
+        const a = P[Math.max(0, j - 1)], b = P[j];
+        // distance from (x,y) to segment a–b
+        const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)) : 0;
+        const d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
+        if (d <= ERASE_R + b[2] / 2) { remember({ t: 'erase', st: strokes[i], i }); strokes.splice(i, 1); hit = true; break; }
+      }
+    }
+    if (hit) { redraw(); save(); }
+  }
 
   // Convert a pointer position to coordinates inside an element (accounts for zoom)
   function local(el, clientX, clientY) {
@@ -228,8 +226,15 @@
     return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
 
+  let erasing = false;
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;
+    if (brush === 'erase') {
+      erasing = true; canvas.setPointerCapture(e.pointerId);
+      const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y);
+      return;
+    }
+    const opacity = brush === 'thick' ? MARKER_OPACITY : 1;
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
     current = { c: color, o: opacity, p: [last] };
@@ -240,6 +245,7 @@
     segment(lctx, last, [last[0] + 0.01, last[1]], last[2]);
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (erasing) { const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y); return; }
     if (!drawing) return;
     const p = pt(e);
     segment(lctx, last, p, p[2]);
@@ -247,6 +253,7 @@
     last = p;
   });
   const end = () => {
+    erasing = false;
     if (!drawing) return;
     drawing = false;
     live.style.opacity = 1;
@@ -264,9 +271,9 @@
   const layer = $('stickerLayer');
 
   function stickerContent(kind) {
-    if (kind === 'glasses') return '<img src="assets/glasses.svg?v=7e78f16d" alt="glasses" draggable="false">';
-    if (kind === 'fork') return '<img src="assets/fork.svg?v=0808df65" alt="fork sign" draggable="false">';
-    return '<span>' + (kind === 'L' ? 'L' : 'R') + '</span>';
+    // the same Figma glyphs as in the panel
+    const k = ['glasses', 'L', 'R', 'fork'].includes(kind) ? kind : 'R';
+    return '<img src="assets/icons/' + k + '.svg" alt="' + k + '" draggable="false">';
   }
   function renderStickers() {
     layer.innerHTML = '';
@@ -349,7 +356,7 @@
     if (gesture.pts.size) return;
     const g = gesture; gesture = null;
     g.el.classList.remove('is-dragging');
-    const overUI = [...document.querySelectorAll('.topbar > *')]
+    const overUI = [...document.querySelectorAll('.topbar > *:not(.tools), .tools .cell')]
       .some((el) => el.offsetParent !== null && local(el, e.clientX, e.clientY).inside);
     const onScore = local(layer, e.clientX, e.clientY).inside;
     if (!g.pinched && (overUI || !onScore)) {        // dragged back to the panel / off the music
@@ -370,7 +377,7 @@
     g.style.fontSize = (30 * z) + 'px';
     g.innerHTML = stickerContent(kind);
     const img = g.querySelector('img');
-    if (img) { img.style.width = img.style.height = (52 * z) + 'px'; }
+    if (img) { img.style.width = img.style.height = (72 * z) + 'px'; }
     document.body.appendChild(g);
     return g;
   }
@@ -391,7 +398,7 @@
       ghost.remove();
       const p = local(layer, ev.clientX, ev.clientY);
       // Dropping on the bar or the edit panel means "not on the music"
-      const overUI = [...document.querySelectorAll('.topbar > *')]
+      const overUI = [...document.querySelectorAll('.topbar > *:not(.tools), .tools .cell')]
         .some((el) => el.offsetParent !== null && local(el, ev.clientX, ev.clientY).inside);
       const keep = p.inside && !overUI && ev.type === 'pointerup';
       if (index != null || keep) remember({ t: 'stickers', prev: stickers.map((x) => ({ ...x })) });

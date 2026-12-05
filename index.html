@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Q">
   <meta name="theme-color" content="#ffffff">
   <title>Q — Player display</title>
-  <link rel="icon" href="assets/pencil.svg?v=4aef9389" type="image/svg+xml">
+  <link rel="icon" href="assets/pencil.svg?v=f97c4879" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=573e4a6c">
   <!-- style.css, built into the page by tools/stamp.py (one download is enough to show the site) -->
   <style data-inline="style.css">
@@ -111,136 +111,78 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   width: 834px; height: 0;    /* children are absolutely placed, score sits underneath */
   z-index: 10;
 }
-.topbar::before {             /* white strip behind the controls */
-  content: '';
-  position: absolute; left: 0; top: 0;
-  width: 834px; height: 13px;
-  background: #fff;
-}
 .topbar > * { position: absolute; }
 
-.library   { left: 15px;  top: 13px; width: 62px; height: 70px; }
-.close-bar { left: 15px;  top: 83px; width: 63px; height: 28px; }   /* Figma 18:1638 */
+/* Figma "new player display" nav bar (23:1723 …): starts at the top-left corner, fills the width.
+   All lines are 1px; neighbouring boxes share one line. */
+.library   { left: 0; top: 0;  width: 65px; height: 73px; }
+.close-bar { left: 0; top: 73px; width: 65px; height: 30px; }
 /* bigger invisible touch area, so the strip is easy to hit with a finger */
 .close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
 .close-bar:active img, .show-bar:active svg { opacity: .7; }
 
-.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; }
+.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; }
 
-.title-box {
-  z-index: 1;                 /* its bottom line runs over the top of the oboe box, as in Figma */
-  left: 77px; top: 13px; width: 372px; height: 36px;
-  border: 1.4px solid #000;
+.title-box {                   /* 390 × 38 (its left line is the library's right edge) */
+  z-index: 1; left: 64px; top: 0; width: 391px; height: 38px;
+  border: 1px solid #000; padding: 0 0 0 19.4px;
 }
-.part-box {                    /* Figma 18:1631: 125 × 35 under the title, lines left/right/bottom */
-  left: 77px; top: 48px; width: 125px; height: 35px;
-  border: 1.4px solid #000; border-top: 0;
+.part-box {                    /* 131 × 36 under the title, lines left / right / bottom */
+  left: 64px; top: 37px; width: 132px; height: 36px;
+  border: 1px solid #000; border-top: 0; padding: 0 0 0 21px;
 }
 .title-box p, .part-box p {
-  font-size: 17.766px; line-height: normal; letter-spacing: 0.7106px;
+  font-size: 18.6px; line-height: normal; letter-spacing: 0.745px;
   white-space: pre-wrap; word-break: break-word;
 }
-.title-box p { width: 334px; }
-.part-box p  { width: 84px; }
-
-.bars-box {
-  left: 449px; top: 13px; width: 293px; height: 36px;
-  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
-  padding: 10px 0 10px 10px; flex-direction: column;
+.bars-box {                    /* 454 → 733, lines top / bottom */
+  left: 454px; top: 0; width: 280px; height: 38px;
+  border-top: 1px solid #000; border-bottom: 1px solid #000;
+  justify-content: center;
 }
-.bar-no {                      /* Figma 18:1642: the bar number, Brygada 22 / 0.88, centred */
-  font-size: 22px; letter-spacing: 0.88px; line-height: normal; text-align: center;
+.bar-no {                      /* the bar number, Brygada 23 / 0.92, centred */
+  font-size: 23px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {                       /* Figma 18:1661: 68 × 68, 1px line */
-  left: 742px; top: 13px; width: 68px; height: 68px;
+.edit {                        /* pencil box 733 → 834 × 73: as wide as the two 50px columns under it */
+  left: 733px; top: 0; width: 101px; height: 73px;
   border: 1px solid #000; background: #fff;
 }
 .edit[aria-pressed="true"] { background: #000; }
 .edit[aria-pressed="true"] .pencil img { filter: invert(1); }
-
-/* Pencil icon (Figma instance 1:20 at 741,15, 68x68) */
-.pencil {
-  position: absolute; left: -1px; top: -1px;  /* the icon's 68 × 68 box sits on the button's outer edge */
-  width: 68px; height: 68px;
-}
-.pencil img { width: 68px; height: 68px; }
+.pencil { position: absolute; left: -1px; top: -1px; width: 101px; height: 73px; }
+.pencil img { width: 101px; height: 73px; display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
-   Right-aligned to the pencil box (right edge 810), 1.4px black lines,
-   touch targets >= 40px. Layout follows the Figma "edit bar open" frame. */
-.tools {
-  left: 637px; top: 81px; width: 173px;      /* under the 68 × 68 pencil box (742–810, bottom 81) */
-  display: flex; flex-direction: column; align-items: flex-end;
-}
+   Figma edit bar, evened out: 50 × 50 squares on a 50px grid (lines at x 733 / 783 / 833,
+   y 72 + 50n), 1px lines shared by neighbours. Column 1: marker. Column 2: pen, eraser,
+   colour strip (5 squares tall), glasses, L, R, fork. */
+.tools { left: 733px; top: 72px; width: 101px; height: 551px; pointer-events: none; }
 .tools[hidden] { display: none; }
-
-/* Undo: small box sitting on the brushes row, right corner */
-.undo {
-  width: 44px; height: 44px; margin-top: -1.4px;      /* shares the pencil box's bottom line */
-  border: 1.4px solid #000; background: #fff; color: #000;
+.tools .cell {
+  position: absolute; pointer-events: auto;
+  left: calc(var(--col) * 50px); top: calc(var(--row) * 50px);
+  width: 51px; height: 51px; padding: 0;
+  border: 1px solid #000; background: #fff; color: #000;
   display: flex; align-items: center; justify-content: center;
-  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.undo:active, .undo.is-pressed { background: #000; color: #fff; }
+.tools .cell svg { display: block; width: 50px; height: 50px; flex: none; margin: -1px; }
+.tools [data-brush].is-active { background: #000; color: #fff; }      /* the chosen tool */
+.tools [data-sticker]:active { background: #000; color: #fff; }
 
-/* Pencil: two brush sizes */
-.brushes {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 1.4px;   /* two identical boxes; the gap is the dividing line */
-  width: 173px; margin-top: -1.4px;
-  background: #000; border: 1.4px solid #000;
+.colours {                     /* Figma "Rectangle 5": white → pink → lilac → yellow → green → cyan → black */
+  height: 251px !important; cursor: pointer; touch-action: none;
+  background: linear-gradient(180deg, #fff 0%, rgb(255,182,183) 14.904%, rgb(248,173,255) 30.769%,
+    rgb(255,253,163) 46.635%, rgb(196,254,181) 64.423%, rgb(187,249,255) 81.25%, #000 100%) !important;
 }
-.brushes button {
-  height: 90px; min-width: 0;
-  display: flex; align-items: center; justify-content: center;
-  color: #000; background: #fff;
+.colours__knob {               /* Figma "Ellipse 23": the chosen colour in a black oval */
+  position: absolute; left: 6px; top: 0; transform: translateY(-50%);
+  width: 37px !important; height: 24.5px !important; margin: 0 !important; pointer-events: none;
 }
-.brushes button svg { width: 56px; height: 58px; }
-.brushes button.is-active { background: #000; color: #fff; }
-
-/* Colours + opacity, side by side under the brushes */
-.mix { display: flex; margin-top: 16px; }      /* gap: colours stay separate from the brush boxes */
-
-.swatches {
-  width: 80px; height: 210px;
-  display: grid; grid-template-rows: repeat(5, 1fr);   /* five equal rows */
-  border: 1.4px solid #000; border-right: 0;
-}
-.swatches button { background: var(--c); border-bottom: 1.4px solid #000; }
-.swatches button:last-child { border-bottom: 0; }
-.swatches button.is-active { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px #fff, inset 0 0 0 5.4px #000; }
-
-/* Opacity: vertical track, faint at the top to full at the bottom */
-.opacity {
-  position: relative;
-  width: 48px; height: 210px;
-  border: 1.4px solid #000;
-  /* tinted with the selected colour: faint at the top, full at the bottom */
-  background: linear-gradient(color-mix(in srgb, var(--c, #000) 6%, #fff), var(--c, #000));
-  touch-action: none; cursor: ns-resize;
-}
-.opacity__knob {                               /* note-head handle */
-  position: absolute; left: 50%; top: 0;
-  width: 34px; height: 24px;
-  margin: -12px 0 0 -17px;
-  border-radius: 50%;
-  background: #000;
-  border: 2px solid #e0302a;
-  pointer-events: none;
-}
-.opacity:focus-visible { outline: 2px solid #e0302a; outline-offset: 3px; }
-
-/* Stickers: drag onto the score */
-.stickers { display: flex; flex-direction: column; margin-top: 28px; border: 1.4px solid #000; background: #fff; }
-.stickers button {
-  width: 78px; height: 78px; background: #fff;
-  display: flex; align-items: center; justify-content: center;
-  touch-action: none; cursor: grab;
-  font-size: 30px; line-height: 1;
-}
-.stickers button + button { border-top: 1.4px solid #000; }
-.stickers img { width: 62px; height: 62px; pointer-events: none; }
+.colours__knob ellipse { fill: var(--c, #f9affe); stroke: #000; stroke-width: 2; }
+.colours:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
@@ -257,7 +199,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   user-select: none; -webkit-user-select: none;
   pointer-events: none;
 }
-.sticker img { width: 52px; height: 52px; display: block; }
+.sticker img { width: 72px; height: 72px; display: block; }   /* glyph about as tall as the old 30px letters */
 .is-editing .sticker { pointer-events: auto; touch-action: none; cursor: grab; }
 .sticker.is-dragging, .sticker-ghost { opacity: .75; }
 .sticker-ghost {
@@ -268,12 +210,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .sticker-ghost img { display: block; }
 
 /* ---------- Timeline (shown while paused) ----------
-   Spans the header's grid (x 77 → 810), 1.4px lines, note-head handle. */
+   Spans the header's grid (x 64 → 834), 1px lines, note-head handle. */
 .seek {
-  position: absolute; left: 77px; bottom: 28px; z-index: 12;
-  width: 733px; height: 52px;
+  position: absolute; left: 64px; bottom: 28px; z-index: 12;
+  width: 770px; height: 52px;
   display: flex; align-items: stretch;
-  background: #fff; border: 1.4px solid #000;
+  background: #fff; border: 1px solid #000;
 }
 .seek[hidden] { display: none; }
 .seek__step {
@@ -281,8 +223,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   display: flex; align-items: center; justify-content: center;
   color: #000; background: #fff;
 }
-.seek__step:first-child { border-right: 1.4px solid #000; }
-.seek__step:last-child  { border-left: 1.4px solid #000; }
+.seek__step:first-child { border-right: 1px solid #000; }
+.seek__step:last-child  { border-left: 1px solid #000; }
 .seek__step:active, .seek__step.is-pressed { background: #000; color: #fff; }
 .seek__track {
   position: relative; flex: 1 1 auto; margin: 0 26px;
@@ -290,7 +232,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .seek__track::before {                 /* the line */
   content: ''; position: absolute; left: 0; right: 0; top: 50%;
-  border-top: 1.4px solid #000;
+  border-top: 1px solid #000;
 }
 .seek__fill {                          /* played part, slightly heavier */
   position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px;
@@ -306,15 +248,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .seek__time {
   flex: none; width: 92px;
   display: flex; align-items: center; justify-content: center;
-  border-left: 1.4px solid #000;
+  border-left: 1px solid #000;
   font-size: 16px; letter-spacing: 0.6px; font-variant-numeric: tabular-nums;
 }
 
 /* Hidden-bar state */
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
-  position: absolute; top: 0; left: 15px; z-index: 11;
-  width: 63px; height: 28px; background: #000;
+  position: absolute; top: 0; left: 0; z-index: 11;
+  width: 65px; height: 30px; background: #000;
 }
 .show-bar svg { display: block; }
 
@@ -328,7 +270,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer {
   position: absolute; top: 0; left: 0; bottom: 0; z-index: 30;
   width: 320px; background: #fff;
-  border-right: 1.4px solid #000;
+  border-right: 1px solid #000;
   transform: translateX(-102%);
   visibility: hidden;                     /* fully hidden when closed (also in landscape margins) */
   transition: transform .28s ease, visibility 0s linear .28s;
@@ -338,8 +280,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer.is-open { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
 .drawer__head {                          /* reference: oboe icon · "Library" · thin × */
   position: relative; flex: none;
-  height: 70px; margin-top: 13px;
-  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
+  height: 73px; margin-top: 0;
+  border-top: 1px solid #000; border-bottom: 1px solid #000;
 }
 .drawer__icon { position: absolute; left: 35px; top: 11.2px; fill: #000; }
 .drawer__head p {
@@ -360,7 +302,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .drawer__list li {
   display: flex; flex-direction: column; gap: 2px;
-  padding: 14px 20px; border-top: 1.4px solid #000;
+  padding: 14px 20px; border-top: 1px solid #000;
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__list li small { font-size: 15px; opacity: .6; }
@@ -456,7 +398,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* library drawer: back to the instrument choice */
 .drawer__change {
   display: block; width: 100%; text-align: left;
-  padding: 14px 20px; border-bottom: 1.4px solid #000;
+  padding: 14px 20px; border-bottom: 1px solid #000;
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__change:active { background: #000; color: #fff; }
@@ -464,7 +406,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'f9dcc8ad';
+    window.Q_BUILD = 'a6a581d1';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -506,10 +448,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
     <!-- Top bar -->
     <header class="topbar" id="topbar">
       <button class="library" id="libraryBtn" aria-label="Open library">
-        <img src="assets/library.svg?v=541cc678" alt="" width="62" height="70">
+        <img src="assets/library.svg?v=a75166b9" alt="" width="65" height="73">
       </button>
       <button class="close-bar" id="closeBarBtn" aria-label="Close the top bar">
-        <img src="assets/close-bar.svg?v=6aac0908" alt="" width="63" height="28">
+        <img src="assets/close-bar.svg?v=7a2c6894" alt="" width="65" height="30">
       </button>
 
       <div class="title-box"><p>Dvorak, 8&nbsp; symphony</p></div>
@@ -520,43 +462,38 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       </div>
 
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">
-        <span class="pencil"><img src="assets/pencil.svg?v=4aef9389" alt="" width="68" height="68"></span>
+        <span class="pencil"><img src="assets/pencil.svg?v=f97c4879" alt="" width="101" height="73"></span>
       </button>
 
-      <!-- Edit panel (shown in edit mode) -->
+      <!-- Edit panel (shown in edit mode): Figma edit bar, 50 × 50 squares, 1px lines shared between neighbours.
+           Column 1: marker. Column 2: pen, eraser, colour strip, stickers. -->
       <div class="tools" id="tools" hidden>
-        <button class="undo" id="undoBtn" aria-label="Undo — delete the last drawing">
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-              <path d="M6 9.5H14C16.5 9.5 18.5 11.5 18.5 14C18.5 16.5 16.5 18.5 14 18.5H9" stroke="currentColor" stroke-width="1.4"/>
-              <path d="M9.5 5.5L5.5 9.5L9.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"/>
-            </svg>
-          </button>
-        <div class="brushes" role="radiogroup" aria-label="Brush size">
-          <button data-brush="thick" role="radio" aria-label="Thick brush">
-            <svg width="44" height="46" viewBox="0 0 103 107"><polygon points="57,16 74,31 47,91 29,63" fill="currentColor"/></svg>
-          </button>
-          <button data-brush="thin" role="radio" aria-label="Thin brush">
-            <svg width="44" height="46" viewBox="0 0 103 107"><line x1="63" y1="34.5" x2="40" y2="72.5" stroke="currentColor" stroke-width="3.2"/></svg>
-          </button>
+        <div class="tools__tools" role="radiogroup" aria-label="Tool">
+          <button class="cell" data-brush="thick" role="radio" aria-label="Marker" style="--col:0;--row:0"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-28.650 -31.700)"><path d="M25.6424 29.5399L31.8045 29.363" stroke-width="4.57901" stroke="currentColor"/>
+<path stroke-width="1.1628" d="M19.2318 30.2241V45.1059" stroke="currentColor"/>
+<path stroke-width="1.1628" d="M37.7764 30.2241V45.1059" stroke="currentColor"/>
+<path d="M38.9216 29.5466H31.043V28.4702H33.4671L33.6187 28.3164V18.316L36.3459 18.3355V28.3164L36.4974 28.4702H38.9216V29.5466Z" fill="currentColor"/>
+<path d="M34.2247 18.3205V19.3969H23.6189V28.3157L23.7704 28.4695H26.1946V29.5459H18.316V28.4695H20.7402L20.8917 28.3157V18.3423H23.0129L23.6189 18.3205H34.2247Z" fill="currentColor"/>
+<rect x="22.895" y="18.5441" width="11.4475" height="4.57901" fill="currentColor"/></g></svg></button>
+          <button class="cell" data-brush="thin" role="radio" aria-label="Pen" style="--col:1;--row:0"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-28.700 -29.150)"><path d="M25.4307 33.0765L29.8906 32.9484" stroke-width="4.57901" stroke="currentColor"/>
+<path d="M29.2419 13.8193L36.2313 32.0962H39.0432V33.5021L29.7641 33.5021V32.0962L32.3751 32.0962L32.576 31.8953L27.7155 18.6396H27.5147L22.6141 31.8953L22.8149 32.0962H25.6267V33.5021H18.316V32.0962H20.7261L27.113 15.0244L28.4726 11.7098L29.2419 13.8193Z" fill="currentColor"/>
+<path stroke-width="1.1628" d="M21.7853 31.6831V46.5648" stroke="currentColor"/>
+<path stroke-width="1.1628" d="M35.2072 31.6831V46.5648" stroke="currentColor"/></g></svg></button>
+          <button class="cell" data-brush="erase" role="radio" aria-label="Eraser — wipe over a drawing to remove it" style="--col:1;--row:1"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-31.200 -28.150)"><path d="M16.1924 42.1347L24.3022 39.3449L28.5847 39.3823L28.8217 39.3449L40.6041 23.1582L40.5668 22.9212L38.372 21.3236L39.071 20.3633L46.2041 25.5556L45.5051 26.5158L43.3103 24.9182L43.0733 24.9555L31.2909 41.1423L33.5231 41.1423L33.5231 42.1347L16.1924 42.1347ZM16.1924 32.3255L17.299 30.9575L29.0814 14.7707L29.4894 14.1285L29.4906 14.1303L34.6813 17.1681L33.9824 18.1283L31.7876 16.5307L31.5505 16.5681L19.7681 32.7548L19.8055 32.9918L22.0003 34.5894L21.3013 35.5497L16.1924 32.3255ZM25.0108 24.3992L25.7097 23.439L35.8608 30.8279L35.1618 31.7882L25.0108 24.3992Z" fill="currentColor"/>
+<path d="M35.0889 18.3292L37.8885 20.4289" stroke-width="1.39984" stroke="currentColor"/>
+<path d="M22.3503 35.5434L25.15 37.6432" stroke-width="1.39984" stroke="currentColor"/></g></svg></button>
         </div>
-        <div class="mix">
-          <div class="swatches" role="radiogroup" aria-label="Colour">
-          <button data-color="#000000" style="--c:#000000" role="radio" aria-label="Black"></button>
-          <button data-color="#ec5b55" style="--c:#ec5b55" role="radio" aria-label="Red"></button>
-          <button data-color="#fdf88f" style="--c:#fdf88f" role="radio" aria-label="Yellow"></button>
-          <button data-color="#80e6f8" style="--c:#80e6f8" role="radio" aria-label="Blue"></button>
-          <button data-color="#ec95f0" style="--c:#ec95f0" role="radio" aria-label="Pink"></button>
-        </div>
-          <div class="opacity" id="opacity" role="slider" tabindex="0" aria-label="Opacity"
-             aria-valuemin="10" aria-valuemax="100" aria-valuenow="100">
-          <span class="opacity__knob" id="opacityKnob"></span>
-        </div>
+        <div class="cell colours" id="colours" role="slider" tabindex="0" aria-label="Colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26" style="--col:1;--row:2">
+          <svg class="colours__knob" id="colourKnob" width="37" height="24.5" viewBox="0 0 37 24.5" aria-hidden="true"><ellipse cx="18.5" cy="12.25" rx="17.5" ry="11.25"/></svg>
         </div>
         <div class="stickers" aria-label="Stickers — drag onto the score">
-          <button data-sticker="glasses" aria-label="Glasses sticker"><img src="assets/glasses.svg?v=7e78f16d" alt="" width="56" height="56" draggable="false"></button>
-          <button data-sticker="L" aria-label="L sticker"><span>L</span></button>
-          <button data-sticker="R" aria-label="R sticker"><span>R</span></button>
-          <button data-sticker="fork" aria-label="Fork sign sticker"><img src="assets/fork.svg?v=0808df65" alt="" width="62" height="62" draggable="false"></button>
+          <button class="cell" data-sticker="glasses" aria-label="Glasses sticker" style="--col:1;--row:7"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-29.050 -28.150)"><path d="M27.4024 26.3123L28.2271 26.5431L28.2271 26.555L28.2368 26.5161C28.1503 26.8678 28.4401 25.5919 28.3537 25.9436C28.2841 26.2851 28.2129 26.6333 28.14 26.9883C28.0671 27.3434 28.0009 27.7001 27.9416 28.0584L27.8152 28.1349L26.0905 27.7111C26.5008 28.0845 26.8407 28.5983 27.1102 29.2526C27.3831 29.8934 27.4214 30.6129 27.2253 31.4109C27.0259 32.2226 26.6519 32.8981 26.1034 33.4374C25.5447 33.9599 24.862 34.3157 24.0553 34.5048C23.2385 34.677 22.3431 34.6434 21.3691 34.4041C20.3952 34.1648 19.5862 33.7795 18.9422 33.2483C18.2879 32.7003 17.8344 32.0653 17.5815 31.3433C17.3184 30.6045 17.2865 29.8293 17.486 29.0177C17.6954 28.1655 18.0526 27.5289 18.5577 27.108C19.0661 26.6735 19.6156 26.3926 20.2063 26.2652L13.8148 24.6946L13.6885 24.7711L13.3145 26.2929L12.6044 26.1184C12.6908 25.7667 12.7772 25.415 12.8636 25.0633C12.9365 24.7083 13.0078 24.36 13.0773 24.0185C13.1502 23.6635 13.2164 23.3068 13.2757 22.9485L13.4021 22.8719L27.4024 26.3123ZM24.6702 27.3621L21.6266 26.6142C20.6678 26.7802 19.9359 27.0737 19.4308 27.4947C18.9258 27.9156 18.6051 28.4034 18.4688 28.958C18.2794 29.729 18.4207 30.4379 18.8929 31.0847C19.3549 31.7146 20.2487 32.1924 21.5744 32.5181C22.9 32.8439 23.9879 32.853 24.838 32.5455C25.6779 32.2212 26.1926 31.6735 26.3821 30.9025C26.5183 30.3479 26.4603 29.7671 26.2078 29.16C25.9554 28.5529 25.4428 27.9536 24.6702 27.3621Z" fill="currentColor"/>
+<path d="M30.7348 26.3186L29.8983 26.5166C30.0151 26.8594 29.6382 25.6916 29.755 26.0344C29.8542 26.3685 29.9555 26.7092 30.0592 27.0565C30.1628 27.4038 30.2598 27.7533 30.3503 28.1051L30.4829 28.1703L32.1639 27.5975C31.7878 28.0052 31.4941 28.5468 31.2828 29.2222C31.067 29.8843 31.0916 30.6044 31.3567 31.3823C31.6262 32.1734 32.0578 32.8136 32.6513 33.303C33.2535 33.7747 33.9647 34.0695 34.7848 34.1874C35.6136 34.2876 36.5026 34.1759 37.4519 33.8524C38.4012 33.529 39.1735 33.0745 39.7687 32.4891C40.3725 31.886 40.7689 31.2138 40.9577 30.4725C41.1553 29.7135 41.1193 28.9385 40.8497 28.1474C40.5667 27.3168 40.1552 26.7138 39.6153 26.3386C39.0709 25.9502 38.4989 25.7184 37.8993 25.6431L44.1292 23.5202L44.2618 23.5854L44.7672 25.0687L45.4594 24.8328C45.3426 24.49 45.2258 24.1472 45.109 23.8044C45.0053 23.4571 44.904 23.1164 44.8048 22.7823C44.7012 22.435 44.6041 22.0854 44.5137 21.7336L44.3811 21.6684L30.7348 26.3186ZM33.5483 27.1257L36.5149 26.1148C37.4846 26.1965 38.2393 26.4249 38.7792 26.8001C39.3191 27.1753 39.6812 27.6332 39.8654 28.1738C40.1215 28.9253 40.0426 29.6439 39.6287 30.3294C39.2235 30.9972 38.3748 31.5513 37.0827 31.9916C35.7906 32.4319 34.7077 32.5361 33.834 32.304C32.9689 32.0543 32.4084 31.5537 32.1523 30.8021C31.9681 30.2616 31.9752 29.6779 32.1736 29.051C32.3721 28.4242 32.8303 27.7824 33.5483 27.1257Z" fill="currentColor"/>
+<path d="M31.7926 30.3947H26.6211" stroke-width="0.861922" stroke="currentColor"/></g></svg></button>
+          <button class="cell" data-sticker="L" aria-label="L sticker" style="--col:1;--row:8"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-29.350 -26.150)"><path d="M34.582 31.0283H35.4709L34.2974 34.7091L23.2025 34.6947V33.8058L23.9857 33.8202L24.1127 33.6932V18.7081L23.9857 18.5811L23.2025 18.5667V17.6778L28.5574 17.6922V18.5811H26.5255L26.3985 18.7081V33.6932L26.5255 33.8202H29.4717C30.9448 33.8202 32.5795 33.9509 33.3753 33.1381C34.1711 32.3254 34.2264 32.3659 34.582 31.0283Z" fill="currentColor"/></g></svg></button>
+          <button class="cell" data-sticker="R" aria-label="R sticker" style="--col:1;--row:9"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-29.500 -26.000)"><path d="M30.8588 34.5084V33.6195H32.8907L33.0177 33.4925L27.7348 26.3048H30.5032L35.9131 33.6195H37.8179V34.5084H30.8588ZM28.6745 17.4915C29.4026 17.4915 30.1392 17.5677 30.8842 17.7201C31.6292 17.8556 32.315 18.0926 32.9415 18.4313C33.568 18.753 34.0675 19.1932 34.44 19.752C34.8294 20.3107 35.0241 21.0134 35.0241 21.86C35.0241 22.6728 34.8209 23.3839 34.4146 23.9935C34.0082 24.5861 33.4833 25.0772 32.8399 25.4666C32.1964 25.856 31.5022 26.1524 30.7572 26.3555C30.0291 26.5418 29.3349 26.6349 28.6745 26.6349H24.4838L25.0619 26.651V33.6195H25.7537H27.7856V34.5084H21.182V33.6195H23.2139L23.3409 33.4925L23.4902 18.793L23.2139 18.3805H21.182V17.4915H28.6745ZM25.0657 26.6976L24.4838 25.746H28.1666C28.9962 25.746 29.7413 25.6444 30.4016 25.4412C31.0789 25.238 31.6123 24.874 32.0017 24.3491C32.4081 23.8072 32.6113 23.0453 32.6113 22.0632C32.6113 21.2166 32.4081 20.5224 32.0017 19.9806C31.5953 19.4387 31.0535 19.0408 30.3762 18.7868C29.6989 18.5159 28.9624 18.3805 28.1666 18.3805H25.7537L25.0619 18.793L25.0657 26.6976Z" fill="currentColor"/></g></svg></button>
+          <button class="cell" data-sticker="fork" aria-label="Fork sign sticker" style="--col:1;--row:10"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-18.100 -22.200)"><path d="M21.6385 29.0999L22.3751 29.7274C22.0841 30.1457 21.7022 30.5458 21.2293 30.9278C20.7746 31.2915 20.1472 31.4734 19.3469 31.4734C18.8377 31.4734 18.3557 31.3733 17.901 31.1733C17.4463 30.9732 17.0735 30.6458 16.7825 30.1912C16.5097 29.7183 16.3733 29.0999 16.3733 28.336V19.7425L16.2369 19.6061H13.918V18.6512C15.0092 18.5785 15.8731 18.0874 16.5097 17.178C17.1644 16.2505 17.5282 14.8319 17.6009 12.9222H18.5558V18.6512H22.1023V19.6061H18.6922L18.5558 19.7425V28.4997C18.5558 29.0999 18.6831 29.5455 18.9377 29.8365C19.1923 30.1093 19.5197 30.2457 19.9198 30.2457C20.2836 30.2457 20.5928 30.1457 20.8474 29.9456C21.1202 29.7274 21.3839 29.4455 21.6385 29.0999Z" fill="currentColor"/>
+<path stroke-width="1.1628" d="M14.2023 19.6056V13.196M22.0801 19.6038V13.196" stroke="currentColor"/></g></svg></button>
         </div>
       </div>
     </header>
@@ -577,7 +514,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       </button>
     </div>
 
-    <button class="show-bar" id="showBarBtn" aria-label="Open the top bar" hidden><svg width="63" height="28" viewBox="0 0 63 28" fill="none"><path d="M28 12.25L31.5 15.75L35 12.25" stroke="white" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="show-bar" id="showBarBtn" aria-label="Open the top bar" hidden><svg width="65" height="30" viewBox="0 0 65 30" fill="none"><path d="M29 13.25L32.5 16.75L36 13.25" stroke="white" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
     <!-- Library drawer -->
     <aside class="drawer" id="drawer" aria-hidden="true">
@@ -749,13 +686,14 @@ window.Q_SCREENS = {
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v2';
+  const PREFS = 'q.pen.prefs.v3';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
-  const MIN_OP = 0.1;
-  let brush = 'thin', color = '#000000', opacity = 1;
+  // Marker = broad and see-through (the notes stay readable under it); pen = fine and solid.
+  const MARKER_OPACITY = 0.45;
+  let brush = 'thin', colourT = 0.26, color = '#f8adff';
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -768,8 +706,7 @@ window.Q_SCREENS = {
   try {
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
     if (pr.brush) brush = pr.brush;
-    if (pr.color) color = pr.color;
-    if (pr.opacity) opacity = pr.opacity;
+    if (typeof pr.t === 'number') colourT = pr.t;
   } catch (e) {}
 
   function save() {
@@ -811,47 +748,37 @@ window.Q_SCREENS = {
     redraw();
   }
 
-  /* Undo: removes the last stroke, or reverses the last sticker change */
-  const undoBtn = $('undoBtn');
   function remember(op) { ops.push(op); }
-  // Undo fires when the finger lifts off the button (more reliable on iPad than waiting for "click");
-  // the button flashes black while pressed.
-  let undoPressed = false;
-  undoBtn.addEventListener('pointerdown', () => { undoPressed = true; undoBtn.classList.add('is-pressed'); });
-  undoBtn.addEventListener('pointerup', () => {
-    if (undoPressed) undo();
-    undoPressed = false;
-    setTimeout(() => undoBtn.classList.remove('is-pressed'), 140);
-  });
-  undoBtn.addEventListener('pointerleave', () => { undoPressed = false; undoBtn.classList.remove('is-pressed'); });
-  undoBtn.addEventListener('click', (e) => { if (e.detail === 0) undo(); });   // keyboard
-  function undo() {
-    const op = ops.pop();
-    if (!op) return;
-    if (op.t === 'stroke') { strokes.pop(); redraw(); }
-    else if (op.t === 'stickers') { stickers = op.prev; renderStickers(); }
-    save();
-  }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ brush, color, opacity })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT })); } catch (e) {}
   }
 
-  /* Panel state */
-  const opTrack = $('opacity'), opKnob = $('opacityKnob');
+  /* Colour strip (Figma "Rectangle 5"): top white → … → bottom black. The oval shows the colour
+     under its centre; drag it (or tap the strip) to choose. */
+  const STOPS = [[0, [255, 255, 255]], [0.14904, [255, 182, 183]], [0.30769, [248, 173, 255]],
+    [0.46635, [255, 253, 163]], [0.64423, [196, 254, 181]], [0.8125, [187, 249, 255]], [1, [0, 0, 0]]];
+  function colourAt(t) {
+    for (let i = 1; i < STOPS.length; i++) {
+      if (t <= STOPS[i][0]) {
+        const [t0, a] = STOPS[i - 1], [t1, b] = STOPS[i], f = (t - t0) / (t1 - t0);
+        return '#' + a.map((v, j) => Math.round(v + (b[j] - v) * f).toString(16).padStart(2, '0')).join('');
+      }
+    }
+    return '#000000';
+  }
+  const strip = $('colours'), knob = $('colourKnob');
+  const KNOB_PAD = 12.25;                        // the oval stays inside the strip
   function syncTools() {
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    tools.querySelectorAll('[data-color]').forEach((x) => {
-      const on = x.dataset.color === color;
-      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
-    });
-    const t = (opacity - MIN_OP) / (1 - MIN_OP);           // 0 = top (faint) … 1 = bottom (full)
-    opKnob.style.top = 'calc(15px + ' + t + ' * (100% - 30px))';   // knob stays inside the track
-    opTrack.style.setProperty('--c', color);
-    opTrack.setAttribute('aria-valuenow', String(Math.round(opacity * 100)));
+    color = colourAt(colourT);
+    knob.style.top = 'calc(' + KNOB_PAD + 'px + ' + colourT + ' * (100% - ' + 2 * KNOB_PAD + 'px))';
+    knob.style.setProperty('--c', color);
+    strip.setAttribute('aria-valuenow', String(Math.round(colourT * 100)));
+    document.body.classList.toggle('is-erasing', brush === 'erase');
   }
 
   editBtn.onclick = () => {
@@ -863,33 +790,41 @@ window.Q_SCREENS = {
   tools.querySelectorAll('[data-brush]').forEach((b) => {
     b.onclick = () => { brush = b.dataset.brush; savePrefs(); syncTools(); };
   });
-  tools.querySelectorAll('[data-color]').forEach((b) => {
-    b.onclick = () => { color = b.dataset.color; savePrefs(); syncTools(); };
-  });
-
-  // Opacity slider (drag the note-head)
-  function setOpacityFromY(clientY) {
-    const r = opTrack.getBoundingClientRect();
-    const pad = 15 * (r.height / opTrack.offsetHeight);
-    const t = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
-    opacity = Math.round((MIN_OP + t * (1 - MIN_OP)) * 100) / 100;
+  function setColourFromY(clientY) {
+    const r = strip.getBoundingClientRect(), k = r.height / strip.offsetHeight, pad = KNOB_PAD * k;
+    colourT = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
+    if (brush === 'erase') brush = 'thin';         // picking a colour means drawing again
     syncTools();
   }
-  opTrack.addEventListener('pointerdown', (e) => {
-    opTrack.setPointerCapture(e.pointerId); setOpacityFromY(e.clientY);
-  });
-  opTrack.addEventListener('pointermove', (e) => {
-    if (opTrack.hasPointerCapture(e.pointerId)) setOpacityFromY(e.clientY);
-  });
-  opTrack.addEventListener('pointerup', savePrefs);
-  opTrack.addEventListener('keydown', (e) => {
-    const step = { ArrowDown: 0.1, ArrowUp: -0.1 }[e.key];
+  strip.addEventListener('pointerdown', (e) => { strip.setPointerCapture(e.pointerId); setColourFromY(e.clientY); });
+  strip.addEventListener('pointermove', (e) => { if (strip.hasPointerCapture(e.pointerId)) setColourFromY(e.clientY); });
+  strip.addEventListener('pointerup', savePrefs);
+  strip.addEventListener('keydown', (e) => {
+    const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
     if (!step) return;
     e.preventDefault();
-    opacity = Math.min(1, Math.max(MIN_OP, Math.round((opacity + step) * 10) / 10));
+    colourT = Math.min(1, Math.max(0, Math.round((colourT + step) * 100) / 100));
     savePrefs(); syncTools();
   });
   syncTools();
+
+  /* Eraser: wipe over a drawing to remove it (whole strokes, like lifting off a pencil line) */
+  const ERASE_R = 12;
+  function eraseAt(x, y) {
+    let hit = false;
+    for (let i = strokes.length - 1; i >= 0; i--) {
+      const P = strokes[i].p;
+      for (let j = 0; j < P.length; j++) {
+        const a = P[Math.max(0, j - 1)], b = P[j];
+        // distance from (x,y) to segment a–b
+        const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+        const t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)) : 0;
+        const d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
+        if (d <= ERASE_R + b[2] / 2) { remember({ t: 'erase', st: strokes[i], i }); strokes.splice(i, 1); hit = true; break; }
+      }
+    }
+    if (hit) { redraw(); save(); }
+  }
 
   // Convert a pointer position to coordinates inside an element (accounts for zoom)
   function local(el, clientX, clientY) {
@@ -907,8 +842,15 @@ window.Q_SCREENS = {
     return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
 
+  let erasing = false;
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;
+    if (brush === 'erase') {
+      erasing = true; canvas.setPointerCapture(e.pointerId);
+      const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y);
+      return;
+    }
+    const opacity = brush === 'thick' ? MARKER_OPACITY : 1;
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
     current = { c: color, o: opacity, p: [last] };
@@ -919,6 +861,7 @@ window.Q_SCREENS = {
     segment(lctx, last, [last[0] + 0.01, last[1]], last[2]);
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (erasing) { const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y); return; }
     if (!drawing) return;
     const p = pt(e);
     segment(lctx, last, p, p[2]);
@@ -926,6 +869,7 @@ window.Q_SCREENS = {
     last = p;
   });
   const end = () => {
+    erasing = false;
     if (!drawing) return;
     drawing = false;
     live.style.opacity = 1;
@@ -943,9 +887,9 @@ window.Q_SCREENS = {
   const layer = $('stickerLayer');
 
   function stickerContent(kind) {
-    if (kind === 'glasses') return '<img src="assets/glasses.svg?v=7e78f16d" alt="glasses" draggable="false">';
-    if (kind === 'fork') return '<img src="assets/fork.svg?v=0808df65" alt="fork sign" draggable="false">';
-    return '<span>' + (kind === 'L' ? 'L' : 'R') + '</span>';
+    // the same Figma glyphs as in the panel
+    const k = ['glasses', 'L', 'R', 'fork'].includes(kind) ? kind : 'R';
+    return '<img src="assets/icons/' + k + '.svg" alt="' + k + '" draggable="false">';
   }
   function renderStickers() {
     layer.innerHTML = '';
@@ -1028,7 +972,7 @@ window.Q_SCREENS = {
     if (gesture.pts.size) return;
     const g = gesture; gesture = null;
     g.el.classList.remove('is-dragging');
-    const overUI = [...document.querySelectorAll('.topbar > *')]
+    const overUI = [...document.querySelectorAll('.topbar > *:not(.tools), .tools .cell')]
       .some((el) => el.offsetParent !== null && local(el, e.clientX, e.clientY).inside);
     const onScore = local(layer, e.clientX, e.clientY).inside;
     if (!g.pinched && (overUI || !onScore)) {        // dragged back to the panel / off the music
@@ -1049,7 +993,7 @@ window.Q_SCREENS = {
     g.style.fontSize = (30 * z) + 'px';
     g.innerHTML = stickerContent(kind);
     const img = g.querySelector('img');
-    if (img) { img.style.width = img.style.height = (52 * z) + 'px'; }
+    if (img) { img.style.width = img.style.height = (72 * z) + 'px'; }
     document.body.appendChild(g);
     return g;
   }
@@ -1070,7 +1014,7 @@ window.Q_SCREENS = {
       ghost.remove();
       const p = local(layer, ev.clientX, ev.clientY);
       // Dropping on the bar or the edit panel means "not on the music"
-      const overUI = [...document.querySelectorAll('.topbar > *')]
+      const overUI = [...document.querySelectorAll('.topbar > *:not(.tools), .tools .cell')]
         .some((el) => el.offsetParent !== null && local(el, ev.clientX, ev.clientY).inside);
       const keep = p.inside && !overUI && ev.type === 'pointerup';
       if (index != null || keep) remember({ t: 'stickers', prev: stickers.map((x) => ({ ...x })) });

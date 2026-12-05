@@ -96,136 +96,78 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   width: 834px; height: 0;    /* children are absolutely placed, score sits underneath */
   z-index: 10;
 }
-.topbar::before {             /* white strip behind the controls */
-  content: '';
-  position: absolute; left: 0; top: 0;
-  width: 834px; height: 13px;
-  background: #fff;
-}
 .topbar > * { position: absolute; }
 
-.library   { left: 15px;  top: 13px; width: 62px; height: 70px; }
-.close-bar { left: 15px;  top: 83px; width: 63px; height: 28px; }   /* Figma 18:1638 */
+/* Figma "new player display" nav bar (23:1723 …): starts at the top-left corner, fills the width.
+   All lines are 1px; neighbouring boxes share one line. */
+.library   { left: 0; top: 0;  width: 65px; height: 73px; }
+.close-bar { left: 0; top: 73px; width: 65px; height: 30px; }
 /* bigger invisible touch area, so the strip is easy to hit with a finger */
 .close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
 .close-bar:active img, .show-bar:active svg { opacity: .7; }
 
-.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; justify-content: center; padding: 10px; }
+.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; }
 
-.title-box {
-  z-index: 1;                 /* its bottom line runs over the top of the oboe box, as in Figma */
-  left: 77px; top: 13px; width: 372px; height: 36px;
-  border: 1.4px solid #000;
+.title-box {                   /* 390 × 38 (its left line is the library's right edge) */
+  z-index: 1; left: 64px; top: 0; width: 391px; height: 38px;
+  border: 1px solid #000; padding: 0 0 0 19.4px;
 }
-.part-box {                    /* Figma 18:1631: 125 × 35 under the title, lines left/right/bottom */
-  left: 77px; top: 48px; width: 125px; height: 35px;
-  border: 1.4px solid #000; border-top: 0;
+.part-box {                    /* 131 × 36 under the title, lines left / right / bottom */
+  left: 64px; top: 37px; width: 132px; height: 36px;
+  border: 1px solid #000; border-top: 0; padding: 0 0 0 21px;
 }
 .title-box p, .part-box p {
-  font-size: 17.766px; line-height: normal; letter-spacing: 0.7106px;
+  font-size: 18.6px; line-height: normal; letter-spacing: 0.745px;
   white-space: pre-wrap; word-break: break-word;
 }
-.title-box p { width: 334px; }
-.part-box p  { width: 84px; }
-
-.bars-box {
-  left: 449px; top: 13px; width: 293px; height: 36px;
-  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
-  padding: 10px 0 10px 10px; flex-direction: column;
+.bars-box {                    /* 454 → 733, lines top / bottom */
+  left: 454px; top: 0; width: 280px; height: 38px;
+  border-top: 1px solid #000; border-bottom: 1px solid #000;
+  justify-content: center;
 }
-.bar-no {                      /* Figma 18:1642: the bar number, Brygada 22 / 0.88, centred */
-  font-size: 22px; letter-spacing: 0.88px; line-height: normal; text-align: center;
+.bar-no {                      /* the bar number, Brygada 23 / 0.92, centred */
+  font-size: 23px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {                       /* Figma 18:1661: 68 × 68, 1px line */
-  left: 742px; top: 13px; width: 68px; height: 68px;
+.edit {                        /* pencil box 733 → 834 × 73: as wide as the two 50px columns under it */
+  left: 733px; top: 0; width: 101px; height: 73px;
   border: 1px solid #000; background: #fff;
 }
 .edit[aria-pressed="true"] { background: #000; }
 .edit[aria-pressed="true"] .pencil img { filter: invert(1); }
-
-/* Pencil icon (Figma instance 1:20 at 741,15, 68x68) */
-.pencil {
-  position: absolute; left: -1px; top: -1px;  /* the icon's 68 × 68 box sits on the button's outer edge */
-  width: 68px; height: 68px;
-}
-.pencil img { width: 68px; height: 68px; }
+.pencil { position: absolute; left: -1px; top: -1px; width: 101px; height: 73px; }
+.pencil img { width: 101px; height: 73px; display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
-   Right-aligned to the pencil box (right edge 810), 1.4px black lines,
-   touch targets >= 40px. Layout follows the Figma "edit bar open" frame. */
-.tools {
-  left: 637px; top: 81px; width: 173px;      /* under the 68 × 68 pencil box (742–810, bottom 81) */
-  display: flex; flex-direction: column; align-items: flex-end;
-}
+   Figma edit bar, evened out: 50 × 50 squares on a 50px grid (lines at x 733 / 783 / 833,
+   y 72 + 50n), 1px lines shared by neighbours. Column 1: marker. Column 2: pen, eraser,
+   colour strip (5 squares tall), glasses, L, R, fork. */
+.tools { left: 733px; top: 72px; width: 101px; height: 551px; pointer-events: none; }
 .tools[hidden] { display: none; }
-
-/* Undo: small box sitting on the brushes row, right corner */
-.undo {
-  width: 44px; height: 44px; margin-top: -1.4px;      /* shares the pencil box's bottom line */
-  border: 1.4px solid #000; background: #fff; color: #000;
+.tools .cell {
+  position: absolute; pointer-events: auto;
+  left: calc(var(--col) * 50px); top: calc(var(--row) * 50px);
+  width: 51px; height: 51px; padding: 0;
+  border: 1px solid #000; background: #fff; color: #000;
   display: flex; align-items: center; justify-content: center;
-  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
-.undo:active, .undo.is-pressed { background: #000; color: #fff; }
+.tools .cell svg { display: block; width: 50px; height: 50px; flex: none; margin: -1px; }
+.tools [data-brush].is-active { background: #000; color: #fff; }      /* the chosen tool */
+.tools [data-sticker]:active { background: #000; color: #fff; }
 
-/* Pencil: two brush sizes */
-.brushes {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 1.4px;   /* two identical boxes; the gap is the dividing line */
-  width: 173px; margin-top: -1.4px;
-  background: #000; border: 1.4px solid #000;
+.colours {                     /* Figma "Rectangle 5": white → pink → lilac → yellow → green → cyan → black */
+  height: 251px !important; cursor: pointer; touch-action: none;
+  background: linear-gradient(180deg, #fff 0%, rgb(255,182,183) 14.904%, rgb(248,173,255) 30.769%,
+    rgb(255,253,163) 46.635%, rgb(196,254,181) 64.423%, rgb(187,249,255) 81.25%, #000 100%) !important;
 }
-.brushes button {
-  height: 90px; min-width: 0;
-  display: flex; align-items: center; justify-content: center;
-  color: #000; background: #fff;
+.colours__knob {               /* Figma "Ellipse 23": the chosen colour in a black oval */
+  position: absolute; left: 6px; top: 0; transform: translateY(-50%);
+  width: 37px !important; height: 24.5px !important; margin: 0 !important; pointer-events: none;
 }
-.brushes button svg { width: 56px; height: 58px; }
-.brushes button.is-active { background: #000; color: #fff; }
-
-/* Colours + opacity, side by side under the brushes */
-.mix { display: flex; margin-top: 16px; }      /* gap: colours stay separate from the brush boxes */
-
-.swatches {
-  width: 80px; height: 210px;
-  display: grid; grid-template-rows: repeat(5, 1fr);   /* five equal rows */
-  border: 1.4px solid #000; border-right: 0;
-}
-.swatches button { background: var(--c); border-bottom: 1.4px solid #000; }
-.swatches button:last-child { border-bottom: 0; }
-.swatches button.is-active { box-shadow: inset 0 0 0 2px var(--c), inset 0 0 0 4px #fff, inset 0 0 0 5.4px #000; }
-
-/* Opacity: vertical track, faint at the top to full at the bottom */
-.opacity {
-  position: relative;
-  width: 48px; height: 210px;
-  border: 1.4px solid #000;
-  /* tinted with the selected colour: faint at the top, full at the bottom */
-  background: linear-gradient(color-mix(in srgb, var(--c, #000) 6%, #fff), var(--c, #000));
-  touch-action: none; cursor: ns-resize;
-}
-.opacity__knob {                               /* note-head handle */
-  position: absolute; left: 50%; top: 0;
-  width: 34px; height: 24px;
-  margin: -12px 0 0 -17px;
-  border-radius: 50%;
-  background: #000;
-  border: 2px solid #e0302a;
-  pointer-events: none;
-}
-.opacity:focus-visible { outline: 2px solid #e0302a; outline-offset: 3px; }
-
-/* Stickers: drag onto the score */
-.stickers { display: flex; flex-direction: column; margin-top: 28px; border: 1.4px solid #000; background: #fff; }
-.stickers button {
-  width: 78px; height: 78px; background: #fff;
-  display: flex; align-items: center; justify-content: center;
-  touch-action: none; cursor: grab;
-  font-size: 30px; line-height: 1;
-}
-.stickers button + button { border-top: 1.4px solid #000; }
-.stickers img { width: 62px; height: 62px; pointer-events: none; }
+.colours__knob ellipse { fill: var(--c, #f9affe); stroke: #000; stroke-width: 2; }
+.colours:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
@@ -242,7 +184,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   user-select: none; -webkit-user-select: none;
   pointer-events: none;
 }
-.sticker img { width: 52px; height: 52px; display: block; }
+.sticker img { width: 72px; height: 72px; display: block; }   /* glyph about as tall as the old 30px letters */
 .is-editing .sticker { pointer-events: auto; touch-action: none; cursor: grab; }
 .sticker.is-dragging, .sticker-ghost { opacity: .75; }
 .sticker-ghost {
@@ -253,12 +195,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .sticker-ghost img { display: block; }
 
 /* ---------- Timeline (shown while paused) ----------
-   Spans the header's grid (x 77 → 810), 1.4px lines, note-head handle. */
+   Spans the header's grid (x 64 → 834), 1px lines, note-head handle. */
 .seek {
-  position: absolute; left: 77px; bottom: 28px; z-index: 12;
-  width: 733px; height: 52px;
+  position: absolute; left: 64px; bottom: 28px; z-index: 12;
+  width: 770px; height: 52px;
   display: flex; align-items: stretch;
-  background: #fff; border: 1.4px solid #000;
+  background: #fff; border: 1px solid #000;
 }
 .seek[hidden] { display: none; }
 .seek__step {
@@ -266,8 +208,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   display: flex; align-items: center; justify-content: center;
   color: #000; background: #fff;
 }
-.seek__step:first-child { border-right: 1.4px solid #000; }
-.seek__step:last-child  { border-left: 1.4px solid #000; }
+.seek__step:first-child { border-right: 1px solid #000; }
+.seek__step:last-child  { border-left: 1px solid #000; }
 .seek__step:active, .seek__step.is-pressed { background: #000; color: #fff; }
 .seek__track {
   position: relative; flex: 1 1 auto; margin: 0 26px;
@@ -275,7 +217,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .seek__track::before {                 /* the line */
   content: ''; position: absolute; left: 0; right: 0; top: 50%;
-  border-top: 1.4px solid #000;
+  border-top: 1px solid #000;
 }
 .seek__fill {                          /* played part, slightly heavier */
   position: absolute; left: 0; top: 50%; height: 3px; margin-top: -1.5px;
@@ -291,15 +233,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .seek__time {
   flex: none; width: 92px;
   display: flex; align-items: center; justify-content: center;
-  border-left: 1.4px solid #000;
+  border-left: 1px solid #000;
   font-size: 16px; letter-spacing: 0.6px; font-variant-numeric: tabular-nums;
 }
 
 /* Hidden-bar state */
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
-  position: absolute; top: 0; left: 15px; z-index: 11;
-  width: 63px; height: 28px; background: #000;
+  position: absolute; top: 0; left: 0; z-index: 11;
+  width: 65px; height: 30px; background: #000;
 }
 .show-bar svg { display: block; }
 
@@ -313,7 +255,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer {
   position: absolute; top: 0; left: 0; bottom: 0; z-index: 30;
   width: 320px; background: #fff;
-  border-right: 1.4px solid #000;
+  border-right: 1px solid #000;
   transform: translateX(-102%);
   visibility: hidden;                     /* fully hidden when closed (also in landscape margins) */
   transition: transform .28s ease, visibility 0s linear .28s;
@@ -323,8 +265,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer.is-open { transform: none; visibility: visible; transition: transform .28s ease, visibility 0s; }
 .drawer__head {                          /* reference: oboe icon · "Library" · thin × */
   position: relative; flex: none;
-  height: 70px; margin-top: 13px;
-  border-top: 1.4px solid #000; border-bottom: 1.4px solid #000;
+  height: 73px; margin-top: 0;
+  border-top: 1px solid #000; border-bottom: 1px solid #000;
 }
 .drawer__icon { position: absolute; left: 35px; top: 11.2px; fill: #000; }
 .drawer__head p {
@@ -345,7 +287,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .drawer__list li {
   display: flex; flex-direction: column; gap: 2px;
-  padding: 14px 20px; border-top: 1.4px solid #000;
+  padding: 14px 20px; border-top: 1px solid #000;
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__list li small { font-size: 15px; opacity: .6; }
@@ -441,7 +383,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* library drawer: back to the instrument choice */
 .drawer__change {
   display: block; width: 100%; text-align: left;
-  padding: 14px 20px; border-bottom: 1.4px solid #000;
+  padding: 14px 20px; border-bottom: 1px solid #000;
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__change:active { background: #000; color: #fff; }
