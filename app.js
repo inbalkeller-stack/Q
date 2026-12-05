@@ -207,6 +207,13 @@
         if (d <= ERASE_R + b[2] / 2) { remember({ t: 'erase', st: strokes[i], i }); strokes.splice(i, 1); hit = true; break; }
       }
     }
+    for (let i = stickers.length - 1; i >= 0; i--) {       // and the glasses / L / R / fork stickers
+      const st = stickers[i], r = 24 * (st.s || 1) + ERASE_R;
+      if (Math.hypot(st.x - x, st.y - y) <= r) {
+        remember({ t: 'stickers', prev: stickers.map((q) => ({ ...q })) });
+        stickers.splice(i, 1); renderStickers(); hit = true;
+      }
+    }
     if (hit) { redraw(); save(); }
   }
 
@@ -627,10 +634,17 @@
       el.setAttribute('aria-checked', String(on));
     });
     nextBtn.disabled = false;
+    syncNext();
+  }
+  // The arrow is black at first; it turns red (with its box's line) once an instrument is chosen
+  // or "remember me" is ticked. It only goes on once an instrument is chosen.
+  function syncNext() {
+    nextBtn.classList.toggle('is-ready', !!chosen || rememberBtn.getAttribute('aria-checked') === 'true');
   }
   rememberBtn.addEventListener('click', () => {
     const on = rememberBtn.getAttribute('aria-checked') !== 'true';
     rememberBtn.setAttribute('aria-checked', String(on));
+    syncNext();
   });
 
   function leave(el, then) {
@@ -670,6 +684,7 @@
     });
     rememberBtn.setAttribute('aria-checked', 'false');
     nextBtn.disabled = true;
+    syncNext();
   }
   nextBtn.addEventListener('click', () => {
     if (!chosen) return;

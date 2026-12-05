@@ -201,6 +201,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .sticker img { width: 72px; height: 72px; display: block; }   /* glyph about as tall as the old 30px letters */
 .is-editing .sticker { pointer-events: auto; touch-action: none; cursor: grab; }
+.is-editing.is-erasing .sticker { pointer-events: none; }   /* the eraser wipes over them (and removes them) */
 .sticker.is-dragging, .sticker-ghost { opacity: .75; }
 .sticker-ghost {
   position: fixed; z-index: 100; pointer-events: none;
@@ -396,9 +397,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .remember[aria-checked="true"] .remember__label { padding-left: 64.5px; }
 .next { left: 481px; width: 353px; border: 1px solid #000; }
 .next svg { display: block; margin: -1px; }
-.next path { fill: #f00; transition: opacity .2s; }       /* Figma: red arrow */
+.next path { fill: #000; transition: fill .2s; }          /* black at first … */
+.next { transition: border-color .2s; }
+.next.is-ready { border-color: #f00; z-index: 1; }         /* … red, with its box's line, once an instrument is chosen or "remember me" ticked */
+.next.is-ready path { fill: #f00; }
 .next:disabled { cursor: default; }
-.next:disabled path { opacity: .3; }                       /* until an instrument is chosen */
 .next:not(:disabled):active { background: #000; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
@@ -418,7 +421,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '537264e1';
+    window.Q_BUILD = '19eda787';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -829,6 +832,13 @@ window.Q_SCREENS = {
         const t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)) : 0;
         const d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
         if (d <= ERASE_R + b[2] / 2) { remember({ t: 'erase', st: strokes[i], i }); strokes.splice(i, 1); hit = true; break; }
+      }
+    }
+    for (let i = stickers.length - 1; i >= 0; i--) {       // and the glasses / L / R / fork stickers
+      const st = stickers[i], r = 24 * (st.s || 1) + ERASE_R;
+      if (Math.hypot(st.x - x, st.y - y) <= r) {
+        remember({ t: 'stickers', prev: stickers.map((q) => ({ ...q })) });
+        stickers.splice(i, 1); renderStickers(); hit = true;
       }
     }
     if (hit) { redraw(); save(); }
@@ -1251,10 +1261,17 @@ window.Q_SCREENS = {
       el.setAttribute('aria-checked', String(on));
     });
     nextBtn.disabled = false;
+    syncNext();
+  }
+  // The arrow is black at first; it turns red (with its box's line) once an instrument is chosen
+  // or "remember me" is ticked. It only goes on once an instrument is chosen.
+  function syncNext() {
+    nextBtn.classList.toggle('is-ready', !!chosen || rememberBtn.getAttribute('aria-checked') === 'true');
   }
   rememberBtn.addEventListener('click', () => {
     const on = rememberBtn.getAttribute('aria-checked') !== 'true';
     rememberBtn.setAttribute('aria-checked', String(on));
+    syncNext();
   });
 
   function leave(el, then) {
@@ -1294,6 +1311,7 @@ window.Q_SCREENS = {
     });
     rememberBtn.setAttribute('aria-checked', 'false');
     nextBtn.disabled = true;
+    syncNext();
   }
   nextBtn.addEventListener('click', () => {
     if (!chosen) return;

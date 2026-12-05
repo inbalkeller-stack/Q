@@ -186,6 +186,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .sticker img { width: 72px; height: 72px; display: block; }   /* glyph about as tall as the old 30px letters */
 .is-editing .sticker { pointer-events: auto; touch-action: none; cursor: grab; }
+.is-editing.is-erasing .sticker { pointer-events: none; }   /* the eraser wipes over them (and removes them) */
 .sticker.is-dragging, .sticker-ghost { opacity: .75; }
 .sticker-ghost {
   position: fixed; z-index: 100; pointer-events: none;
@@ -381,9 +382,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .remember[aria-checked="true"] .remember__label { padding-left: 64.5px; }
 .next { left: 481px; width: 353px; border: 1px solid #000; }
 .next svg { display: block; margin: -1px; }
-.next path { fill: #f00; transition: opacity .2s; }       /* Figma: red arrow */
+.next path { fill: #000; transition: fill .2s; }          /* black at first … */
+.next { transition: border-color .2s; }
+.next.is-ready { border-color: #f00; z-index: 1; }         /* … red, with its box's line, once an instrument is chosen or "remember me" ticked */
+.next.is-ready path { fill: #f00; }
 .next:disabled { cursor: default; }
-.next:disabled path { opacity: .3; }                       /* until an instrument is chosen */
 .next:not(:disabled):active { background: #000; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
