@@ -9,7 +9,10 @@
      The whole frame always fits (never bigger), so the sheets are never zoomed in.
      Scaling uses a transform, which Safari maps touch positions through correctly. */
   function fit() {
-    const W = window.innerWidth, H = window.innerHeight;
+    // The page's own width/height (the layout viewport). Unlike innerWidth/innerHeight, these don't
+    // shrink when Safari zooms the page — so a zoom can never make the design re-scale itself bigger.
+    const de = document.documentElement;
+    const W = de.clientWidth || window.innerWidth, H = de.clientHeight || window.innerHeight;
     // Use only values that don't change while the page is in use: Safari's toolbar
     // showing/hiding changes innerHeight, so the scale must not depend on it.
     const shortSide = Math.min(screen.width, screen.height) || Math.min(W, H);
