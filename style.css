@@ -349,8 +349,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__field .inst { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .choose__field .inst .hit { fill: transparent; }
 .choose__field .inst .art,
-.choose__field .inst .name { fill: #000; transition: fill .25s ease, transform .35s cubic-bezier(.2,.8,.3,1); }
-.choose__field .inst .art { transform-box: fill-box; transform-origin: 50% 100%; }
+.choose__field .inst .name { fill: #000; transition: fill .25s ease; }   /* colour only — nothing grows or moves */
 .choose__field .inst .name { font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; }
 /* The instruments stay where they are on arrival (Figma 27:1810) — they don't move when one is chosen.
    Once one is chosen, the names fade in above them, at the same distance as in 10:1301. */

@@ -600,8 +600,9 @@
     g.setAttribute('aria-label', it.label);
     const place = document.createElementNS(SVGNS, 'g');            // arrival → chosen position (CSS)
     place.setAttribute('class', 'pos');
-    const art = document.createElementNS(SVGNS, 'g');              // lifted by the hover / chosen style
+    const art = document.createElementNS(SVGNS, 'g');              // turns red when hovered / chosen
     art.setAttribute('class', 'art');
+    if (it.dx || it.dy) art.setAttribute('transform', 'translate(' + it.dx + ' ' + it.dy + ')');
     it.paths.forEach((d) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); art.appendChild(p); });
     place.appendChild(art); g.appendChild(place);
     const name = document.createElementNS(SVGNS, 'text');
@@ -615,7 +616,7 @@
     hit.setAttribute('class', 'hit');
     g.insertBefore(hit, g.firstChild);
     g._hit = hit;
-    const pick = () => select(it.id);
+    const pick = () => { select(it.id); if (g.blur) g.blur(); };   // no focus state on tap (Safari)
     g.addEventListener('click', pick);
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
   });
