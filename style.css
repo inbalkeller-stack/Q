@@ -294,6 +294,24 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer__list li small { font-size: 15px; opacity: .6; }
 .drawer__list li.is-current { background: #000; color: #fff; }
 .drawer__list li.is-current small { opacity: .8; }
+.drawer__list li.drawer__search {           /* in place of the current piece; joins the row above */
+  border-top: 0; padding: 0 20px 14px;
+}
+.drawer__list li.drawer__search[hidden], .drawer__list li[hidden] { display: none; }
+.search {                                    /* Figma: black bar 285.6 × 50 — dotted line + "Q" search icon */
+  display: flex; align-items: center; height: 50px; background: #000; color: #fff;
+}
+.search input {
+  flex: 1; min-width: 0; height: 50px; padding: 0 0 0 20px; border: 0; border-radius: 0; outline: none;
+  background: transparent; color: #fff; -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 17.766px; letter-spacing: 0.7106px;   /* ≥16px: iPad doesn't zoom on focus */
+}
+.search input::placeholder { color: #fff; opacity: 1; }
+.search input:focus::placeholder { opacity: .35; }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search__icon { padding: 10px; display: flex; }
+.search__icon path { fill: #fff; }
+#transpose { cursor: default; }
 .drawer__list li.is-display { pointer-events: none; user-select: none; -webkit-user-select: none; cursor: default; }
 .scrim { position: absolute; inset: 0; z-index: 25; background: rgba(0,0,0,.15); }
 .scrim[hidden] { display: none; }

@@ -48,10 +48,32 @@
   const drawer = $('drawer'), scrim = $('scrim');
   function openDrawer(open) {
     drawer.classList.toggle('is-open', open);
+    if (!open && typeof setSearch === 'function' && !$('searchRow').hidden) setSearch(false);
     drawer.setAttribute('aria-hidden', String(!open));
     scrim.hidden = !open;
   }
   $('libraryBtn').onclick = () => openDrawer(true);
+
+  /* "Search piece": a search field opens in place of the current piece; typing narrows the list */
+  const searchRow = $('searchRow'), searchInput = $('searchInput'), searchBtn = $('searchPiece');
+  const currentRow = document.querySelector('.drawer__list li.is-current');
+  const pieceRows = [...document.querySelectorAll('.drawer__list li:not(.drawer__search)')];
+  function setSearch(on) {
+    searchRow.hidden = !on; currentRow.hidden = on;
+    searchBtn.setAttribute('aria-expanded', String(on));
+    searchInput.value = ''; filterPieces();
+    if (on) searchInput.focus({ preventScroll: true }); else searchInput.blur();
+  }
+  function filterPieces() {
+    const q = searchInput.value.trim().toLowerCase();
+    pieceRows.forEach((li) => {
+      if (li === currentRow && !searchRow.hidden) return;
+      li.hidden = !!q && !li.textContent.replace(/\s+/g, ' ').toLowerCase().includes(q);
+    });
+  }
+  searchBtn.addEventListener('click', () => setSearch(searchRow.hidden));
+  searchInput.addEventListener('input', filterPieces);
+  searchInput.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSearch(false); });
   $('drawerClose').onclick = () => openDrawer(false);
   scrim.onclick = () => openDrawer(false);
 

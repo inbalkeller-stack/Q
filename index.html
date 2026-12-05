@@ -309,6 +309,24 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer__list li small { font-size: 15px; opacity: .6; }
 .drawer__list li.is-current { background: #000; color: #fff; }
 .drawer__list li.is-current small { opacity: .8; }
+.drawer__list li.drawer__search {           /* in place of the current piece; joins the row above */
+  border-top: 0; padding: 0 20px 14px;
+}
+.drawer__list li.drawer__search[hidden], .drawer__list li[hidden] { display: none; }
+.search {                                    /* Figma: black bar 285.6 × 50 — dotted line + "Q" search icon */
+  display: flex; align-items: center; height: 50px; background: #000; color: #fff;
+}
+.search input {
+  flex: 1; min-width: 0; height: 50px; padding: 0 0 0 20px; border: 0; border-radius: 0; outline: none;
+  background: transparent; color: #fff; -webkit-appearance: none; appearance: none;
+  font: inherit; font-size: 17.766px; letter-spacing: 0.7106px;   /* ≥16px: iPad doesn't zoom on focus */
+}
+.search input::placeholder { color: #fff; opacity: 1; }
+.search input:focus::placeholder { opacity: .35; }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search__icon { padding: 10px; display: flex; }
+.search__icon path { fill: #fff; }
+#transpose { cursor: default; }
 .drawer__list li.is-display { pointer-events: none; user-select: none; -webkit-user-select: none; cursor: default; }
 .scrim { position: absolute; inset: 0; z-index: 25; background: rgba(0,0,0,.15); }
 .scrim[hidden] { display: none; }
@@ -430,7 +448,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '7981441c';
+    window.Q_BUILD = '2e3307be';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -548,8 +566,18 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
         <button id="drawerClose" aria-label="Close library"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0.5 0.5L15.5 15.5M15.5 0.5L0.5 15.5"/></svg></button>
       </div>
       <button class="drawer__change" id="changeInstrument">Change Instrument</button>
+      <button class="drawer__change" id="searchPiece" aria-expanded="false">Search piece</button>
+      <button class="drawer__change" id="transpose">Transpose</button>
       <!-- pieces stack up from the bottom of the screen (easy to reach); the first one is the lowest -->
-      <ul class="drawer__list">
+      <ul class="drawer__list" id="pieceList">
+        <!-- Figma "library bar" 39:2442: "Search piece" opens this in place of the current piece -->
+        <li class="drawer__search" id="searchRow" hidden>
+          <label class="search">
+            <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"
+                   placeholder="_______________________________" aria-label="Search piece">
+            <span class="search__icon" aria-hidden="true"><svg width="22.642" height="25" viewBox="0 0 22.642 25"><g transform="translate(5.19 2.71)"><path d="M5.48031 0C6.46518 0 7.37062 0.230332 8.19664 0.690996C9.02266 1.15166 9.68983 1.81089 10.1981 2.66867C10.7065 3.52646 10.9606 4.5431 10.9606 5.71858C10.9606 6.89407 10.7065 7.91071 10.1981 8.7685C9.68983 9.62629 9.02266 10.2855 8.19664 10.7462C7.37062 11.2068 6.46518 11.4372 5.48031 11.4372C4.51133 11.4372 3.60589 11.2068 2.76398 10.7462C1.93797 10.2855 1.2708 9.62629 0.762479 8.7685C0.25416 7.91071 0 6.89407 0 5.71858C0 4.5431 0.25416 3.52646 0.762479 2.66867C1.2708 1.81089 1.93797 1.15166 2.76398 0.690996C3.60589 0.230332 4.51133 0 5.48031 0ZM5.59945 10.6032C6.3937 10.6032 7.02115 10.3967 7.48182 9.9837C7.95837 9.5548 8.29989 8.975 8.5064 8.24429C8.7129 7.51359 8.81615 6.67168 8.81615 5.71858C8.81615 4.78137 8.66525 3.94741 8.36343 3.2167C8.06162 2.47011 7.64861 1.89031 7.1244 1.4773C6.61609 1.04841 6.02834 0.833961 5.36117 0.833961C4.58281 0.833961 3.95535 1.04046 3.47881 1.45347C3.00226 1.86648 2.66073 2.44628 2.45423 3.19288C2.24772 3.92358 2.14447 4.76549 2.14447 5.71858C2.14447 6.6558 2.29538 7.4977 2.59719 8.24429C2.89901 8.975 3.30407 9.5548 3.81239 9.9837C4.33659 10.3967 4.93228 10.6032 5.59945 10.6032Z"/><path d="M5.1949 11.2195L7.47637 18.37C7.49315 18.4226 7.51044 18.4741 7.52825 18.5245L9.33583 17.9268L7.0109 10.6401L5.1949 11.2195Z"/></g></svg></span>
+          </label>
+        </li>
         <li class="is-current">
           <span>Dvorak, 8&nbsp; symphony</span>
           <small>oboe ||</small>
@@ -872,10 +900,32 @@ window.Q_SCREENS = {
   const drawer = $('drawer'), scrim = $('scrim');
   function openDrawer(open) {
     drawer.classList.toggle('is-open', open);
+    if (!open && typeof setSearch === 'function' && !$('searchRow').hidden) setSearch(false);
     drawer.setAttribute('aria-hidden', String(!open));
     scrim.hidden = !open;
   }
   $('libraryBtn').onclick = () => openDrawer(true);
+
+  /* "Search piece": a search field opens in place of the current piece; typing narrows the list */
+  const searchRow = $('searchRow'), searchInput = $('searchInput'), searchBtn = $('searchPiece');
+  const currentRow = document.querySelector('.drawer__list li.is-current');
+  const pieceRows = [...document.querySelectorAll('.drawer__list li:not(.drawer__search)')];
+  function setSearch(on) {
+    searchRow.hidden = !on; currentRow.hidden = on;
+    searchBtn.setAttribute('aria-expanded', String(on));
+    searchInput.value = ''; filterPieces();
+    if (on) searchInput.focus({ preventScroll: true }); else searchInput.blur();
+  }
+  function filterPieces() {
+    const q = searchInput.value.trim().toLowerCase();
+    pieceRows.forEach((li) => {
+      if (li === currentRow && !searchRow.hidden) return;
+      li.hidden = !!q && !li.textContent.replace(/\s+/g, ' ').toLowerCase().includes(q);
+    });
+  }
+  searchBtn.addEventListener('click', () => setSearch(searchRow.hidden));
+  searchInput.addEventListener('input', filterPieces);
+  searchInput.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSearch(false); });
   $('drawerClose').onclick = () => openDrawer(false);
   scrim.onclick = () => openDrawer(false);
 
