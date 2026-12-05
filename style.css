@@ -85,7 +85,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   left: 0; top: 69px;
   width: 958px; height: calc(100% - 69px);
   pointer-events: none;
-  touch-action: auto;
+  touch-action: pan-x pan-y;   /* scroll yes, no zoom gestures */
 }
 .is-editing .score__ink { pointer-events: auto; touch-action: none; }
 
@@ -319,10 +319,13 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* loading: the Q_dots_to_serif video, placed like the Figma layer */
 .qvideo {                               /* q_load_final (1400 × 1064) at the Figma layer's width */
-  position: absolute; left: -40px; top: calc(150px - var(--lift, 0px) / 2); width: 942px; height: 716px;
+  position: absolute; left: 69px; top: calc(334px - var(--lift, 0px) / 2); width: 691px; height: 525.2px;   /* Figma load app 7:1385 */
   object-fit: cover; background: #fff; pointer-events: none;
 }
-.qmark { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); }
+.qmark {                       /* fallback dots, drawn for the old 942px video box → moved/scaled to 69,334 · 691 */
+  position: absolute; left: 0; top: calc(var(--lift, 0px) / -2);
+  transform-origin: 0 0; transform: translate(98.34px, 223.97px) scale(0.73355);
+}
 .qvideo[hidden], .qmark[hidden] { display: none; }
 .screen--load { overflow: hidden; }
 /* the blow-out: the dot Q flies to the edges while the screen underneath shows through */
@@ -361,18 +364,26 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * var(--lift, 0px))); }
 .choose__bottom > * { pointer-events: auto; }
-.remember, .next { position: absolute; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
-.remember { left: 303.5px; top: 1052.5px; width: 200px; height: 29px; }
-.next { left: 632px; top: 1020px; width: 128px; height: 91px; }
-.remember svg, .next svg { display: block; overflow: visible; }
-.remember ellipse, .next ellipse { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .2s; }
-.remember[aria-checked="true"] .remember__oval { fill: #000; }       /* ticked: a filled note-head */
-.remember__label { font-family: 'Brygada 1918', Georgia, serif; font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; fill: #000; }
-.next path { fill: none; stroke: #000; stroke-width: 1; }
-.remember::after, .next::after { content: ''; position: absolute; inset: -8px; }
-.next:disabled { opacity: .3; cursor: default; }
-.next:not(:disabled):active ellipse { fill: #000; }
-.next:not(:disabled):active path { stroke: #fff; }
+/* Bottom strip (Figma 10:1301): "v" box 0–202 · "remember me" 202–481 · arrow 481–834, y 1077–1194 */
+.remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
+.remember { left: 0; width: 481px; display: flex; }
+.remember__box { width: 202px; height: 117px; border: 1px solid #000; background: #fff; flex: none; }
+.remember__box svg { display: block; margin: -1px; }
+.remember__box path { fill: #000; }
+.remember[aria-checked="true"] .remember__box { background: #000; }   /* ticked: black box, white v (as in Figma) */
+.remember[aria-checked="true"] .remember__box path { fill: #fff; }
+.remember__label {
+  flex: 1; height: 117px; border-top: 1px solid #000; border-bottom: 1px solid #000;
+  display: flex; align-items: center; padding-left: 12.5px;
+  font-size: 20px; letter-spacing: 0.8px; text-align: left; white-space: nowrap;
+}
+.next { left: 481px; width: 353px; border: 1px solid #000; }
+.next svg { display: block; margin: -1px; }
+.next path { fill: #000; transition: fill .2s; }
+.next:disabled { cursor: default; }
+.next:disabled path { fill: #c8c8c8; }
+.next:not(:disabled):active { background: #000; }
+.next:not(:disabled):active path { fill: #fff; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
 .screen--choose.is-entering .inst { pointer-events: none; }

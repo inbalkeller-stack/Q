@@ -100,7 +100,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   left: 0; top: 69px;
   width: 958px; height: calc(100% - 69px);
   pointer-events: none;
-  touch-action: auto;
+  touch-action: pan-x pan-y;   /* scroll yes, no zoom gestures */
 }
 .is-editing .score__ink { pointer-events: auto; touch-action: none; }
 
@@ -334,10 +334,13 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* loading: the Q_dots_to_serif video, placed like the Figma layer */
 .qvideo {                               /* q_load_final (1400 × 1064) at the Figma layer's width */
-  position: absolute; left: -40px; top: calc(150px - var(--lift, 0px) / 2); width: 942px; height: 716px;
+  position: absolute; left: 69px; top: calc(334px - var(--lift, 0px) / 2); width: 691px; height: 525.2px;   /* Figma load app 7:1385 */
   object-fit: cover; background: #fff; pointer-events: none;
 }
-.qmark { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); }
+.qmark {                       /* fallback dots, drawn for the old 942px video box → moved/scaled to 69,334 · 691 */
+  position: absolute; left: 0; top: calc(var(--lift, 0px) / -2);
+  transform-origin: 0 0; transform: translate(98.34px, 223.97px) scale(0.73355);
+}
 .qvideo[hidden], .qmark[hidden] { display: none; }
 .screen--load { overflow: hidden; }
 /* the blow-out: the dot Q flies to the edges while the screen underneath shows through */
@@ -376,18 +379,26 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * var(--lift, 0px))); }
 .choose__bottom > * { pointer-events: auto; }
-.remember, .next { position: absolute; padding: 0; background: none; -webkit-tap-highlight-color: transparent; }
-.remember { left: 303.5px; top: 1052.5px; width: 200px; height: 29px; }
-.next { left: 632px; top: 1020px; width: 128px; height: 91px; }
-.remember svg, .next svg { display: block; overflow: visible; }
-.remember ellipse, .next ellipse { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .2s; }
-.remember[aria-checked="true"] .remember__oval { fill: #000; }       /* ticked: a filled note-head */
-.remember__label { font-family: 'Brygada 1918', Georgia, serif; font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; fill: #000; }
-.next path { fill: none; stroke: #000; stroke-width: 1; }
-.remember::after, .next::after { content: ''; position: absolute; inset: -8px; }
-.next:disabled { opacity: .3; cursor: default; }
-.next:not(:disabled):active ellipse { fill: #000; }
-.next:not(:disabled):active path { stroke: #fff; }
+/* Bottom strip (Figma 10:1301): "v" box 0–202 · "remember me" 202–481 · arrow 481–834, y 1077–1194 */
+.remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
+.remember { left: 0; width: 481px; display: flex; }
+.remember__box { width: 202px; height: 117px; border: 1px solid #000; background: #fff; flex: none; }
+.remember__box svg { display: block; margin: -1px; }
+.remember__box path { fill: #000; }
+.remember[aria-checked="true"] .remember__box { background: #000; }   /* ticked: black box, white v (as in Figma) */
+.remember[aria-checked="true"] .remember__box path { fill: #fff; }
+.remember__label {
+  flex: 1; height: 117px; border-top: 1px solid #000; border-bottom: 1px solid #000;
+  display: flex; align-items: center; padding-left: 12.5px;
+  font-size: 20px; letter-spacing: 0.8px; text-align: left; white-space: nowrap;
+}
+.next { left: 481px; width: 353px; border: 1px solid #000; }
+.next svg { display: block; margin: -1px; }
+.next path { fill: #000; transition: fill .2s; }
+.next:disabled { cursor: default; }
+.next:disabled path { fill: #c8c8c8; }
+.next:not(:disabled):active { background: #000; }
+.next:not(:disabled):active path { fill: #fff; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
 .screen--choose.is-entering .inst { pointer-events: none; }
@@ -406,7 +417,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'f1d1d713';
+    window.Q_BUILD = '0658c363';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -563,19 +574,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-labelledby="chooseTitle">
         <text class="choose__title" x="418.4" y="285.5" aria-hidden="true">Choose your wind.</text>
       </svg>
-      <!-- bottom row: oval 38 × 29 + "remember me" at 303.5,1052.5 · arrow in a 128 × 91 oval at 632,1020 -->
+      <!-- bottom strip (Figma "sign up" 10:1301): y 1077–1194, three boxes, 1px lines.
+           "v" box + "remember me" toggle together; the arrow box goes on. -->
       <div class="choose__bottom">
         <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false" aria-label="remember me">
-          <svg width="200" height="29" viewBox="0 0 200 29" aria-hidden="true">
-            <ellipse class="remember__oval" cx="19" cy="14.5" rx="18.5" ry="14"/>
-            <text class="remember__label" x="119.55" y="22.3">remember me</text>
-          </svg>
+          <span class="remember__box"><svg width="202" height="117" viewBox="0 0 202 117" aria-hidden="true"><path d="M103.173 46.98H109.907V48.275H107.687L101.989 64H99.584L93.405 48.275H90.815V46.98H99.362V48.275H96.957L96.772 48.46L101.434 60.67H101.619L105.948 48.46L105.763 48.275H103.173V46.98Z"/></svg></span>
+          <span class="remember__label">remember me</span>
         </button>
         <button class="next" id="nextBtn" aria-label="next" disabled>
-          <svg width="128" height="91" viewBox="0 0 128 91" aria-hidden="true">
-            <ellipse cx="64" cy="45.5" rx="63.5" ry="45"/>
-            <path d="M34.65 44.97H97.35M74.25 61.47L97.35 44.97L74.25 30.13"/>
-          </svg>
+          <svg width="353" height="117" viewBox="0 0 353 117" aria-hidden="true"><path d="M215.963 52.3256C215.963 50.7616 216.284 49.5586 216.925 48.7164C217.567 47.8341 218.309 47.2326 219.151 46.9118C219.953 46.5509 220.635 46.3704 221.196 46.3704C222.159 46.3704 222.961 46.6712 223.603 47.2727C224.204 47.8341 224.505 48.5359 224.505 49.3781C224.505 50.2202 224.224 50.922 223.663 51.4835C223.061 52.085 222.339 52.3858 221.497 52.3858C220.695 52.3858 220.053 52.085 219.572 51.4835C219.051 50.922 218.77 50.2603 218.73 49.4984C218.449 49.7791 218.229 50.12 218.068 50.521C217.868 50.922 217.768 51.4233 217.768 52.0249C217.768 52.7066 217.908 53.2881 218.189 53.7693C218.429 54.2907 218.83 54.7117 219.392 55.0326C219.953 55.3534 220.695 55.594 221.617 55.7544C222.5 55.9148 223.562 55.995 224.806 55.995L256.868 55.995L257.168 55.6943L259.6 51.6338C259.6 52.6765 259.6 52.8746 259.274 54.2506C259.314 55.2932 259.354 56.3359 259.394 57.3786C259.434 58.4212 259.494 59.4639 259.575 60.5066L258.359 61.5598L227.753 60.8073C225.668 60.8073 223.723 60.5066 221.918 59.905C220.114 59.3436 218.67 58.4413 217.587 57.1981C216.504 55.9549 215.963 54.3308 215.963 52.3256Z"/><path d="M258.359 61.5598L274.5 61.5L259.6 51.6339L258.359 61.5598Z"/><path d="M258.148 64.9815L274.5 61.5L256.907 58.7778L258.148 64.9815Z"/></svg>
         </button>
       </div>
     </section>
@@ -600,9 +607,9 @@ window.Q_SCREENS = {
     { id: 'oboe', label: 'oboe', dx: 0, dy: 0, name: [561.4, 680],
       paths: ["M556.521 706.561H566.247L561.384 731.433H558.26", "M556.521 751.758L548.535 756.998C548.535 756.998 550.962 766.459 552.528 766.108C554.093 765.757 566.247 766.116 566.247 766.116C566.247 766.116 570.066 761.569 570.761 758.937C571.457 756.305 564.515 751.758 564.515 751.758H556.529H556.521Z", "M556.521 749.46H563.345V744.036H555.683", "M561.384 732.852H558.458V741.404H561.384V732.852Z", "M551.761 768.74H568.587L568.081 816.402L550.749 815.892"] },
   ],
-  // loading video's last frame (the dot Q), in frame coordinates: cx, cy, rx, ry, rotation°.
+  // loading video's last frame (the dot Q, video at Figma 69,334 · 691 wide), in frame coordinates: cx, cy, rx, ry, rotation°.
   // The video is swapped for these ovals, which then blow out to the edges.
-  qEnd: [[374.13, 338.73, 28.56, 19.9, -28.3], [430.65, 338.74, 28.57, 19.88, -28.4], [487.17, 338.75, 28.56, 19.9, -28.2], [317.63, 395.24, 28.58, 19.89, -28.3], [374.14, 395.25, 28.56, 19.91, -28.3], [543.69, 395.25, 28.57, 19.87, -28.5], [487.19, 395.26, 28.58, 19.89, -28.4], [543.7, 450.42, 28.57, 19.91, -28.3], [317.63, 450.43, 28.56, 19.9, -28.3], [374.14, 450.43, 28.57, 19.91, -28.4], [317.62, 506.96, 28.57, 19.9, -28.3], [543.71, 506.96, 28.57, 19.89, -28.3], [374.15, 506.97, 28.57, 19.9, -28.3], [543.69, 563.47, 28.58, 19.87, -28.4], [317.62, 563.48, 28.56, 19.92, -28.2], [374.16, 563.48, 28.57, 19.9, -28.4], [430.67, 563.48, 28.56, 19.89, -28.3], [374.14, 619.97, 28.56, 19.9, -28.4], [430.67, 619.99, 28.54, 19.9, -28.2], [487.17, 619.99, 28.57, 19.92, -28.4], [543.69, 676.51, 28.57, 19.89, -28.4]],
+  qEnd: [[372.78, 472.44, 20.95, 14.6, -28.3], [414.24, 472.45, 20.96, 14.58, -28.4], [455.7, 472.46, 20.95, 14.6, -28.2], [331.34, 513.89, 20.96, 14.59, -28.3], [372.79, 513.9, 20.95, 14.6, -28.3], [497.16, 513.9, 20.96, 14.58, -28.5], [455.72, 513.91, 20.96, 14.59, -28.4], [497.17, 554.37, 20.96, 14.6, -28.3], [331.34, 554.38, 20.95, 14.6, -28.3], [372.79, 554.38, 20.96, 14.6, -28.4], [331.33, 595.85, 20.96, 14.6, -28.3], [497.18, 595.85, 20.96, 14.59, -28.3], [372.8, 595.85, 20.96, 14.6, -28.3], [497.16, 637.3, 20.96, 14.58, -28.4], [331.33, 637.31, 20.95, 14.61, -28.2], [372.81, 637.31, 20.96, 14.6, -28.4], [414.26, 637.31, 20.95, 14.59, -28.3], [372.79, 678.74, 20.95, 14.6, -28.4], [414.26, 678.76, 20.94, 14.6, -28.2], [455.7, 678.76, 20.96, 14.61, -28.4], [497.16, 720.22, 20.96, 14.59, -28.4]],
   // loading screen: the Q made of note-head ovals (frame coordinates: cx, cy, rx, ry, rotation°)
   q: (() => {
     const raw = "615.5,280.5;699.5,280.5;783.5,280.5;531.5,364.5;615.5,364.5;783.5,364.5;867.5,364.5;531.5,446.5;615.5,446.5;867.5,446.5;531.5,530.5;615.5,530.5;867.5,530.5;531.5,614.5;615.5,614.5;699.5,614.5;867.5,614.5;615.5,698.5;699.5,698.5;783.5,698.5;867.5,782.5";
@@ -1139,10 +1146,29 @@ window.Q_SCREENS = {
   })();
 
   /* ---------- No zooming the page ---------- */
+  // Zooming in is blocked — but if the page is ever zoomed (Safari sometimes does it anyway),
+  // pinching back out is allowed, and the page also springs back to normal size by itself.
+  const zoomed = () => window.visualViewport && window.visualViewport.scale > 1.01;
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>
-    document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
-  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-  // double-tap zoom is switched off in CSS (touch-action), so quick repeated taps on undo still work
+    document.addEventListener(t, (e) => { if (!zoomed()) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1 && !zoomed() && !e.target.closest('.sticker')) e.preventDefault();
+  }, { passive: false });
+  const vpMeta = document.querySelector('meta[name="viewport"]');
+  const VP = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
+  let unzoomTimer = 0;
+  function unzoom() {                      // re-applying the viewport makes Safari return to 100%
+    if (!zoomed()) return;
+    vpMeta.setAttribute('content', VP + ', minimum-scale=1');
+    requestAnimationFrame(() => vpMeta.setAttribute('content', VP));
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      clearTimeout(unzoomTimer);
+      if (zoomed()) unzoomTimer = setTimeout(unzoom, 700);
+    });
+  }
+  window.addEventListener('pageshow', unzoom);
 
   /* ---------- Start-up: loading (Q) → choose your wind → player ---------- */
   const SVGNS = 'http://www.w3.org/2000/svg';

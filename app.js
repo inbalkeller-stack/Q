@@ -523,10 +523,29 @@
   })();
 
   /* ---------- No zooming the page ---------- */
+  // Zooming in is blocked — but if the page is ever zoomed (Safari sometimes does it anyway),
+  // pinching back out is allowed, and the page also springs back to normal size by itself.
+  const zoomed = () => window.visualViewport && window.visualViewport.scale > 1.01;
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>
-    document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
-  document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
-  // double-tap zoom is switched off in CSS (touch-action), so quick repeated taps on undo still work
+    document.addEventListener(t, (e) => { if (!zoomed()) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('touchmove', (e) => {
+    if (e.touches.length > 1 && !zoomed() && !e.target.closest('.sticker')) e.preventDefault();
+  }, { passive: false });
+  const vpMeta = document.querySelector('meta[name="viewport"]');
+  const VP = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no';
+  let unzoomTimer = 0;
+  function unzoom() {                      // re-applying the viewport makes Safari return to 100%
+    if (!zoomed()) return;
+    vpMeta.setAttribute('content', VP + ', minimum-scale=1');
+    requestAnimationFrame(() => vpMeta.setAttribute('content', VP));
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      clearTimeout(unzoomTimer);
+      if (zoomed()) unzoomTimer = setTimeout(unzoom, 700);
+    });
+  }
+  window.addEventListener('pageshow', unzoom);
 
   /* ---------- Start-up: loading (Q) → choose your wind → player ---------- */
   const SVGNS = 'http://www.w3.org/2000/svg';
