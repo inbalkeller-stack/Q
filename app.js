@@ -72,6 +72,20 @@
     });
   }
   searchBtn.addEventListener('click', () => setSearch(searchRow.hidden));
+  // The iPad keyboard covers the bottom of the screen, where the search field is:
+  // while it's up, the drawer's bottom edge sits on top of the keyboard instead.
+  function aboveKeyboard() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    drawer.style.paddingBottom = kb > 80 ? (kb / Z) + 'px' : '';
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', aboveKeyboard);
+    window.visualViewport.addEventListener('scroll', aboveKeyboard);
+  }
+  searchInput.addEventListener('focus', () => setTimeout(aboveKeyboard, 350));
+  searchInput.addEventListener('blur', () => setTimeout(aboveKeyboard, 350));
   searchInput.addEventListener('input', filterPieces);
   searchInput.addEventListener('keydown', (e) => { if (e.key === 'Escape') setSearch(false); });
   $('drawerClose').onclick = () => openDrawer(false);
