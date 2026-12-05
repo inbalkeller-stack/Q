@@ -620,7 +620,8 @@
       g.insertBefore(hit, g.firstChild);
       g._hit = hit;
       if (!it.off) {
-        const pick = () => { select(it.id); if (g.blur) g.blur(); };
+        // tap: choose (red); tap the chosen one again: un-choose (back to black)
+        const pick = () => { select(chosen === it.id ? null : it.id); if (g.blur) g.blur(); };
         g.addEventListener('click', pick);
         g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
       }
@@ -676,7 +677,7 @@
       el.classList.toggle('is-selected', on);
       if (!el.classList.contains('is-off')) el.setAttribute('aria-checked', String(on));
     });
-    nextBtn.disabled = false;
+    nextBtn.disabled = !name;
     syncNext();
   }
   // The arrow is black at first; it turns red (with its box's line) once something is chosen
