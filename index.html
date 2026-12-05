@@ -363,20 +363,19 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__title { transform: translateY(calc(-0.5 * var(--lift, 0px))); font-size: 45px; letter-spacing: 1.8px; text-anchor: middle; fill: #000; }
 .choose__field .inst { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .choose__field .inst .hit { fill: transparent; }
-.choose__field .inst .art,
+.choose__field .inst .art { fill: none; }   /* as in Figma's export: only parts with a fill are filled */
 .choose__field .inst .name { fill: #000; transition: fill .25s ease; }   /* colour only — nothing grows or moves */
 .choose__field .inst .name { font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; }
-/* The instruments stay where they are on arrival (Figma 27:1810) — they don't move when one is chosen.
-   Once one is chosen, the names fade in above them, at the same distance as in 10:1301. */
-.choose__field .pos { transform: translate(-5px, 26px); }
-.choose__field .inst .name { opacity: 0; transform: translate(-5px, 26px); transition: opacity .45s ease, fill .25s ease; }
-.screen--choose.has-choice .inst .name { opacity: 1; }
+/* the vectors use the text colour: black, red when hovered / chosen */
+.choose__field .inst .art { color: #000; transition: color .25s ease; }
+.choose__field .inst.is-off { cursor: default; }                 /* shown, not chosen (only winds goes on) */
+.choose__lower.is-out { pointer-events: none; }
 /* hover (mouse / pencil hover) and the chosen one: red */
 @media (hover: hover) {
-  .screen--choose.is-ready .inst:hover .art,
-  .screen--choose.is-ready .inst:hover .name { fill: #f00; }
+  .screen--choose.is-ready .inst:not(.is-off):hover .art { color: #f00; }
+  .screen--choose.is-ready .inst:not(.is-off):hover .name { fill: #f00; }
 }
-.choose__field .inst.is-selected .art,
+.choose__field .inst.is-selected .art { color: #f00; }
 .choose__field .inst.is-selected .name { fill: #f00; }
 .choose__field .inst:focus-visible .name { text-decoration: underline; }
 
@@ -423,7 +422,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '3bbe2d74';
+    window.Q_BUILD = '1f140e6e';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -576,9 +575,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
     </section>
 
     <section class="screen screen--choose" id="chooseScreen" aria-labelledby="chooseTitle" hidden>
-      <h1 class="sr-only" id="chooseTitle">Choose your wind.</h1>
+      <h1 class="sr-only" id="chooseTitle">Where do you belong?</h1>
       <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-labelledby="chooseTitle">
-        <text class="choose__title" x="418.4" y="473.5" aria-hidden="true">Choose your wind.</text>
+        <text class="choose__title" x="418.4" y="473.5" aria-hidden="true">Where Do You Belong?</text>
       </svg>
       <!-- bottom strip (Figma "sign up" 10:1301 ticked / 27:1810 not ticked): y 1077–1194, three boxes, 1px lines.
            "v" box + "remember me" toggle together; the arrow box goes on. -->
@@ -599,21 +598,211 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* Data for the loading + "choose your wind" screens, measured from the Figma file.
    Each oval: cx, cy, rx, ry, rotation° (local to the icon's box). */
 window.Q_SCREENS = {
-  // Choose your wind (Figma "sign up" 10:1301 = after choosing; 27:1810 = on arrival, everything
-  // 5px left / 26px lower and no names). Paths in the 10:1301 frame; names: centre x, baseline 795.
-  instruments: [
-    { id: 'bassoon', label: 'Basson', dx: 0, dy: 0, name: [135.9, 795],
-      paths: ["M112.226 944.664H121.499L127.682 950.86L165.167 857.516L148.552 850.545", "M110.68 950.86H118.408L126.136 954.345L112.226 984.171L99.0884 980.298", "M116.177 984.171L126.136 988.404L131.573 973.453L129.01 969.111L133.02 955.933L138.697 951.749L144.405 949.66L146.653 957.7L148.095 963.165L151.622 965.413L167.214 969.765L167.459 969.062L151.301 963.165L148.574 959.145L148.253 953.036L147.295 948.695L143.605 946.927H139.595L132.215 953.2L127.725 960.111L126.136 967.518H121.793", "M169.162 969.662V970.502L175.616 972.929L175.959 971.478"] },
-    { id: 'saxophone', label: 'Saxophone', dx: 0, dy: 0, name: [275.4, 795],
-      paths: ["M229.703 845.619L240.341 855.038L245.638 847.411", "M251.271 847.411L245.638 851.227V858.358L253.585 864.99L256.898 856.201H263.517", "M265.502 859.352L290.334 876.273L304.242 889.545V910.773L289.342 908.784L290.334 889.874L280.731 880.917L263.517 868.645", "M242.26 860.083L237.16 859.352L237.925 862.258", "M248.12 864.176H242.894L244.807 866.47", "M289.533 913.224L280.103 963.956L301.007 968.887L302.442 916.717", "M262.709 857.459L259.026 858.232L258.004 864.99L260.826 867.501L262.369 860.203L264.766 859.352"] },
-    { id: 'clarinet', label: 'Clarinet', dx: 0, dy: -10,   // raised 10px (asked for)
-      name: [416.4, 795],
-      paths: ["M410.323 914.014L411.984 882.144L414.055 877.787L420.625 875.439L424.008 883.403L425.662 914.014", "M410.323 920.297H425.662L428.568 947.134H408.669", "M410.323 955.097H428.568V1003.74H410.323", "M404.557 903.91H409.17L408.669 907.546H404.345", "M404.974 899.506H409.17L410.323 895.616L404.974 895.678"] },
-    { id: 'oboe', label: 'oboe', dx: 0, dy: 0, name: [554.4, 795],
-      paths: ["M555.521 839.561H565.247L560.384 864.433H557.26", "M555.521 884.758L547.535 889.998C547.535 889.998 549.962 899.459 551.528 899.108C553.094 898.757 565.247 899.116 565.247 899.116C565.247 899.116 569.066 894.569 569.761 891.937C570.457 889.305 563.515 884.758 563.515 884.758H555.529H555.521Z", "M555.521 882.46H562.345V877.036H554.683", "M560.384 865.852H557.458V874.404H560.384V865.852Z", "M550.761 901.74H567.587L567.081 949.402L549.749 948.892"] },
-    { id: 'flute', label: 'Flute', dx: 0, dy: 0, name: [694.9, 795],
-      paths: ["M698.707 893.454L698.319 872.38L693.748 872.468L694.159 894.681", "M692.804 893.99L692.694 888.173L690.564 888.21L690.686 894.751", "M689.11 894.781L688.71 873.095L685.761 874.166L686.125 893.753", "M689.703 876.678L689.624 872.548L692.403 872.495L692.487 877.084", "M689.58 870.213L698.274 870.041L698.566 849.984L689.856 850.155", "M690.556 847.828L698.521 847.676L697.811 845.097L690.833 845.238", "M689.147 896.835L697.671 896.669L697.17 933.735L687.686 932.809", "M687.222 952.697L696.457 953.013L696.495 937.341L686.951 938.189", "M687.304 957.114L695.893 958.095L694.721 997.043L685.287 997.232"] },
-  ],
+  // Start-up questions (Figma 31:2010 → 31:1918 → 10:1301 / 34:2155). Icons in frame coordinates,
+  // names: centre x + baseline. "next" = the step the arrow leads to; "final" = an instrument (→ player).
+  steps: {
+ "belong": {
+  "title": "Where Do You Belong?",
+  "options": [
+   {
+    "id": "winds",
+    "label": "winds",
+    "svg": "<path d=\"M124.36 967L116 955L135 957.5L154 955.5L141.5 967H124.36Z\" fill=\"currentColor\"/><path d=\"M127.4 941L116 954L135.5 951.5L154.5 955L144.88 941L136.52 946.2L127.4 941Z\" fill=\"currentColor\"/><path d=\"M116 955L124.36 967H141.5L154 955.5L135 957.5L116 955ZM116 954L127.4 941L136.52 946.2L144.88 941L154.5 955L135.5 951.5L116 954Z\" stroke=\"currentColor\"/>",
+    "name": [
+     135.4,
+     1013
+    ],
+    "next": "wind"
+   },
+   {
+    "id": "strings",
+    "label": "strings",
+    "svg": "<path d=\"M318.943 837.196L314.071 842.526L316.213 846.644L253.251 945.577L255.58 946.555L316.439 849.231L318.943 837.196Z\" fill=\"currentColor\"/><path d=\"M252.212 947.138L250.207 949.35L248.724 947.416L251.667 942.531L247.534 942.188L240.377 956.552L245.507 961.266\" fill=\"currentColor\"/><path d=\"M255.136 947.244L253.825 946.68L240.891 971.142L244.255 972.461\" fill=\"currentColor\"/><path d=\"M248.84 940.838L251.582 941.329L312.912 842.708L319.992 835L312.391 840.604\" fill=\"currentColor\"/>",
+    "name": [
+     275.4,
+     1013
+    ],
+    "off": true
+   },
+   {
+    "id": "conductor",
+    "label": "conductor",
+    "svg": "<path d=\"M419 974H410V965.5L414 955.5L419 967.5V974Z\" fill=\"currentColor\"/><path d=\"M414 955.5L419 967.5V974H410V965.5L414 955.5ZM410 974L414 955.5M419 974L414 955.5M414 953V836\" stroke=\"currentColor\"/>",
+    "name": [
+     416.4,
+     1013
+    ],
+    "off": true
+   },
+   {
+    "id": "choir",
+    "label": "choir",
+    "svg": "<path d=\"M545.942 953.495L554.309 943.899H564.616V953.495V965H555.279L545.942 953.495Z\" fill=\"currentColor\"/><path d=\"M553.779 936.124H556.37V934.71L553.779 936.124Z\" fill=\"currentColor\"/><path d=\"M562.191 935.417L560.887 937.282H563.737L562.191 935.417Z\" fill=\"currentColor\"/><path d=\"M565.677 918.166L573.437 912.902L579 918.166\" fill=\"currentColor\"/><path d=\"M538 917.384H548.474L543.942 912\" fill=\"currentColor\"/>",
+    "name": [
+     554.9,
+     1013
+    ],
+    "off": true
+   },
+   {
+    "id": "percussion",
+    "label": "percussion",
+    "svg": "<path d=\"M688.958 918L692.1 920.289L661.789 964.315L727.853 966.03L698.111 919.142L702.4 918L733 966.03L729.853 970L657 967.995\" fill=\"currentColor\"/>",
+    "name": [
+     694.4,
+     1013
+    ],
+    "off": true
+   }
+  ]
+ },
+ "wind": {
+  "title": "Choose Your Wind.",
+  "options": [
+   {
+    "id": "woods",
+    "label": "Woods.",
+    "svg": "<path d=\"M194.63 949.067H198.825L199.978 945.177L194.63 945.239\" fill=\"currentColor\"/><path d=\"M194.212 953.471H198.825L198.324 957.107H194\" fill=\"currentColor\"/><path d=\"M199.978 963.575L201.639 931.705L203.71 927.348L210.28 925L213.663 932.963L215.317 963.575\" fill=\"currentColor\"/>",
+    "name": [
+     210.9,
+     1027
+    ],
+    "next": "woods"
+   },
+   {
+    "id": "brass",
+    "label": "Brass.",
+    "svg": "<path d=\"M606 953V975.41L622.6 964.32\" fill=\"currentColor\"/><path d=\"M649 965H625V964L649 963V965Z\" fill=\"currentColor\" stroke=\"currentColor\"/>",
+    "name": [
+     627.4,
+     1027
+    ],
+    "next": "brass"
+   }
+  ]
+ },
+ "woods": {
+  "title": "Choose Your Wand.",
+  "options": [
+   {
+    "id": "bassoon",
+    "label": "Basson",
+    "svg": "<path d=\"M112.226 944.664H121.499L127.682 950.86L165.167 857.516L148.552 850.545\" fill=\"currentColor\"/><path d=\"M110.68 950.86H118.408L126.136 954.345L112.226 984.171L99.0884 980.298\" fill=\"currentColor\"/><path d=\"M116.177 984.171L126.136 988.404L131.573 973.453L129.01 969.111L133.02 955.933L138.697 951.749L144.405 949.66L146.653 957.7L148.095 963.165L151.622 965.413L167.214 969.765L167.459 969.062L151.301 963.165L148.574 959.145L148.253 953.036L147.295 948.695L143.605 946.927H139.595L132.215 953.2L127.725 960.111L126.136 967.518H121.793\" fill=\"currentColor\"/><path d=\"M169.162 969.662V970.502L175.616 972.929L175.959 971.478\" fill=\"currentColor\"/>",
+    "name": [
+     134.9,
+     818
+    ],
+    "final": true,
+    "part": "bassoon |"
+   },
+   {
+    "id": "saxophone",
+    "label": "Saxophone",
+    "svg": "<path d=\"M229.703 915.619L240.341 925.038L245.638 917.411\" fill=\"currentColor\"/><path d=\"M251.271 917.411L245.638 921.227V928.358L253.585 934.99L256.898 926.201H263.517\" fill=\"currentColor\"/><path d=\"M265.502 929.352L290.334 946.273L304.242 959.545V980.773L289.342 978.784L290.334 959.874L280.731 950.917L263.517 938.645\" fill=\"currentColor\"/><path d=\"M242.26 930.083L237.16 929.352L237.925 932.258\" fill=\"currentColor\"/><path d=\"M248.12 934.176H242.894L244.807 936.47\" fill=\"currentColor\"/><path d=\"M289.533 983.224L280.103 1033.96L301.007 1038.89L302.442 986.717\" fill=\"currentColor\"/><path d=\"M262.709 927.459L259.026 928.232L258.004 934.99L260.826 937.501L262.369 930.203L264.766 929.352\" fill=\"currentColor\"/>",
+    "name": [
+     273.4,
+     872
+    ],
+    "final": true,
+    "part": "saxophone |"
+   },
+   {
+    "id": "clarinet",
+    "label": "Clarinet",
+    "svg": "<path d=\"M409.323 924.014L410.984 892.144L413.055 887.787L419.625 885.439L423.008 893.403L424.662 924.014\" fill=\"currentColor\"/><path d=\"M409.323 930.297H424.662L427.568 957.134H407.669\" fill=\"currentColor\"/><path d=\"M409.323 965.097H427.568V1013.74H409.323\" fill=\"currentColor\"/><path d=\"M403.557 913.91H408.17L407.669 917.546H403.345\" fill=\"currentColor\"/><path d=\"M403.974 909.506H408.17L409.323 905.616L403.974 905.678\" fill=\"currentColor\"/>",
+    "name": [
+     417.4,
+     835
+    ],
+    "final": true,
+    "part": "clarinet |"
+   },
+   {
+    "id": "oboe",
+    "label": "oboe",
+    "svg": "<path d=\"M557.521 918.561H567.247L562.384 943.433H559.26\" fill=\"currentColor\"/><path d=\"M557.521 963.758L549.535 968.998C549.535 968.998 551.962 978.459 553.528 978.108C555.094 977.757 567.247 978.116 567.247 978.116C567.247 978.116 571.066 973.569 571.761 970.937C572.457 968.305 565.515 963.758 565.515 963.758H557.529H557.521Z\" fill=\"currentColor\"/><path d=\"M557.521 961.46H564.345V956.036H556.683\" fill=\"currentColor\"/><path d=\"M562.384 944.852H559.458V953.404H562.384V944.852Z\" fill=\"currentColor\"/><path d=\"M552.761 980.74H569.587L569.081 1028.4L551.749 1027.89\" fill=\"currentColor\"/>",
+    "name": [
+     556.4,
+     874
+    ],
+    "final": true,
+    "part": "oboe ||"
+   },
+   {
+    "id": "flute",
+    "label": "Flute",
+    "svg": "<path d=\"M698.707 907.454L698.319 886.38L693.748 886.468L694.159 908.681\" fill=\"currentColor\"/><path d=\"M692.804 907.99L692.694 902.173L690.564 902.21L690.686 908.751\" fill=\"currentColor\"/><path d=\"M689.11 908.781L688.71 887.095L685.761 888.166L686.125 907.753\" fill=\"currentColor\"/><path d=\"M689.703 890.678L689.624 886.548L692.403 886.495L692.487 891.084\" fill=\"currentColor\"/><path d=\"M689.58 884.213L698.274 884.041L698.566 863.984L689.856 864.155\" fill=\"currentColor\"/><path d=\"M690.556 861.828L698.521 861.676L697.811 859.097L690.833 859.238\" fill=\"currentColor\"/><path d=\"M689.147 910.835L697.671 910.669L697.17 947.735L687.686 946.809\" fill=\"currentColor\"/><path d=\"M687.222 966.697L696.457 967.013L696.495 951.341L686.951 952.189\" fill=\"currentColor\"/><path d=\"M687.304 971.114L695.893 972.095L694.721 1011.04L685.287 1011.23\" fill=\"currentColor\"/>",
+    "name": [
+     693.9,
+     813
+    ],
+    "final": true,
+    "part": "flute |"
+   }
+  ]
+ },
+ "brass": {
+  "title": "Choose Your Wand.",
+  "options": [
+   {
+    "id": "tuba",
+    "label": "Tuba",
+    "svg": "<path d=\"M74 819H170.015L150.947 834.125L133.996 892.657L122.008 888.055L104.25 884.107L93.7316 837.415\" fill=\"currentColor\"/><path d=\"M93.2163 886.02L87.3805 882.572V895.034L93.2163 890.264L106.474 888.805L142.27 915.719L143.688 913.317L110.729 887.183\" fill=\"currentColor\"/><path d=\"M147.636 920.678L148.065 882.577C148.065 882.577 156.813 869.966 162.358 882.577L163.317 922.708H160.226L158.839 886.224C158.839 886.224 158.839 880.036 157.665 880.143C156.492 880.25 150.411 883.026 151.263 885.688C152.115 888.351 151.692 922.703 151.692 922.703\" fill=\"currentColor\"/><path d=\"M146.677 897.636L146.034 912.995L137.393 907.129L138.25 893.58L145.397 881.847\" fill=\"currentColor\"/><path d=\"M163.318 874.915L179.851 876.195L188.278 883.98H180.917L173.347 884.831L165.128 884.301\" fill=\"currentColor\"/><path d=\"M118.605 1000.62L135.669 1012H166.695L187.12 997.518\" fill=\"currentColor\"/><path d=\"M180.259 978.76L183.529 899.834L194.644 897.421V978.76\" fill=\"currentColor\"/><path d=\"M158.568 939.2L160.338 951.377L166.312 956.912L178.045 954.698V958.682H164.103L157.461 954.254L154.579 941.195\" fill=\"currentColor\"/><path d=\"M105.633 901.905L110.826 977.118H130.369L133.996 915.719\" fill=\"currentColor\"/>",
+    "name": [
+     135.9,
+     795
+    ],
+    "final": true,
+    "part": "tuba |"
+   },
+   {
+    "id": "trombone",
+    "label": "Trombone",
+    "svg": "<path d=\"M270.318 967.341H317L303.594 955.807L296.678 865.857H291.075L285.398 953.965\" fill=\"currentColor\"/><path d=\"M290.946 860.49H297.702L296.859 853.131H290.946\" fill=\"currentColor\"/><path d=\"M282.863 834.668L288.29 838.167L291.548 848.422H296.859L293.661 836.6L284.55 829H269.591L261.143 836.6L258.974 844.683V861.574H263.678L264.28 844.321L265.003 838.167L271.76 833.704\" fill=\"currentColor\"/><path d=\"M272.001 884.982L277.071 895.479L283.225 884.982\" fill=\"currentColor\"/><path d=\"M274.295 902.536H279.743L277.019 953.965H272.001\" fill=\"currentColor\"/><path d=\"M272.001 977.269H277.914L275.874 1026.78H270.318\" fill=\"currentColor\"/><path d=\"M270.318 1031.1H275.874L273.094 1040.31L265.911 1041.73L257.179 1040.07V1033.7H261.19L260.721 1037.48L270.318 1036.41\" fill=\"currentColor\"/><path d=\"M256 1031.1H259.774L262.137 932.215H259.069\" fill=\"currentColor\"/><path d=\"M262.137 929.383H271.106V926.078H262.137\" fill=\"currentColor\"/>",
+    "name": [
+     275.9,
+     795
+    ],
+    "final": true,
+    "part": "trombone |"
+   },
+   {
+    "id": "trumpet",
+    "label": "Trumpet",
+    "svg": "<path d=\"M453.518 922L470.339 943.617L456.366 943.5L438.27 955.557L434.485 950.692L451.58 936.233\" fill=\"currentColor\"/><path d=\"M411.283 968.168L415.246 965.085L433.609 988.684L429.647 991.768\" fill=\"currentColor\"/><path d=\"M406.24 972.092L410.203 969.009L428.566 992.609L424.604 995.692\" fill=\"currentColor\"/><path d=\"M401.195 976.018L405.158 972.934L423.521 996.534L419.559 999.618\" fill=\"currentColor\"/><path d=\"M432.877 958.29L439.553 960.922L441.354 959.52L430.502 955.237L432.877 958.29Z\" fill=\"currentColor\"/><path d=\"M441.155 968.928L443.819 972.352L442.895 961.501L440.553 963.323\" fill=\"currentColor\"/><path d=\"M383.804 1007.19L385.786 1005.65L385.573 996.27L382.376 998.758\" fill=\"currentColor\"/><path d=\"M385.486 1009.35L393.054 1008.67L394.134 1005.23L388.684 1006.87\" fill=\"currentColor\"/><path d=\"M420.814 967.388L431.549 959.035L429.462 956.353L418.438 964.335\" fill=\"currentColor\"/><path d=\"M360.727 1006.02L364.096 1010.35L365.634 1005.71\" fill=\"currentColor\"/><path d=\"M366.933 1003.41L368.54 1005.48L400.932 980.271L399.324 978.206\" fill=\"currentColor\"/>",
+    "name": [
+     413.4,
+     884
+    ],
+    "final": true,
+    "part": "trumpet |"
+   },
+   {
+    "id": "horn",
+    "label": "Horn",
+    "svg": "<path d=\"M524.486 962.015L493 1016.64L520.568 1009.33L554.506 1018.99L551.373 1004.63L532.054 987.66\" fill=\"currentColor\"/><path d=\"M551.732 993.588L549.892 984.838L550.812 977.851L548.515 976.279L546.672 986.211L551.732 1000.45\" fill=\"currentColor\"/><path d=\"M556.162 975.642L552.416 970.996L554.291 965.052L562.114 963.989L564.909 969.813V974.204H567.492L565.769 966.139L561.684 962.194L556.162 962.015L551.146 963.452V968.826L551.373 977.254L557.815 981.318H570.072H593.082L594.591 979.224L559.104 979.045\" fill=\"currentColor\"/><path d=\"M561.043 1007.84H564.733L568.336 1006.21L573.746 1002.86L579.495 1001.58L582.242 1002.52L584.989 1003.64L586.446 1006.3V1012.82L584.216 1017.2L576.318 1020.8H570.482L565.506 1020.03L556.58 1016.43L554.506 1012.39L552.89 1006.55L553.32 1000.45H556.752L556.162 1006.38L557.353 1012.05L563.36 1014.62L573.316 1014.97L579.236 1014.45L582.071 1013.33L582.927 1010.63V1009.13L579.407 1005.87L575.032 1005.53L571.855 1008.19L567.735 1009.73L563.79 1011.45L561.728 1011.36\" fill=\"currentColor\"/><path d=\"M612.45 966.477L615.885 973.858L617 984.412L616.311 996.171L609.448 1008.87L601.124 1016.25L595.542 1013.51L605.328 1005.95L609.962 999.862L611.423 993.166L611.849 981.924L610.22 975.641L605.841 964.761L602.668 961.155L603.094 956.78\" fill=\"currentColor\"/><path d=\"M604.042 946.564L607.044 959.698L608.417 960.896L606.271 946.051\" fill=\"currentColor\"/><path d=\"M604.042 943.905L601.036 937.981H607.044\" fill=\"currentColor\"/>",
+    "name": [
+     560.4,
+     911
+    ],
+    "final": true,
+    "part": "horn |"
+   },
+   {
+    "id": "baritone",
+    "label": "Baritone",
+    "svg": "<path d=\"M654 889H709.719L698.653 897.777L688.816 931.744L681.859 929.074L671.555 926.782L665.45 899.687\" fill=\"currentColor\"/><path d=\"M665.151 927.892L661.765 925.891V933.123L665.151 930.355L672.845 929.509L693.618 945.127L694.441 943.733L675.314 928.567\" fill=\"currentColor\"/><path d=\"M696.732 948.005L696.981 925.894C696.981 925.894 702.058 918.576 705.275 925.894L705.832 949.183H704.038L703.233 928.011C703.233 928.011 703.233 924.42 702.552 924.482C701.871 924.544 698.342 926.155 698.837 927.7C699.331 929.245 699.085 949.18 699.085 949.18\" fill=\"currentColor\"/><path d=\"M696.175 934.633L695.802 943.547L690.788 940.142L691.285 932.28L695.432 925.471\" fill=\"currentColor\"/><path d=\"M705.832 921.448L715.426 922.191L720.317 926.708H716.045L711.652 927.203L706.883 926.895\" fill=\"currentColor\"/><path d=\"M679.885 994.399L689.787 1001H707.792L719.645 992.596\" fill=\"currentColor\"/><path d=\"M715.663 981.711L717.561 935.909L724.011 934.509V981.711\" fill=\"currentColor\"/><path d=\"M703.076 958.754L704.103 965.82L707.57 969.032L714.378 967.747V970.059H706.288L702.433 967.489L700.761 959.911\" fill=\"currentColor\"/><path d=\"M672.357 937.111L675.37 980.758H686.711L688.816 945.127\" fill=\"currentColor\"/>",
+    "name": [
+     692.9,
+     850
+    ],
+    "final": true,
+    "part": "baritone |"
+   }
+  ]
+ }
+},
+
   // loading video's last frame (the dot Q, video at Figma 69,334 · 691 wide), in frame coordinates: cx, cy, rx, ry, rotation°.
   // The video is swapped for these ovals, which then blow out to the edges.
   qEnd: [[372.78, 472.44, 20.95, 14.6, -28.3], [414.24, 472.45, 20.96, 14.58, -28.4], [455.7, 472.46, 20.95, 14.6, -28.2], [331.34, 513.89, 20.96, 14.59, -28.3], [372.79, 513.9, 20.95, 14.6, -28.3], [497.16, 513.9, 20.96, 14.58, -28.5], [455.72, 513.91, 20.96, 14.59, -28.4], [497.17, 554.37, 20.96, 14.6, -28.3], [331.34, 554.38, 20.95, 14.6, -28.3], [372.79, 554.38, 20.96, 14.6, -28.4], [331.33, 595.85, 20.96, 14.6, -28.3], [497.18, 595.85, 20.96, 14.59, -28.3], [372.8, 595.85, 20.96, 14.6, -28.3], [497.16, 637.3, 20.96, 14.58, -28.4], [331.33, 637.31, 20.95, 14.61, -28.2], [372.81, 637.31, 20.96, 14.6, -28.4], [414.26, 637.31, 20.95, 14.59, -28.3], [372.79, 678.74, 20.95, 14.6, -28.4], [414.26, 678.76, 20.94, 14.6, -28.2], [455.7, 678.76, 20.96, 14.61, -28.4], [497.16, 720.22, 20.96, 14.59, -28.4]],
@@ -1216,42 +1405,48 @@ window.Q_SCREENS = {
     qMark.appendChild(wrap);
   });
 
-  // Choose your wind: each instrument = icon + its name, one tappable group (hover / chosen → red)
-  const lower = document.createElementNS(SVGNS, 'g');               // moved up together on short screens
-  lower.setAttribute('class', 'choose__lower');
-  field.appendChild(lower);
-  D.instruments.forEach((it) => {
-    const g = document.createElementNS(SVGNS, 'g');
-    g.setAttribute('class', 'inst');
-    g.dataset.instrument = it.id;
-    g.setAttribute('tabindex', '0');
-    g.setAttribute('role', 'radio');
-    g.setAttribute('aria-checked', 'false');
-    g.setAttribute('aria-label', it.label);
-    const place = document.createElementNS(SVGNS, 'g');            // arrival → chosen position (CSS)
-    place.setAttribute('class', 'pos');
-    const art = document.createElementNS(SVGNS, 'g');              // turns red when hovered / chosen
-    art.setAttribute('class', 'art');
-    if (it.dx || it.dy) art.setAttribute('transform', 'translate(' + it.dx + ' ' + it.dy + ')');
-    it.paths.forEach((d) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); art.appendChild(p); });
-    place.appendChild(art); g.appendChild(place);
-    const name = document.createElementNS(SVGNS, 'text');
-    name.setAttribute('class', 'name');
-    name.setAttribute('x', it.name[0]); name.setAttribute('y', it.name[1]);
-    name.textContent = it.label;
-    g.appendChild(name);
-    lower.appendChild(g);
-    // a generous invisible tap area around icon + name
-    const hit = document.createElementNS(SVGNS, 'rect');
-    hit.setAttribute('class', 'hit');
-    g.insertBefore(hit, g.firstChild);
-    g._hit = hit;
-    const pick = () => { select(it.id); if (g.blur) g.blur(); };   // no focus state on tap (Safari)
-    g.addEventListener('click', pick);
-    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-  });
+  /* Start-up questions: Where do you belong? → Choose your wind (woods / brass) → Choose your wand
+     (the instrument) → player. One screen; the arrow shifts it to the next step. */
+  const STEPS = D.steps;
+  const FINALS = {};                                       // instrument id → its option (part label …)
+  Object.values(STEPS).forEach((st) => st.options.forEach((o) => { if (o.final) FINALS[o.id] = o; }));
+  const titleEl = field.querySelector('.choose__title');
+  let lower = null, step = 'belong';
+
+  function buildStep(name) {
+    const st = STEPS[name];
+    const g0 = document.createElementNS(SVGNS, 'g');
+    g0.setAttribute('class', 'choose__lower');
+    st.options.forEach((it) => {
+      const g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('class', 'inst' + (it.off ? ' is-off' : ''));
+      g.dataset.instrument = it.id;
+      g.setAttribute('aria-label', it.label);
+      if (!it.off) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'radio'); g.setAttribute('aria-checked', 'false'); }
+      const art = document.createElementNS(SVGNS, 'g');
+      art.setAttribute('class', 'art');
+      art.innerHTML = it.svg;                                   // the Figma vectors, in place
+      g.appendChild(art);
+      const label = document.createElementNS(SVGNS, 'text');
+      label.setAttribute('class', 'name');
+      label.setAttribute('x', it.name[0]); label.setAttribute('y', it.name[1]);
+      label.textContent = it.label;
+      g.appendChild(label);
+      const hit = document.createElementNS(SVGNS, 'rect');      // a generous invisible tap area
+      hit.setAttribute('class', 'hit');
+      g.insertBefore(hit, g.firstChild);
+      g._hit = hit;
+      if (!it.off) {
+        const pick = () => { select(it.id); if (g.blur) g.blur(); };
+        g.addEventListener('click', pick);
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      }
+      g0.appendChild(g);
+    });
+    return g0;
+  }
   function sizeHits() {                     // after layout/fonts: tap area = icon + name, padded 14px
-    field.querySelectorAll('.inst').forEach((g) => {
+    field.querySelectorAll('.choose__lower:not(.is-out) .inst').forEach((g) => {
       const hit = g._hit; hit.removeAttribute('width');
       let b; try { b = g.getBBox(); } catch (e) { return; }
       if (!b.width) return;
@@ -1259,20 +1454,48 @@ window.Q_SCREENS = {
       hit.setAttribute('width', b.width + 28); hit.setAttribute('height', b.height + 28);
     });
   }
+  // Show a step. With "shift", the old vectors slide out to the left and the new ones come in
+  // from the right, one after another, while the title changes.
+  function setStep(name, shift) {
+    step = name; chosen = null;
+    nextBtn.disabled = true;
+    const fresh = buildStep(name);
+    const old = lower;
+    field.appendChild(fresh); lower = fresh;
+    const anim = !!(shift && old && Element.prototype.animate);
+    if (anim) {
+      old.classList.add('is-out');
+      [...old.children].forEach((g, i) => g.animate(
+        [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-70px)', opacity: 0 }],
+        { duration: 420, delay: i * 45, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+      setTimeout(() => old.remove(), 420 + old.children.length * 45 + 30);
+      titleEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => {
+        titleEl.textContent = STEPS[name].title;
+        titleEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards' });
+      };
+      [...fresh.children].forEach((g, i) => g.animate(
+        [{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 560, delay: 300 + i * 60, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }));
+    } else {
+      if (old) old.remove();
+      titleEl.textContent = STEPS[name].title;
+    }
+    sizeHits();
+    syncNext();
+  }
 
   function select(name) {
     chosen = name;
-    field.querySelectorAll('[data-instrument]').forEach((el) => {
+    lower.querySelectorAll('[data-instrument]').forEach((el) => {
       const on = el.dataset.instrument === name;
       el.classList.toggle('is-selected', on);
-      el.setAttribute('aria-checked', String(on));
+      if (!el.classList.contains('is-off')) el.setAttribute('aria-checked', String(on));
     });
     nextBtn.disabled = false;
-    chooseScreen.classList.add('has-choice');           // instruments rise, the names appear
     syncNext();
   }
-  // The arrow is black at first; it turns red (with its box's line) once an instrument is chosen
-  // or "remember me" is ticked. It only goes on once an instrument is chosen.
+  // The arrow is black at first; it turns red (with its box's line) once something is chosen
+  // or "remember me" is ticked. It only goes on once something is chosen.
   function syncNext() {
     nextBtn.classList.toggle('is-ready', !!chosen || rememberBtn.getAttribute('aria-checked') === 'true');
   }
@@ -1294,7 +1517,7 @@ window.Q_SCREENS = {
     sizeHits();
     let longest = 0;
     if (Element.prototype.animate) {
-      field.querySelectorAll('.inst').forEach((g, i) => {
+      lower.querySelectorAll('.inst').forEach((g, i) => {
         const delay = (wait || 0) + 120 + i * 110, duration = 650;
         longest = Math.max(longest, delay + duration);
         g.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
@@ -1310,24 +1533,28 @@ window.Q_SCREENS = {
   function showChoose(wait) {
     screensEl.classList.remove('is-done');
     chooseScreen.hidden = false;
-    flyIn(wait);
-    // arrive with nothing pressed: no instrument chosen, "remember me" unticked, NEXT inactive
-    chosen = null;
-    field.querySelectorAll('[data-instrument]').forEach((el) => {
-      el.classList.remove('is-selected');
-      el.setAttribute('aria-checked', 'false');
-    });
+    // arrive at the first question with nothing pressed and "remember me" unticked
     rememberBtn.setAttribute('aria-checked', 'false');
-    nextBtn.disabled = true;
-    chooseScreen.classList.remove('has-choice');
-    syncNext();
+    setStep('belong', false);
+    flyIn(wait);
   }
   nextBtn.addEventListener('click', () => {
     if (!chosen) return;
-    store.set(PICK, chosen);
+    const opt = STEPS[step].options.find((o) => o.id === chosen);
+    if (!opt) return;
+    if (opt.next) { setStep(opt.next, true); return; }          // shift to the next question
+    store.set(PICK, chosen);                                      // an instrument: on to the player
     if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
+    setPart();
     leave(chooseScreen, openPlayer);
   });
+  // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
+  function setPart() {
+    const o = FINALS[store.get(PICK)];
+    const p = document.querySelector('.part-box p');
+    if (o && p) p.textContent = o.part;
+  }
+  setPart();
   $('changeInstrument').addEventListener('click', () => {
     openDrawer(false);
     store.del(REMEMBER);
@@ -1338,7 +1565,7 @@ window.Q_SCREENS = {
   let loadDone = false;
   function afterLoad(ovals) {
     if (loadDone) return; loadDone = true;
-    const remembered = store.get(REMEMBER) === '1' && D.instruments.some((it) => it.id === store.get(PICK));
+    const remembered = store.get(REMEMBER) === '1' && !!FINALS[store.get(PICK)];
     blowAway(ovals || D.qEnd, remembered);
   }
   // The dot Q blows softly out towards every edge, revealing the next screen underneath.

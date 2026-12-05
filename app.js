@@ -586,42 +586,48 @@
     qMark.appendChild(wrap);
   });
 
-  // Choose your wind: each instrument = icon + its name, one tappable group (hover / chosen → red)
-  const lower = document.createElementNS(SVGNS, 'g');               // moved up together on short screens
-  lower.setAttribute('class', 'choose__lower');
-  field.appendChild(lower);
-  D.instruments.forEach((it) => {
-    const g = document.createElementNS(SVGNS, 'g');
-    g.setAttribute('class', 'inst');
-    g.dataset.instrument = it.id;
-    g.setAttribute('tabindex', '0');
-    g.setAttribute('role', 'radio');
-    g.setAttribute('aria-checked', 'false');
-    g.setAttribute('aria-label', it.label);
-    const place = document.createElementNS(SVGNS, 'g');            // arrival → chosen position (CSS)
-    place.setAttribute('class', 'pos');
-    const art = document.createElementNS(SVGNS, 'g');              // turns red when hovered / chosen
-    art.setAttribute('class', 'art');
-    if (it.dx || it.dy) art.setAttribute('transform', 'translate(' + it.dx + ' ' + it.dy + ')');
-    it.paths.forEach((d) => { const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); art.appendChild(p); });
-    place.appendChild(art); g.appendChild(place);
-    const name = document.createElementNS(SVGNS, 'text');
-    name.setAttribute('class', 'name');
-    name.setAttribute('x', it.name[0]); name.setAttribute('y', it.name[1]);
-    name.textContent = it.label;
-    g.appendChild(name);
-    lower.appendChild(g);
-    // a generous invisible tap area around icon + name
-    const hit = document.createElementNS(SVGNS, 'rect');
-    hit.setAttribute('class', 'hit');
-    g.insertBefore(hit, g.firstChild);
-    g._hit = hit;
-    const pick = () => { select(it.id); if (g.blur) g.blur(); };   // no focus state on tap (Safari)
-    g.addEventListener('click', pick);
-    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
-  });
+  /* Start-up questions: Where do you belong? → Choose your wind (woods / brass) → Choose your wand
+     (the instrument) → player. One screen; the arrow shifts it to the next step. */
+  const STEPS = D.steps;
+  const FINALS = {};                                       // instrument id → its option (part label …)
+  Object.values(STEPS).forEach((st) => st.options.forEach((o) => { if (o.final) FINALS[o.id] = o; }));
+  const titleEl = field.querySelector('.choose__title');
+  let lower = null, step = 'belong';
+
+  function buildStep(name) {
+    const st = STEPS[name];
+    const g0 = document.createElementNS(SVGNS, 'g');
+    g0.setAttribute('class', 'choose__lower');
+    st.options.forEach((it) => {
+      const g = document.createElementNS(SVGNS, 'g');
+      g.setAttribute('class', 'inst' + (it.off ? ' is-off' : ''));
+      g.dataset.instrument = it.id;
+      g.setAttribute('aria-label', it.label);
+      if (!it.off) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'radio'); g.setAttribute('aria-checked', 'false'); }
+      const art = document.createElementNS(SVGNS, 'g');
+      art.setAttribute('class', 'art');
+      art.innerHTML = it.svg;                                   // the Figma vectors, in place
+      g.appendChild(art);
+      const label = document.createElementNS(SVGNS, 'text');
+      label.setAttribute('class', 'name');
+      label.setAttribute('x', it.name[0]); label.setAttribute('y', it.name[1]);
+      label.textContent = it.label;
+      g.appendChild(label);
+      const hit = document.createElementNS(SVGNS, 'rect');      // a generous invisible tap area
+      hit.setAttribute('class', 'hit');
+      g.insertBefore(hit, g.firstChild);
+      g._hit = hit;
+      if (!it.off) {
+        const pick = () => { select(it.id); if (g.blur) g.blur(); };
+        g.addEventListener('click', pick);
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+      }
+      g0.appendChild(g);
+    });
+    return g0;
+  }
   function sizeHits() {                     // after layout/fonts: tap area = icon + name, padded 14px
-    field.querySelectorAll('.inst').forEach((g) => {
+    field.querySelectorAll('.choose__lower:not(.is-out) .inst').forEach((g) => {
       const hit = g._hit; hit.removeAttribute('width');
       let b; try { b = g.getBBox(); } catch (e) { return; }
       if (!b.width) return;
@@ -629,20 +635,48 @@
       hit.setAttribute('width', b.width + 28); hit.setAttribute('height', b.height + 28);
     });
   }
+  // Show a step. With "shift", the old vectors slide out to the left and the new ones come in
+  // from the right, one after another, while the title changes.
+  function setStep(name, shift) {
+    step = name; chosen = null;
+    nextBtn.disabled = true;
+    const fresh = buildStep(name);
+    const old = lower;
+    field.appendChild(fresh); lower = fresh;
+    const anim = !!(shift && old && Element.prototype.animate);
+    if (anim) {
+      old.classList.add('is-out');
+      [...old.children].forEach((g, i) => g.animate(
+        [{ transform: 'none', opacity: 1 }, { transform: 'translateX(-70px)', opacity: 0 }],
+        { duration: 420, delay: i * 45, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
+      setTimeout(() => old.remove(), 420 + old.children.length * 45 + 30);
+      titleEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => {
+        titleEl.textContent = STEPS[name].title;
+        titleEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards' });
+      };
+      [...fresh.children].forEach((g, i) => g.animate(
+        [{ transform: 'translateX(70px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 560, delay: 300 + i * 60, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }));
+    } else {
+      if (old) old.remove();
+      titleEl.textContent = STEPS[name].title;
+    }
+    sizeHits();
+    syncNext();
+  }
 
   function select(name) {
     chosen = name;
-    field.querySelectorAll('[data-instrument]').forEach((el) => {
+    lower.querySelectorAll('[data-instrument]').forEach((el) => {
       const on = el.dataset.instrument === name;
       el.classList.toggle('is-selected', on);
-      el.setAttribute('aria-checked', String(on));
+      if (!el.classList.contains('is-off')) el.setAttribute('aria-checked', String(on));
     });
     nextBtn.disabled = false;
-    chooseScreen.classList.add('has-choice');           // instruments rise, the names appear
     syncNext();
   }
-  // The arrow is black at first; it turns red (with its box's line) once an instrument is chosen
-  // or "remember me" is ticked. It only goes on once an instrument is chosen.
+  // The arrow is black at first; it turns red (with its box's line) once something is chosen
+  // or "remember me" is ticked. It only goes on once something is chosen.
   function syncNext() {
     nextBtn.classList.toggle('is-ready', !!chosen || rememberBtn.getAttribute('aria-checked') === 'true');
   }
@@ -664,7 +698,7 @@
     sizeHits();
     let longest = 0;
     if (Element.prototype.animate) {
-      field.querySelectorAll('.inst').forEach((g, i) => {
+      lower.querySelectorAll('.inst').forEach((g, i) => {
         const delay = (wait || 0) + 120 + i * 110, duration = 650;
         longest = Math.max(longest, delay + duration);
         g.animate([{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
@@ -680,24 +714,28 @@
   function showChoose(wait) {
     screensEl.classList.remove('is-done');
     chooseScreen.hidden = false;
-    flyIn(wait);
-    // arrive with nothing pressed: no instrument chosen, "remember me" unticked, NEXT inactive
-    chosen = null;
-    field.querySelectorAll('[data-instrument]').forEach((el) => {
-      el.classList.remove('is-selected');
-      el.setAttribute('aria-checked', 'false');
-    });
+    // arrive at the first question with nothing pressed and "remember me" unticked
     rememberBtn.setAttribute('aria-checked', 'false');
-    nextBtn.disabled = true;
-    chooseScreen.classList.remove('has-choice');
-    syncNext();
+    setStep('belong', false);
+    flyIn(wait);
   }
   nextBtn.addEventListener('click', () => {
     if (!chosen) return;
-    store.set(PICK, chosen);
+    const opt = STEPS[step].options.find((o) => o.id === chosen);
+    if (!opt) return;
+    if (opt.next) { setStep(opt.next, true); return; }          // shift to the next question
+    store.set(PICK, chosen);                                      // an instrument: on to the player
     if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
+    setPart();
     leave(chooseScreen, openPlayer);
   });
+  // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
+  function setPart() {
+    const o = FINALS[store.get(PICK)];
+    const p = document.querySelector('.part-box p');
+    if (o && p) p.textContent = o.part;
+  }
+  setPart();
   $('changeInstrument').addEventListener('click', () => {
     openDrawer(false);
     store.del(REMEMBER);
@@ -708,7 +746,7 @@
   let loadDone = false;
   function afterLoad(ovals) {
     if (loadDone) return; loadDone = true;
-    const remembered = store.get(REMEMBER) === '1' && D.instruments.some((it) => it.id === store.get(PICK));
+    const remembered = store.get(REMEMBER) === '1' && !!FINALS[store.get(PICK)];
     blowAway(ovals || D.qEnd, remembered);
   }
   // The dot Q blows softly out towards every edge, revealing the next screen underneath.

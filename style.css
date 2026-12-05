@@ -348,20 +348,19 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__title { transform: translateY(calc(-0.5 * var(--lift, 0px))); font-size: 45px; letter-spacing: 1.8px; text-anchor: middle; fill: #000; }
 .choose__field .inst { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
 .choose__field .inst .hit { fill: transparent; }
-.choose__field .inst .art,
+.choose__field .inst .art { fill: none; }   /* as in Figma's export: only parts with a fill are filled */
 .choose__field .inst .name { fill: #000; transition: fill .25s ease; }   /* colour only — nothing grows or moves */
 .choose__field .inst .name { font-size: 20px; letter-spacing: 0.8px; text-anchor: middle; }
-/* The instruments stay where they are on arrival (Figma 27:1810) — they don't move when one is chosen.
-   Once one is chosen, the names fade in above them, at the same distance as in 10:1301. */
-.choose__field .pos { transform: translate(-5px, 26px); }
-.choose__field .inst .name { opacity: 0; transform: translate(-5px, 26px); transition: opacity .45s ease, fill .25s ease; }
-.screen--choose.has-choice .inst .name { opacity: 1; }
+/* the vectors use the text colour: black, red when hovered / chosen */
+.choose__field .inst .art { color: #000; transition: color .25s ease; }
+.choose__field .inst.is-off { cursor: default; }                 /* shown, not chosen (only winds goes on) */
+.choose__lower.is-out { pointer-events: none; }
 /* hover (mouse / pencil hover) and the chosen one: red */
 @media (hover: hover) {
-  .screen--choose.is-ready .inst:hover .art,
-  .screen--choose.is-ready .inst:hover .name { fill: #f00; }
+  .screen--choose.is-ready .inst:not(.is-off):hover .art { color: #f00; }
+  .screen--choose.is-ready .inst:not(.is-off):hover .name { fill: #f00; }
 }
-.choose__field .inst.is-selected .art,
+.choose__field .inst.is-selected .art { color: #f00; }
 .choose__field .inst.is-selected .name { fill: #f00; }
 .choose__field .inst:focus-visible .name { text-decoration: underline; }
 
