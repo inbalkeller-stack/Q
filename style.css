@@ -134,7 +134,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   left: 733px; top: 0; width: 101px; height: 73px;
   border: 1px solid #000; background: #fff;
 }
-.edit[aria-pressed="true"] { background: #000; }
+.edit[aria-pressed="true"] { background: #000; border-color: #fff; }   /* open: white line, so it doesn't merge with the chosen tool */
 .edit[aria-pressed="true"] .pencil img { filter: invert(1); }
 .pencil { position: absolute; left: -1px; top: -1px; width: 101px; height: 73px; }
 .pencil img { width: 101px; height: 73px; display: block; }
@@ -154,7 +154,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   -webkit-tap-highlight-color: transparent;
 }
 .tools .cell svg { display: block; width: 50px; height: 50px; flex: none; margin: -1px; }
-.tools [data-brush].is-active { background: #000; color: #fff; }      /* the chosen tool */
+.tools [data-brush].is-active { background: #000; color: #fff; border-color: #fff; z-index: 1; }   /* the chosen tool: black, white line */
 .tools [data-sticker]:active { background: #000; color: #fff; }
 
 .colours {                     /* Figma "Rectangle 5": white → pink → lilac → yellow → green → cyan → black */

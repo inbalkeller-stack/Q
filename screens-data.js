@@ -38,7 +38,7 @@ window.Q_SCREENS = {
    {
     "id": "choir",
     "label": "choir",
-    "svg": "<path d=\"M545.942 953.495L554.309 943.899H564.616V953.495V965H555.279L545.942 953.495Z\" fill=\"currentColor\"/><path d=\"M553.779 936.124H556.37V934.71L553.779 936.124Z\" fill=\"currentColor\"/><path d=\"M562.191 935.417L560.887 937.282H563.737L562.191 935.417Z\" fill=\"currentColor\"/><path d=\"M565.677 918.166L573.437 912.902L579 918.166\" fill=\"currentColor\"/><path d=\"M538 917.384H548.474L543.942 912\" fill=\"currentColor\"/>",
+    "svg": "<g transform=\"translate(526 892)\"><path d=\"M25.9402 52.4883L30.6906 38.8035H37.8199L41.7811 52.4883L36.6305 63.5655H29.8976L25.9402 52.4883Z\" fill=\"currentColor\"/><path d=\"M40.9432 25.6386L39.548 20.3267H40.9619L42.5479 27.4068H33.8588\" fill=\"currentColor\"/><path d=\"M20.4304 4.22729L16.0653 10.2934L19.2073 14.0229L23.3966 9.12323\" fill=\"currentColor\"/><path d=\"M52.3779 4.66193L49.1499 9.34241L52.3779 13.5883L55 9.12325\" fill=\"currentColor\"/><path d=\"M3 0L4.82909 48.2833L28.9402 74L6.7704 47.4735\" fill=\"currentColor\"/></g>",
     "name": [
      554.9,
      1013
