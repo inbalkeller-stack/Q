@@ -24,8 +24,7 @@ window.Q_SCREENS = {
     "name": [
      275.4,
      1013
-    ],
-    "off": true
+    ]
    },
    {
     "id": "conductor",
@@ -34,8 +33,7 @@ window.Q_SCREENS = {
     "name": [
      416.4,
      1013
-    ],
-    "off": true
+    ]
    },
    {
     "id": "choir",
@@ -44,8 +42,7 @@ window.Q_SCREENS = {
     "name": [
      554.9,
      1013
-    ],
-    "off": true
+    ]
    },
    {
     "id": "percussion",
@@ -54,8 +51,7 @@ window.Q_SCREENS = {
     "name": [
      694.4,
      1013
-    ],
-    "off": true
+    ]
    }
   ]
  },
