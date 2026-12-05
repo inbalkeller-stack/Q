@@ -379,26 +379,27 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * var(--lift, 0px))); }
 .choose__bottom > * { pointer-events: auto; }
-/* Bottom strip (Figma 10:1301): "v" box 0–202 · "remember me" 202–481 · arrow 481–834, y 1077–1194 */
+/* Bottom strip: box 0–148 · "remember me" 148–481 · arrow 481–834, y 1077–1194.
+   Not ticked (Figma 27:1810): empty white box, text 20.5 in. Ticked (10:1301): black box with a white v, text 64.5 in. */
 .remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
 .remember { left: 0; width: 481px; display: flex; }
-.remember__box { width: 202px; height: 117px; border: 1px solid #000; background: #fff; flex: none; }
+.remember__box { width: 148px; height: 117px; border: 1px solid #000; background: #fff; flex: none; transition: background-color .2s; }
 .remember__box svg { display: block; margin: -1px; }
-.remember__box path { fill: #000; }
-.remember[aria-checked="true"] .remember__box { background: #000; }   /* ticked: black box, white v (as in Figma) */
+.remember__box path { fill: transparent; transition: fill .2s; }
+.remember[aria-checked="true"] .remember__box { background: #000; }
 .remember[aria-checked="true"] .remember__box path { fill: #fff; }
 .remember__label {
   flex: 1; height: 117px; border-top: 1px solid #000; border-bottom: 1px solid #000;
-  display: flex; align-items: center; padding-left: 12.5px;
+  display: flex; align-items: center; padding-left: 20.5px; transition: padding-left .3s ease;
   font-size: 20px; letter-spacing: 0.8px; text-align: left; white-space: nowrap;
 }
+.remember[aria-checked="true"] .remember__label { padding-left: 64.5px; }
 .next { left: 481px; width: 353px; border: 1px solid #000; }
 .next svg { display: block; margin: -1px; }
-.next path { fill: #000; transition: fill .2s; }
+.next path { fill: #f00; transition: opacity .2s; }       /* Figma: red arrow */
 .next:disabled { cursor: default; }
-.next:disabled path { fill: #c8c8c8; }
+.next:disabled path { opacity: .3; }                       /* until an instrument is chosen */
 .next:not(:disabled):active { background: #000; }
-.next:not(:disabled):active path { fill: #fff; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
 .screen--choose.is-entering .inst { pointer-events: none; }
@@ -417,7 +418,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '0658c363';
+    window.Q_BUILD = '537264e1';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -574,11 +575,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <svg class="choose__field" id="chooseField" width="834" height="1194" viewBox="0 0 834 1194" role="radiogroup" aria-labelledby="chooseTitle">
         <text class="choose__title" x="418.4" y="285.5" aria-hidden="true">Choose your wind.</text>
       </svg>
-      <!-- bottom strip (Figma "sign up" 10:1301): y 1077–1194, three boxes, 1px lines.
+      <!-- bottom strip (Figma "sign up" 10:1301 ticked / 27:1810 not ticked): y 1077–1194, three boxes, 1px lines.
            "v" box + "remember me" toggle together; the arrow box goes on. -->
       <div class="choose__bottom">
         <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false" aria-label="remember me">
-          <span class="remember__box"><svg width="202" height="117" viewBox="0 0 202 117" aria-hidden="true"><path d="M103.173 46.98H109.907V48.275H107.687L101.989 64H99.584L93.405 48.275H90.815V46.98H99.362V48.275H96.957L96.772 48.46L101.434 60.67H101.619L105.948 48.46L105.763 48.275H103.173V46.98Z"/></svg></span>
+          <span class="remember__box"><svg width="148" height="117" viewBox="0 0 148 117" aria-hidden="true"><path d="M76.173 47.98H82.907V49.275H80.687L74.989 65H72.584L66.405 49.275H63.815V47.98H72.362V49.275H69.957L69.772 49.46L74.434 61.67H74.619L78.948 49.46L78.763 49.275H76.173V47.98Z"/></svg></span>
           <span class="remember__label">remember me</span>
         </button>
         <button class="next" id="nextBtn" aria-label="next" disabled>

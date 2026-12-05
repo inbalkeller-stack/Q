@@ -364,26 +364,27 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .choose__bottom { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * var(--lift, 0px))); }
 .choose__bottom > * { pointer-events: auto; }
-/* Bottom strip (Figma 10:1301): "v" box 0–202 · "remember me" 202–481 · arrow 481–834, y 1077–1194 */
+/* Bottom strip: box 0–148 · "remember me" 148–481 · arrow 481–834, y 1077–1194.
+   Not ticked (Figma 27:1810): empty white box, text 20.5 in. Ticked (10:1301): black box with a white v, text 64.5 in. */
 .remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
 .remember { left: 0; width: 481px; display: flex; }
-.remember__box { width: 202px; height: 117px; border: 1px solid #000; background: #fff; flex: none; }
+.remember__box { width: 148px; height: 117px; border: 1px solid #000; background: #fff; flex: none; transition: background-color .2s; }
 .remember__box svg { display: block; margin: -1px; }
-.remember__box path { fill: #000; }
-.remember[aria-checked="true"] .remember__box { background: #000; }   /* ticked: black box, white v (as in Figma) */
+.remember__box path { fill: transparent; transition: fill .2s; }
+.remember[aria-checked="true"] .remember__box { background: #000; }
 .remember[aria-checked="true"] .remember__box path { fill: #fff; }
 .remember__label {
   flex: 1; height: 117px; border-top: 1px solid #000; border-bottom: 1px solid #000;
-  display: flex; align-items: center; padding-left: 12.5px;
+  display: flex; align-items: center; padding-left: 20.5px; transition: padding-left .3s ease;
   font-size: 20px; letter-spacing: 0.8px; text-align: left; white-space: nowrap;
 }
+.remember[aria-checked="true"] .remember__label { padding-left: 64.5px; }
 .next { left: 481px; width: 353px; border: 1px solid #000; }
 .next svg { display: block; margin: -1px; }
-.next path { fill: #000; transition: fill .2s; }
+.next path { fill: #f00; transition: opacity .2s; }       /* Figma: red arrow */
 .next:disabled { cursor: default; }
-.next:disabled path { fill: #c8c8c8; }
+.next:disabled path { opacity: .3; }                       /* until an instrument is chosen */
 .next:not(:disabled):active { background: #000; }
-.next:not(:disabled):active path { fill: #fff; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
 .screen--choose.is-entering .inst { pointer-events: none; }
