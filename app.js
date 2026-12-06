@@ -785,6 +785,10 @@
     if (o) libraryInstrument(o);
   }
   // The Library follows the chosen instrument: its icon in the header, and the part names in the list
+  const LIB_ICON_BOX = {          // Figma: header 51:2505 horn, 51:2525 trumpet, 51:2551 conductor, 51:2569 choir, 51:2581 percussion
+    horn: [9, 15, 49, 46], trumpet: [5, 2, 62, 59], conductor: [33, 10, 3.39, 52],
+    choir: [17, 15, 33, 44.4], percussion: [11, 22, 42.77, 29.26],
+  };
   function libraryInstrument(o) {
     const icon = document.querySelector('.drawer__icon');
     if (icon) {
@@ -792,20 +796,26 @@
       const g = icon.firstChild;
       if (o.id === 'oboe') {                                   // the Figma reference icon, exactly
         icon.setAttribute('width', 13); icon.setAttribute('height', 45); icon.setAttribute('viewBox', '0 0 13 45');
-        icon.style.left = '';
+        icon.style.left = ''; icon.style.top = '';
         g.setAttribute('transform', 'scale(0.56522 0.40965) translate(-549.5 -918.56)');
-      } else {                                                 // others: fit in the same 45px-high spot
+      } else {
         icon.setAttribute('viewBox', '0 0 1 1');
         let b; try { b = g.getBBox(); } catch (e) { return; }
-        const s = Math.min(45 / b.height, (o.id === 'horn' ? 32 : 26) / b.width);   // the horn is wide: a little more room
+        // Figma "header" frames give each icon its own box [x, y, w, h] in the 73px-high header;
+        // instruments without one fit a 26 × 45 box where the oboe sits
+        const box = LIB_ICON_BOX[o.id] || [25, 11.2, 26, 45];
+        const s = Math.min(box[2] / b.width, box[3] / b.height);
         const w = b.width * s, h = b.height * s;
-        icon.setAttribute('width', w.toFixed(2)); icon.setAttribute('height', 45);
-        icon.setAttribute('viewBox', `0 0 ${w.toFixed(2)} 45`);
-        icon.style.left = (38 - w / 2).toFixed(2) + 'px';    // centred where the oboe sits
-        g.setAttribute('transform', `translate(0 ${((45 - h) / 2).toFixed(2)}) scale(${s}) translate(${-b.x} ${-b.y})`);
+        const x = box[0] + (box[2] - w) / 2, y = box[1] + (box[3] - h) / 2;
+        icon.setAttribute('width', w.toFixed(2)); icon.setAttribute('height', h.toFixed(2));
+        icon.setAttribute('viewBox', `0 0 ${w.toFixed(2)} ${h.toFixed(2)}`);
+        icon.style.left = x.toFixed(2) + 'px'; icon.style.top = y.toFixed(2) + 'px';
+        g.setAttribute('transform', `scale(${s}) translate(${-b.x} ${-b.y})`);
+        g.querySelectorAll('[stroke]').forEach((p) => p.setAttribute('vector-effect', 'non-scaling-stroke'));   // lines stay 1px
       }
     }
-    const other = o.part.endsWith('||') ? o.label.toLowerCase() + ' |' : o.label.toLowerCase() + ' ||';
+    const other = !/\|$/.test(o.part) ? o.part
+      : o.part.endsWith('||') ? o.label.toLowerCase() + ' |' : o.label.toLowerCase() + ' ||';
     const list = document.getElementById('pieceList');
     list.querySelectorAll('li.is-variant').forEach((li) => li.remove());   // from an earlier choice
     list.querySelectorAll('li.is-display').forEach((li) => li.classList.remove('is-gone'));

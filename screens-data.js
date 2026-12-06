@@ -28,7 +28,7 @@ window.Q_SCREENS = {
    },
    {
     "id": "conductor",
-    "label": "conductor",
+    "label": "conductor", "final": true, "part": "full score",
     "svg": "<path d=\"M419 974H410V965.5L414 955.5L419 967.5V974Z\" fill=\"currentColor\"/><path d=\"M414 955.5L419 967.5V974H410V965.5L414 955.5ZM410 974L414 955.5M419 974L414 955.5M414 953V836\" stroke=\"currentColor\"/>",
     "name": [
      416.4,
@@ -37,7 +37,7 @@ window.Q_SCREENS = {
    },
    {
     "id": "choir",
-    "label": "choir",
+    "label": "choir", "final": true, "part": "choir |",
     "svg": "<g transform=\"translate(526 892)\"><path d=\"M25.9402 52.4883L30.6906 38.8035H37.8199L41.7811 52.4883L36.6305 63.5655H29.8976L25.9402 52.4883Z\" fill=\"currentColor\"/><path d=\"M40.9432 25.6386L39.548 20.3267H40.9619L42.5479 27.4068H33.8588\" fill=\"currentColor\"/><path d=\"M20.4304 4.22729L16.0653 10.2934L19.2073 14.0229L23.3966 9.12323\" fill=\"currentColor\"/><path d=\"M52.3779 4.66193L49.1499 9.34241L52.3779 13.5883L55 9.12325\" fill=\"currentColor\"/><path d=\"M3 0L4.82909 48.2833L28.9402 74L6.7704 47.4735\" fill=\"currentColor\"/></g>",
     "name": [
      554.9,
@@ -46,7 +46,7 @@ window.Q_SCREENS = {
    },
    {
     "id": "percussion",
-    "label": "percussion",
+    "label": "percussion", "final": true, "part": "percussion |",
     "svg": "<path d=\"M688.958 918L692.1 920.289L661.789 964.315L727.853 966.03L698.111 919.142L702.4 918L733 966.03L729.853 970L657 967.995\" fill=\"currentColor\"/>",
     "name": [
      694.4,

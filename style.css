@@ -112,10 +112,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   z-index: 1; left: 64px; top: 0; width: 391px; height: 38px;
   border: 1px solid #000; padding: 0 0 0 19.4px;
 }
-.part-box {                    /* 131 × 36 under the title, lines left / right / bottom */
-  left: 64px; top: 37px; width: 132px; height: 36px;
-  border: 1px solid #000; border-top: 0; padding: 0 0 0 21px;
+.part-box {                    /* 131 × 36 under the title, lines left / right / bottom; grows for longer names */
+  left: 64px; top: 37px; width: auto; min-width: 132px; height: 36px;
+  border: 1px solid #000; border-top: 0; padding: 0 19.4px;   /* text starts on the same line as the piece name */
 }
+.part-box p { white-space: nowrap; }
 .title-box p, .part-box p {
   font-size: 18.6px; line-height: normal; letter-spacing: 0.745px;
   white-space: pre-wrap; word-break: break-word;
