@@ -134,7 +134,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   left: 733px; top: 0; width: 101px; height: 73px;
   border: 1px solid #000; background: #fff;
 }
-.edit[aria-pressed="true"] { background: #000; border-color: #fff; }   /* open: white line, so it doesn't merge with the chosen tool */
+.edit[aria-pressed="true"] { background: #000; border-bottom-color: #fff; z-index: 3; }   /* open: one straight white line under it, on top of the tools' top edge */
 .edit[aria-pressed="true"] .pencil img { filter: invert(1); }
 .pencil { position: absolute; left: -1px; top: -1px; width: 101px; height: 73px; }
 .pencil img { width: 101px; height: 73px; display: block; }
