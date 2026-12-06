@@ -57,8 +57,9 @@
   /* "Search piece": a search field opens in place of the current piece; typing narrows the list */
   const searchRow = $('searchRow'), searchInput = $('searchInput'), searchBtn = $('searchPiece');
   const currentRow = document.querySelector('.drawer__list li.is-current');
-  const pieceRows = [...document.querySelectorAll('.drawer__list li:not(.drawer__search)')];
+  const pieceRows = () => [...document.querySelectorAll('.drawer__list li:not(.drawer__search)')];
   function setSearch(on) {
+    if (on) searchRow.style.height = currentRow.offsetHeight + 'px';   // the black bar fills the current piece's tab exactly
     searchRow.hidden = !on; currentRow.hidden = on;
     searchBtn.setAttribute('aria-expanded', String(on));
     searchInput.value = ''; filterPieces();
@@ -66,7 +67,7 @@
   }
   function filterPieces() {
     const q = searchInput.value.trim().toLowerCase();
-    pieceRows.forEach((li) => {
+    pieceRows().forEach((li) => {
       if (li === currentRow && !searchRow.hidden) return;
       li.hidden = !!q && !li.textContent.replace(/\s+/g, ' ').toLowerCase().includes(q);
     });
@@ -805,12 +806,28 @@
       }
     }
     const other = o.part.endsWith('||') ? o.label.toLowerCase() + ' |' : o.label.toLowerCase() + ' ||';
+    const list = document.getElementById('pieceList');
+    list.querySelectorAll('li.is-variant').forEach((li) => li.remove());   // from an earlier choice
+    list.querySelectorAll('li.is-display').forEach((li) => li.classList.remove('is-gone'));
     document.querySelectorAll('#pieceList li small').forEach((sm) => {
       if (!sm.dataset.orig) sm.dataset.orig = sm.textContent;
       const t = sm.dataset.orig;
       if (sm.closest('.is-current')) sm.textContent = o.part;
       else if (/^oboe/.test(t)) sm.textContent = other;
     });
+    // Saxophone: every piece can be played on each kind of sax
+    if (o.id === 'saxophone') {
+      list.querySelectorAll('li.is-display').forEach((li) => li.classList.add('is-gone'));   // replaced by the sax rows
+      const pieces = ['Le Tombeau de Couperin', 'Dvorak, 8\u00a0 symphony'];   // listed bottom-up: Dvorak lowest
+      const kinds = ['baritone sax', 'tenor sax', 'alto sax', 'soprano sax'];
+      pieces.forEach((piece) => kinds.forEach((k) => {
+        const li = document.createElement('li');
+        li.className = 'is-display is-variant'; li.setAttribute('aria-disabled', 'true');
+        li.innerHTML = '<span></span><small></small>';
+        li.firstChild.textContent = piece; li.lastChild.textContent = k;
+        list.insertBefore(li, list.querySelector('li.is-current').nextSibling);
+      }));
+    }
   }
   setPart();
   $('changeInstrument').addEventListener('click', () => {
