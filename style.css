@@ -269,7 +269,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   height: 73px; margin-top: 0;
   border-top: 1px solid #000; border-bottom: 1px solid #000;
 }
-.drawer__icon { position: absolute; left: 35px; top: 11.2px; fill: #000; }
+.drawer__icon { position: absolute; left: 35px; top: 11.2px; fill: none; color: #000; overflow: visible; }   /* paths fill with currentColor, as on the choose screen */
 .drawer__head p {
   position: absolute; left: 62px; top: 0; height: 100%;
   display: flex; align-items: center;

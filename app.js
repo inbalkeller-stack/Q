@@ -781,6 +781,36 @@
     const o = FINALS[store.get(PICK)];
     const p = document.querySelector('.part-box p');
     if (o && p) p.textContent = o.part;
+    if (o) libraryInstrument(o);
+  }
+  // The Library follows the chosen instrument: its icon in the header, and the part names in the list
+  function libraryInstrument(o) {
+    const icon = document.querySelector('.drawer__icon');
+    if (icon) {
+      icon.innerHTML = '<g>' + o.svg + '</g>';
+      const g = icon.firstChild;
+      if (o.id === 'oboe') {                                   // the Figma reference icon, exactly
+        icon.setAttribute('width', 13); icon.setAttribute('height', 45); icon.setAttribute('viewBox', '0 0 13 45');
+        icon.style.left = '';
+        g.setAttribute('transform', 'scale(0.56522 0.40965) translate(-549.5 -918.56)');
+      } else {                                                 // others: fit in the same 45px-high spot
+        icon.setAttribute('viewBox', '0 0 1 1');
+        let b; try { b = g.getBBox(); } catch (e) { return; }
+        const s = Math.min(45 / b.height, 26 / b.width);
+        const w = b.width * s, h = b.height * s;
+        icon.setAttribute('width', w.toFixed(2)); icon.setAttribute('height', 45);
+        icon.setAttribute('viewBox', `0 0 ${w.toFixed(2)} 45`);
+        icon.style.left = (38 - w / 2).toFixed(2) + 'px';    // centred where the oboe sits
+        g.setAttribute('transform', `translate(0 ${((45 - h) / 2).toFixed(2)}) scale(${s}) translate(${-b.x} ${-b.y})`);
+      }
+    }
+    const other = o.part.endsWith('||') ? o.label.toLowerCase() + ' |' : o.label.toLowerCase() + ' ||';
+    document.querySelectorAll('#pieceList li small').forEach((sm) => {
+      if (!sm.dataset.orig) sm.dataset.orig = sm.textContent;
+      const t = sm.dataset.orig;
+      if (sm.closest('.is-current')) sm.textContent = o.part;
+      else if (/^oboe/.test(t)) sm.textContent = other;
+    });
   }
   setPart();
   $('changeInstrument').addEventListener('click', () => {
