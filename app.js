@@ -797,7 +797,7 @@
       } else {                                                 // others: fit in the same 45px-high spot
         icon.setAttribute('viewBox', '0 0 1 1');
         let b; try { b = g.getBBox(); } catch (e) { return; }
-        const s = Math.min(45 / b.height, 26 / b.width);
+        const s = Math.min(45 / b.height, (o.id === 'horn' ? 32 : 26) / b.width);   // the horn is wide: a little more room
         const w = b.width * s, h = b.height * s;
         icon.setAttribute('width', w.toFixed(2)); icon.setAttribute('height', 45);
         icon.setAttribute('viewBox', `0 0 ${w.toFixed(2)} 45`);
@@ -814,6 +814,7 @@
       const t = sm.dataset.orig;
       if (sm.closest('.is-current')) sm.textContent = o.part;
       else if (/^oboe/.test(t)) sm.textContent = other;
+      if (t === 'english horn') sm.closest('li').classList.toggle('is-gone', o.id !== 'oboe');   // only with the oboe
     });
     // Saxophone: every piece can be played on each kind of sax
     if (o.id === 'saxophone') {
