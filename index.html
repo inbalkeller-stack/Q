@@ -431,35 +431,25 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__bottom > * { pointer-events: auto; }
 /* Bottom strip: box 0–148 · "remember me" 148–481 · arrow 481–834, y 1077–1194.
    Not ticked (Figma 27:1810): empty white box, text 20.5 in. Ticked (10:1301): black box with a white v, text 64.5 in. */
-.back, .remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
-.back { left: 0; width: 65px; border: 1px solid #000; }          /* Figma 27:1819: "{" = back */
+.back, .remember { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
+.back { left: 0; width: 353px; border: 1px solid #000; }          /* Figma Frame 109: red arrow pointing back */
 .back svg { display: block; margin: -1px; }
-.back path { fill: #000; transition: fill .2s; }
-.back:active { background: #000; }
-.back:active path { fill: #fff; }
+.back path { fill: #f00; transition: fill .2s; }
+.back:not(:disabled):active { background: #000; }
 .back:disabled { cursor: default; }
-.back:disabled path { fill: #000; }
-.back:disabled:active { background: #fff; }
-.remember { left: 64px; width: 417px; display: flex; }
-.remember__box { width: 84px; height: 117px; border: 1px solid #000; background: #fff; flex: none; transition: background-color .2s; }
-.remember__box svg { display: block; margin: -1px; }
+.back:disabled svg { visibility: hidden; }          /* first question: nothing to go back to */
+.remember { left: 352px; width: 482px; display: flex; border: 1px solid #000; }
+.remember__box { width: 129px; height: 115px; background: #fff; flex: none; transition: background-color .2s; }
+.remember__box svg { display: block; margin-top: -1px; }
 .remember__box path { fill: transparent; transition: fill .2s; }
-.remember[aria-checked="true"] .remember__box { background: #000; }
+.remember[aria-checked="true"] .remember__box { background: #000; }   /* Figma 72:341: black box, white v */
 .remember[aria-checked="true"] .remember__box path { fill: #fff; }
 .remember__label {
-  flex: 1; height: 117px; border-top: 1px solid #000; border-bottom: 1px solid #000;
-  display: flex; align-items: center; padding-left: 20.5px; transition: padding-left .3s ease;
+  flex: 1; height: 115px;
+  display: flex; align-items: center; padding-left: 11px; transition: padding-left .3s ease;
   font-size: 20px; letter-spacing: 0.8px; text-align: left; white-space: nowrap;
 }
-.remember[aria-checked="true"] .remember__label { padding-left: 64.5px; }
-.next { left: 481px; width: 353px; border: 1px solid #000; }
-.next svg { display: block; margin: -1px; }
-.next path { fill: #000; transition: fill .2s; }          /* black at first … */
-.next { transition: border-color .2s; }
-.next.is-ready { border-color: #f00; z-index: 1; }         /* … red, with its box's line, once an instrument is chosen or "remember me" ticked */
-.next.is-ready path { fill: #f00; }
-.next:disabled { cursor: default; }
-.next:not(:disabled):active { background: #000; }
+.remember[aria-checked="true"] .remember__label { padding-left: 28.5px; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
 .screen--choose.is-entering .inst { pointer-events: none; }
@@ -478,7 +468,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '02262ecd';
+    window.Q_BUILD = '89155b7d';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -647,13 +637,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <!-- bottom strip (Figma "sign up" 27:1810): y 1077–1194 — back "{" 0–64 · "v" 64–148 · remember me 148–481 · arrow 481–834, 1px lines.
            "v" box + "remember me" toggle together; the arrow box goes on. -->
       <div class="choose__bottom">
-        <button class="back" id="backBtn" aria-label="back"><svg width="64" height="117" viewBox="0 0 64 117" aria-hidden="true"><path d="M27.2619 60.6751V60.1526C28.5391 60.1526 29.3867 59.8275 29.8047 59.1773C30.2459 58.5271 30.4665 57.7724 30.4665 56.9132C30.4665 55.8683 30.4085 54.893 30.2924 53.9873C30.1762 53.0585 30.0601 52.1412 29.944 51.2356C29.8279 50.3067 29.7699 49.3314 29.7699 48.3097C29.7699 46.9628 30.2459 45.8366 31.198 44.9309C32.1733 44.0253 33.5317 43.5725 35.2734 43.5725V44.7916C34.0194 44.7916 33.0441 45.1399 32.3475 45.8366C31.674 46.51 31.3373 47.3924 31.3373 48.4838C31.3373 49.5056 31.3954 50.4809 31.5115 51.4097C31.6276 52.3154 31.7437 53.2326 31.8598 54.1615C31.9759 55.0671 32.034 56.0424 32.034 57.0874C32.034 57.993 31.825 58.7709 31.407 59.4211C30.989 60.0481 30.3736 60.4661 29.5609 60.6751H27.2619ZM35.2734 77.7081C33.5317 77.7081 32.1733 77.2668 31.198 76.3844C30.2459 75.502 29.7699 74.3874 29.7699 73.0405C29.7699 71.9956 29.8279 71.0203 29.944 70.1146C30.0601 69.209 30.1762 68.3034 30.2924 67.3977C30.4085 66.4689 30.4665 65.4936 30.4665 64.4718C30.4665 63.6126 30.2459 62.8579 29.8047 62.2077C29.3867 61.5343 28.5391 61.1976 27.2619 61.1976V60.6751H29.5609C30.3736 60.8841 30.989 61.3137 31.407 61.9639C31.825 62.6141 32.034 63.392 32.034 64.2977C32.034 65.3194 31.9759 66.2947 31.8598 67.2236C31.7437 68.1292 31.6276 69.0348 31.5115 69.9405C31.3954 70.8461 31.3373 71.8214 31.3373 72.8664C31.3373 73.9578 31.674 74.8286 32.3475 75.4788C33.0441 76.1522 34.0194 76.4889 35.2734 76.4889V77.7081Z"/></svg></button>
+        <!-- Figma "choose your wand" 10:1301 / 72:287: back arrow (left) and "remember me". No forward arrow:
+             tapping an instrument turns it red and moves on by itself. -->
+        <button class="back" id="backBtn" aria-label="back"><svg width="353" height="117" viewBox="0 0 353 117" aria-hidden="true"><path d="M132.037 46.3256C132.037 44.7616 131.716 43.5586 131.075 42.7164C130.433 41.8341 129.691 41.2326 128.849 40.9118C128.047 40.5509 127.365 40.3704 126.804 40.3704C125.841 40.3704 125.039 40.6712 124.397 41.2727C123.796 41.8341 123.495 42.5359 123.495 43.3781C123.495 44.2202 123.776 44.922 124.337 45.4835C124.939 46.085 125.661 46.3858 126.503 46.3858C127.305 46.3858 127.947 46.085 128.428 45.4835C128.949 44.922 129.23 44.2603 129.27 43.4984C129.551 43.7791 129.771 44.12 129.932 44.521C130.132 44.922 130.232 45.4233 130.232 46.0249C130.232 46.7066 130.092 47.2881 129.811 47.7693C129.571 48.2907 129.17 48.7117 128.608 49.0326C128.047 49.3534 127.305 49.594 126.383 49.7544C125.5 49.9148 124.438 49.995 123.194 49.995L91.1324 49.995L90.8316 49.6943L88.4001 45.6338C88.4001 46.6765 88.4001 46.8746 88.7262 48.2506C88.6861 49.2932 88.646 50.3359 88.6059 51.3786C88.5658 52.4212 88.5056 53.4639 88.4254 54.5066L89.6409 55.5598L120.247 54.8073C122.332 54.8073 124.277 54.5066 126.082 53.905C127.886 53.3436 129.33 52.4413 130.413 51.1981C131.496 49.9549 132.037 48.3308 132.037 46.3256Z"/><path d="M89.6409 55.5598L73.5 55.5L88.4002 45.6339L89.6409 55.5598Z"/><path d="M89.8519 58.9815L73.5 55.5L91.0927 52.7778L89.8519 58.9815Z"/></svg></button>
         <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false" aria-label="remember me">
-          <span class="remember__box"><svg width="84" height="117" viewBox="0 0 84 117" aria-hidden="true"><path transform="translate(-31.4 0)" d="M76.173 47.98H82.907V49.275H80.687L74.989 65H72.584L66.405 49.275H63.815V47.98H72.362V49.275H69.957L69.772 49.46L74.434 61.67H74.619L78.948 49.46L78.763 49.275H76.173V47.98Z"/></svg></span>
+          <span class="remember__box"><svg width="129" height="117" viewBox="0 0 129 117" aria-hidden="true"><path transform="translate(-9 6)" d="M76.173 47.98H82.907V49.275H80.687L74.989 65H72.584L66.405 49.275H63.815V47.98H72.362V49.275H69.957L69.772 49.46L74.434 61.67H74.619L78.948 49.46L78.763 49.275H76.173V47.98Z"/></svg></span>
           <span class="remember__label">remember me</span>
-        </button>
-        <button class="next" id="nextBtn" aria-label="next" disabled>
-          <svg width="353" height="117" viewBox="0 0 353 117" aria-hidden="true"><path d="M215.963 52.3256C215.963 50.7616 216.284 49.5586 216.925 48.7164C217.567 47.8341 218.309 47.2326 219.151 46.9118C219.953 46.5509 220.635 46.3704 221.196 46.3704C222.159 46.3704 222.961 46.6712 223.603 47.2727C224.204 47.8341 224.505 48.5359 224.505 49.3781C224.505 50.2202 224.224 50.922 223.663 51.4835C223.061 52.085 222.339 52.3858 221.497 52.3858C220.695 52.3858 220.053 52.085 219.572 51.4835C219.051 50.922 218.77 50.2603 218.73 49.4984C218.449 49.7791 218.229 50.12 218.068 50.521C217.868 50.922 217.768 51.4233 217.768 52.0249C217.768 52.7066 217.908 53.2881 218.189 53.7693C218.429 54.2907 218.83 54.7117 219.392 55.0326C219.953 55.3534 220.695 55.594 221.617 55.7544C222.5 55.9148 223.562 55.995 224.806 55.995L256.868 55.995L257.168 55.6943L259.6 51.6338C259.6 52.6765 259.6 52.8746 259.274 54.2506C259.314 55.2932 259.354 56.3359 259.394 57.3786C259.434 58.4212 259.494 59.4639 259.575 60.5066L258.359 61.5598L227.753 60.8073C225.668 60.8073 223.723 60.5066 221.918 59.905C220.114 59.3436 218.67 58.4413 217.587 57.1981C216.504 55.9549 215.963 54.3308 215.963 52.3256Z"/><path d="M258.359 61.5598L274.5 61.5L259.6 51.6339L258.359 61.5598Z"/><path d="M258.148 64.9815L274.5 61.5L256.907 58.7778L258.148 64.9815Z"/></svg>
         </button>
       </div>
     </section>
@@ -1541,8 +1530,8 @@ window.Q_SCREENS = {
   const D = window.Q_SCREENS;
   const PICK = 'q.instrument', REMEMBER = 'q.remember';
   const loadScreen = $('loadScreen'), chooseScreen = $('chooseScreen');
-  const field = $('chooseField'), nextBtn = $('nextBtn'), rememberBtn = $('rememberBtn');
-  let chosen = null;
+  const field = $('chooseField'), rememberBtn = $('rememberBtn');
+  let chosen = null, going = false;
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -1599,8 +1588,8 @@ window.Q_SCREENS = {
       g.insertBefore(hit, g.firstChild);
       g._hit = hit;
       if (!it.off) {
-        // tap: choose (red); tap the chosen one again: un-choose (back to black)
-        const pick = () => { select(chosen === it.id ? null : it.id); if (g.blur) g.blur(); };
+        // tap: it turns red, then the next question (or the player) follows by itself
+        const pick = () => { if (g.blur) g.blur(); choose(it.id); };
         g.addEventListener('click', pick);
         g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
       }
@@ -1620,10 +1609,9 @@ window.Q_SCREENS = {
   // Show a step. With "shift", the old vectors slide out to the left and the new ones come in
   // from the right, one after another, while the title changes.
   function setStep(name, shift, dir) {
-    step = name; chosen = null;
+    step = name; chosen = null; going = false;
     backBtn.disabled = history.length === 0;
     const away = dir === 'back' ? 70 : -70;                 // back: everything slides the other way
-    nextBtn.disabled = true;
     const fresh = buildStep(name);
     const old = lower;
     field.appendChild(fresh); lower = fresh;
@@ -1646,7 +1634,6 @@ window.Q_SCREENS = {
       titleEl.textContent = STEPS[name].title;
     }
     sizeHits();
-    syncNext();
   }
 
   function select(name) {
@@ -1656,18 +1643,10 @@ window.Q_SCREENS = {
       el.classList.toggle('is-selected', on);
       if (!el.classList.contains('is-off')) el.setAttribute('aria-checked', String(on));
     });
-    nextBtn.disabled = !name;
-    syncNext();
-  }
-  // The arrow is black at first; it turns red (with its box's line) once something is chosen
-  // or "remember me" is ticked. It only goes on once something is chosen.
-  function syncNext() {
-    nextBtn.classList.toggle('is-ready', !!chosen || rememberBtn.getAttribute('aria-checked') === 'true');
   }
   rememberBtn.addEventListener('click', () => {
     const on = rememberBtn.getAttribute('aria-checked') !== 'true';
     rememberBtn.setAttribute('aria-checked', String(on));
-    syncNext();
   });
 
   function leave(el, then) {
@@ -1704,19 +1683,25 @@ window.Q_SCREENS = {
     setStep('belong', false);
     flyIn(wait);
   }
-  nextBtn.addEventListener('click', () => {
-    if (!chosen) return;
-    const opt = STEPS[step].options.find((o) => o.id === chosen);
-    if (!opt) return;
-    if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
-    store.set(PICK, chosen);                                      // an instrument: on to the player
-    if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
-    setPart();
-    leave(chooseScreen, openPlayer);
-  });
+  // Tap an instrument: it turns red, holds a moment, then the next question shifts in
+  // (or, for an instrument, the player opens). No forward arrow.
+  function choose(id) {
+    if (going) return;
+    const opt = STEPS[step].options.find((o) => o.id === id);
+    if (!opt || (!opt.next && !opt.final)) { select(id); return; }   // nothing after it yet: just mark it
+    going = true;
+    select(id);
+    setTimeout(() => {
+      if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
+      store.set(PICK, id);                                          // an instrument: on to the player
+      if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
+      setPart();
+      leave(chooseScreen, openPlayer);
+    }, 650);
+  }
   // "{" goes back one question (on the first question there is nothing before it)
   backBtn.addEventListener('click', () => {
-    if (!history.length) return;
+    if (!history.length || going) return;
     setStep(history.pop(), true, 'back');
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")

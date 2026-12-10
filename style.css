@@ -416,35 +416,25 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .choose__bottom > * { pointer-events: auto; }
 /* Bottom strip: box 0–148 · "remember me" 148–481 · arrow 481–834, y 1077–1194.
    Not ticked (Figma 27:1810): empty white box, text 20.5 in. Ticked (10:1301): black box with a white v, text 64.5 in. */
-.back, .remember, .next { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
-.back { left: 0; width: 65px; border: 1px solid #000; }          /* Figma 27:1819: "{" = back */
+.back, .remember { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
+.back { left: 0; width: 353px; border: 1px solid #000; }          /* Figma Frame 109: red arrow pointing back */
 .back svg { display: block; margin: -1px; }
-.back path { fill: #000; transition: fill .2s; }
-.back:active { background: #000; }
-.back:active path { fill: #fff; }
+.back path { fill: #f00; transition: fill .2s; }
+.back:not(:disabled):active { background: #000; }
 .back:disabled { cursor: default; }
-.back:disabled path { fill: #000; }
-.back:disabled:active { background: #fff; }
-.remember { left: 64px; width: 417px; display: flex; }
-.remember__box { width: 84px; height: 117px; border: 1px solid #000; background: #fff; flex: none; transition: background-color .2s; }
-.remember__box svg { display: block; margin: -1px; }
+.back:disabled svg { visibility: hidden; }          /* first question: nothing to go back to */
+.remember { left: 352px; width: 482px; display: flex; border: 1px solid #000; }
+.remember__box { width: 129px; height: 115px; background: #fff; flex: none; transition: background-color .2s; }
+.remember__box svg { display: block; margin-top: -1px; }
 .remember__box path { fill: transparent; transition: fill .2s; }
-.remember[aria-checked="true"] .remember__box { background: #000; }
+.remember[aria-checked="true"] .remember__box { background: #000; }   /* Figma 72:341: black box, white v */
 .remember[aria-checked="true"] .remember__box path { fill: #fff; }
 .remember__label {
-  flex: 1; height: 117px; border-top: 1px solid #000; border-bottom: 1px solid #000;
-  display: flex; align-items: center; padding-left: 20.5px; transition: padding-left .3s ease;
+  flex: 1; height: 115px;
+  display: flex; align-items: center; padding-left: 11px; transition: padding-left .3s ease;
   font-size: 20px; letter-spacing: 0.8px; text-align: left; white-space: nowrap;
 }
-.remember[aria-checked="true"] .remember__label { padding-left: 64.5px; }
-.next { left: 481px; width: 353px; border: 1px solid #000; }
-.next svg { display: block; margin: -1px; }
-.next path { fill: #000; transition: fill .2s; }          /* black at first … */
-.next { transition: border-color .2s; }
-.next.is-ready { border-color: #f00; z-index: 1; }         /* … red, with its box's line, once an instrument is chosen or "remember me" ticked */
-.next.is-ready path { fill: #f00; }
-.next:disabled { cursor: default; }
-.next:not(:disabled):active { background: #000; }
+.remember[aria-checked="true"] .remember__label { padding-left: 28.5px; }
 
 /* entrance: the instruments rise in one by one, then the bottom row fades in */
 .screen--choose.is-entering .inst { pointer-events: none; }

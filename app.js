@@ -660,8 +660,8 @@
   const D = window.Q_SCREENS;
   const PICK = 'q.instrument', REMEMBER = 'q.remember';
   const loadScreen = $('loadScreen'), chooseScreen = $('chooseScreen');
-  const field = $('chooseField'), nextBtn = $('nextBtn'), rememberBtn = $('rememberBtn');
-  let chosen = null;
+  const field = $('chooseField'), rememberBtn = $('rememberBtn');
+  let chosen = null, going = false;
   const store = {
     get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
@@ -718,8 +718,8 @@
       g.insertBefore(hit, g.firstChild);
       g._hit = hit;
       if (!it.off) {
-        // tap: choose (red); tap the chosen one again: un-choose (back to black)
-        const pick = () => { select(chosen === it.id ? null : it.id); if (g.blur) g.blur(); };
+        // tap: it turns red, then the next question (or the player) follows by itself
+        const pick = () => { if (g.blur) g.blur(); choose(it.id); };
         g.addEventListener('click', pick);
         g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
       }
@@ -739,10 +739,9 @@
   // Show a step. With "shift", the old vectors slide out to the left and the new ones come in
   // from the right, one after another, while the title changes.
   function setStep(name, shift, dir) {
-    step = name; chosen = null;
+    step = name; chosen = null; going = false;
     backBtn.disabled = history.length === 0;
     const away = dir === 'back' ? 70 : -70;                 // back: everything slides the other way
-    nextBtn.disabled = true;
     const fresh = buildStep(name);
     const old = lower;
     field.appendChild(fresh); lower = fresh;
@@ -765,7 +764,6 @@
       titleEl.textContent = STEPS[name].title;
     }
     sizeHits();
-    syncNext();
   }
 
   function select(name) {
@@ -775,18 +773,10 @@
       el.classList.toggle('is-selected', on);
       if (!el.classList.contains('is-off')) el.setAttribute('aria-checked', String(on));
     });
-    nextBtn.disabled = !name;
-    syncNext();
-  }
-  // The arrow is black at first; it turns red (with its box's line) once something is chosen
-  // or "remember me" is ticked. It only goes on once something is chosen.
-  function syncNext() {
-    nextBtn.classList.toggle('is-ready', !!chosen || rememberBtn.getAttribute('aria-checked') === 'true');
   }
   rememberBtn.addEventListener('click', () => {
     const on = rememberBtn.getAttribute('aria-checked') !== 'true';
     rememberBtn.setAttribute('aria-checked', String(on));
-    syncNext();
   });
 
   function leave(el, then) {
@@ -823,19 +813,25 @@
     setStep('belong', false);
     flyIn(wait);
   }
-  nextBtn.addEventListener('click', () => {
-    if (!chosen) return;
-    const opt = STEPS[step].options.find((o) => o.id === chosen);
-    if (!opt) return;
-    if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
-    store.set(PICK, chosen);                                      // an instrument: on to the player
-    if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
-    setPart();
-    leave(chooseScreen, openPlayer);
-  });
+  // Tap an instrument: it turns red, holds a moment, then the next question shifts in
+  // (or, for an instrument, the player opens). No forward arrow.
+  function choose(id) {
+    if (going) return;
+    const opt = STEPS[step].options.find((o) => o.id === id);
+    if (!opt || (!opt.next && !opt.final)) { select(id); return; }   // nothing after it yet: just mark it
+    going = true;
+    select(id);
+    setTimeout(() => {
+      if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
+      store.set(PICK, id);                                          // an instrument: on to the player
+      if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
+      setPart();
+      leave(chooseScreen, openPlayer);
+    }, 650);
+  }
   // "{" goes back one question (on the first question there is nothing before it)
   backBtn.addEventListener('click', () => {
-    if (!history.length) return;
+    if (!history.length || going) return;
     setStep(history.pop(), true, 'back');
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
