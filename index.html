@@ -184,8 +184,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen > svg:first-child { margin-top: 0; }
 .size__wedge { fill: var(--pen, #000); transition: fill .2s; }   /* the pen's wedge shows the colour in use … */
 .size__edge { fill: none; stroke: #000; stroke-width: 1; }        /* … always outlined in black, open towards the pencil box */
-.size__ring { fill: none; stroke: #000; stroke-width: 1; }           /* the size oval (Figma Ellipse 25): a thin outline … */
-.size--pen.is-black .size__ring { stroke: #fff; }                  /* … white on the black wedge */
+.size__ring { fill: #000; fill-opacity: var(--fill, 0); stroke: #000; stroke-width: 1; transition: fill-opacity .2s; }   /* the size oval (Figma Ellipse 25) … */
+.size--pen.is-black .size__ring { stroke: #fff; fill: #fff; }      /* … white on the black wedge */
+.size--pen.is-black #sizeKnob { filter: drop-shadow(0 0 .7px #000) drop-shadow(0 0 .3px #000); }   /* still seen past the tip, on the paper */
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
@@ -465,7 +466,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'b9589ca8';
+    window.Q_BUILD = 'b19c6640';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1046,7 +1047,7 @@ window.Q_SCREENS = {
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
-  const PEN_Y0 = 205, PEN_Y1 = 1;                 // arc top inside the 239px-high wedge box: thin … thick
+  const PEN_Y0 = 229.6, PEN_Y1 = 1;               // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
   const ERASE_X0 = 14, ERASE_X1 = 221;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
@@ -1066,6 +1067,9 @@ window.Q_SCREENS = {
     const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 9.5) / 238;      // oval centre, along the wedge
     const pmid = (0.543 + 19.685 * kc + 45.728 - 25.5 * kc) / 2;               // wedge middle at that height
     sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 21).toFixed(1) + 'px';
+    // it fills in as the wedge narrows under it (black — white on a black pen), so a thin size still shows;
+    // at the very thinnest it sits on the tip as a full dot
+    sizeKnob.style.setProperty('--fill', Math.min(1, Math.max(0, (kc - 0.12) / 0.85)).toFixed(2));   // outline only near the top
     const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 9) / 237.5;
     const emid = 20.98 + (22.565 - 20.435) / 2 * ec;                          // wedge middle at that point
     eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 20.5).toFixed(1) + 'px';

@@ -186,7 +186,7 @@
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
-  const PEN_Y0 = 205, PEN_Y1 = 1;                 // arc top inside the 239px-high wedge box: thin … thick
+  const PEN_Y0 = 229.6, PEN_Y1 = 1;               // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
   const ERASE_X0 = 14, ERASE_X1 = 221;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
@@ -206,6 +206,9 @@
     const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 9.5) / 238;      // oval centre, along the wedge
     const pmid = (0.543 + 19.685 * kc + 45.728 - 25.5 * kc) / 2;               // wedge middle at that height
     sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 21).toFixed(1) + 'px';
+    // it fills in as the wedge narrows under it (black — white on a black pen), so a thin size still shows;
+    // at the very thinnest it sits on the tip as a full dot
+    sizeKnob.style.setProperty('--fill', Math.min(1, Math.max(0, (kc - 0.12) / 0.85)).toFixed(2));   // outline only near the top
     const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 9) / 237.5;
     const emid = 20.98 + (22.565 - 20.435) / 2 * ec;                          // wedge middle at that point
     eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 20.5).toFixed(1) + 'px';

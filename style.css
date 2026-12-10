@@ -169,8 +169,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen > svg:first-child { margin-top: 0; }
 .size__wedge { fill: var(--pen, #000); transition: fill .2s; }   /* the pen's wedge shows the colour in use … */
 .size__edge { fill: none; stroke: #000; stroke-width: 1; }        /* … always outlined in black, open towards the pencil box */
-.size__ring { fill: none; stroke: #000; stroke-width: 1; }           /* the size oval (Figma Ellipse 25): a thin outline … */
-.size--pen.is-black .size__ring { stroke: #fff; }                  /* … white on the black wedge */
+.size__ring { fill: #000; fill-opacity: var(--fill, 0); stroke: #000; stroke-width: 1; transition: fill-opacity .2s; }   /* the size oval (Figma Ellipse 25) … */
+.size--pen.is-black .size__ring { stroke: #fff; fill: #fff; }      /* … white on the black wedge */
+.size--pen.is-black #sizeKnob { filter: drop-shadow(0 0 .7px #000) drop-shadow(0 0 .3px #000); }   /* still seen past the tip, on the paper */
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
