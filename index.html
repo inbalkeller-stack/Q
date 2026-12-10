@@ -115,22 +115,23 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* Figma "new player display" nav bar (23:1723 …): starts at the top-left corner, fills the width.
    All lines are 1px; neighbouring boxes share one line. */
-.library   { left: 0; top: 0;  width: 65px; height: 65px; }
-.close-bar { left: 0; top: 64px; width: 65px; height: 31px; background: #000; }   /* Figma: 65 × 30.4 under the library */
-/* bigger invisible touch area, so the strip is easy to hit with a finger */
-.close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
+/* Figma "new player display" 1:2: black close tab 0 → 59, library 59 → 124, title 124 → 721 × 32,
+   part 124 → 504 under it, bar number 504 → 719, pencil box 719 → 833 × 65. Neighbours share one 1px line. */
+.close-bar { left: 0; top: 0; width: 59px; height: 65px; background: #000; }
+.close-bar img { display: block; }
+.library   { left: 59px; top: 0; width: 65px; height: 65px; }
+/* bigger invisible touch area for the close tab */
+.close-bar::after, .show-bar::after { content: ''; position: absolute; left: 0; right: -4px; top: 0; bottom: -10px; }
 .close-bar:active img, .show-bar:active svg { opacity: .7; }
 
 .title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; }
 
-/* Figma "new player display" 1:2: title 65 → 721 × 32, part 65 → 455 under it, bar number 455 → 719,
-   pencil box 719 → 833 × 65. Neighbours share one 1px line. */
 .title-box {
-  z-index: 1; left: 64px; top: 0; width: 656px; height: 32px;
+  z-index: 1; left: 123px; top: 0; width: 597px; height: 32px;
   border: 1px solid #000; padding: 0 0 0 22.48px;
 }
 .part-box {                    /* grows for longer names */
-  left: 64px; top: 31px; width: auto; min-width: 391px; height: 34px;
+  z-index: 1; left: 123px; top: 31px; width: auto; min-width: 381px; height: 34px;
   border: 1px solid #000; padding: 0 22.48px;   /* text starts on the same line as the piece name */
 }
 .part-box p { white-space: nowrap; }
@@ -139,16 +140,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   white-space: pre-wrap; word-break: break-word;
 }
 .bars-box {
-  left: 454px; top: 31px; width: 266px; height: 34px;
+  left: 503px; top: 31px; width: 217px; height: 34px;
   border: 1px solid #000;
-  justify-content: center;
 }
-.bar-no {                      /* the bar number, Brygada 23 / 0.92, centred */
+.bar-no {                      /* the bar number, Brygada 23 / 0.92, centred on x 592 as in Figma */
+  position: absolute; left: 88px; transform: translateX(-50%);
   font-size: 23.05px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {                        /* pencil box 719 → 834 × 65 */
+.edit {                        /* pencil box 719 → 834 × 65 — it is also the pen */
   left: 719px; top: 0; width: 115px; height: 65px;
   border: 1px solid #000; background: #fff;
 }
@@ -156,63 +157,39 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .pencil img { width: 115px; height: 65px; display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
-   Figma 1:2: one column x 774 → 834 from y 65 — pen 64, eraser 58, opacity 15 + colour 44 (270 tall),
-   glasses 58, L / R / fork 52. 1px lines shared by neighbours. */
-.tools { left: 752px; top: 64px; width: 82px; height: 602px; pointer-events: none; }   /* Figma: 752 → 834 for pen, eraser and opacity; the stickers 763 → 834 */
+   Figma 1:2: one 45px column at x 790 from y 65 — five colours (35 tall), eraser, glasses, L, R, fork (45).
+   1px lines shared by neighbours. */
+.tools { left: 790px; top: 64px; width: 45px; height: 396px; pointer-events: none; }
 .tools[hidden] { display: none; }
 .tools .cell {
-  position: absolute; pointer-events: auto; left: 11px; width: 71px; padding: 0;
+  position: absolute; pointer-events: auto; left: 0; width: 45px; height: 46px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
-  display: flex; align-items: center; justify-content: center;
   -webkit-tap-highlight-color: transparent;
 }
-.tools .cell svg { display: block; flex: none; margin: -1px; }
-.tools .cell--pen   { left: 0; width: 82px; top: 0;    height: 65px; }
-.tools .cell--erase { left: 0; width: 82px; top: 64px; height: 59px; }
-.cell--glasses { top: 391px; height: 58px; }
-.cell--L       { top: 448px; height: 52px; }
-.cell--R       { top: 499px; height: 52px; }
-.cell--fork    { top: 550px; height: 52px; }
-.tools [data-brush].is-active { background: #000; color: #fff; }   /* the chosen tool */
+.tools .cell svg { position: absolute; left: -1px; top: -1px; display: block; }
+.tools .swatch { height: 36px; background: var(--sw); cursor: pointer; }
+.tools .swatch.is-chosen { box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3.5px #fff; }   /* the colour in use */
+.cell--erase   { top: 175px; }
+.cell--glasses { top: 220px; height: 44px !important; }
+.cell--L       { top: 263px; height: 44px !important; }
+.cell--R       { top: 306px; height: 45px !important; }
+.cell--fork    { top: 350px; height: 45px !important; }
+.tools [data-brush].is-active { background: #000; color: #fff; }   /* eraser on */
 .tools [data-sticker]:active { background: #000; color: #fff; }
 
-.tools .opacity {              /* Figma "Rectangle 5" (55:205): 26 wide, black on the lower 42%, fading up to
-                                  see-through white (82%), the whole strip at 92% */
-  left: 0; top: 122px; width: 38px; height: 270px; cursor: pointer; touch-action: none; opacity: .92;
-  background: linear-gradient(0deg, #000 0%, #000 41.8%, rgba(255,255,255,.82) 100%);
-}
-.tools .opacity::before {      /* extra invisible touch area to the left of the strip */
-  content: ''; position: absolute; left: -12px; top: 0; width: 12px; height: 100%;
-}
-.opacity__dot {                /* Figma "o" (67:275): a black Brygada o marking the current opacity, 34 × 23 */
-  position: absolute; left: 1px; top: 0; transform: translateY(-50%); pointer-events: none;
-}
-.tools .colours {              /* Figma "Rectangle 5" (23:1743): white → red → yellow → green → cyan → black */
-  left: 37px; top: 122px; width: 45px; height: 270px; cursor: pointer; touch-action: none;
-  background: linear-gradient(180deg, #fff 0%, rgb(255,0,4) 26%, rgb(255,253,133) 46.6%, rgb(196,254,181) 64.4%,
-    rgb(187,249,255) 81.2%, #000 90.6%, #000 100%);
-}
-.tools .colours__knob {        /* Figma "o" (67:274): a black Brygada o, the chosen colour shows through it, 34 × 23 */
-  position: absolute; left: 4px; top: 0; width: 34px; height: 23px;
-  transform: translateY(-50%); margin: 0; pointer-events: none;
-}
-.colours__knob ellipse { fill: var(--c, #ff0206); fill-opacity: var(--o, 1); stroke: #000; stroke-width: 1; }
-.colours:focus-visible, .opacity:focus-visible, .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
-
-/* Stroke size: Figma Vector 86 — a black wedge from the pen cell to a point at x 515.5;
-   the grey oval (Ellipse 24) marks the size */
-.size { top: 64px; height: 66px; cursor: pointer; touch-action: none; }
-.size--pen { left: 494px; width: 260px; }         /* base tucked 1.5px under the pen cell (x 752), so no white seam shows */
-.size--erase { left: 515.5px; top: 129px; width: 239px; height: 59px; }   /* Figma Vector 87 */
+/* Size wedges (only one at a time). Pen: Figma 67:267, hanging from the pencil box at x 718.
+   Eraser: Figma 77:501, pointing left from the eraser at y 241. The grey arc slides along. */
+.size { position: absolute; cursor: pointer; touch-action: none; }
 .size[hidden] { display: none; }
 .size > svg:first-child { display: block; }
-.size__knob {                 /* Figma Ellipse 24: grows with the stroke — wide and low at the tip, tall at the pen.
-                                  Moves and resizes smoothly ("smart animate") */
-  position: absolute; top: 31px; left: 0; width: 23px; height: 34px; overflow: visible;
-  transform: translate(-50%, -50%); pointer-events: none;
-  transition: left .22s cubic-bezier(.3,.7,.3,1), width .22s cubic-bezier(.3,.7,.3,1),
-    height .22s cubic-bezier(.3,.7,.3,1), top .22s cubic-bezier(.3,.7,.3,1);
-}
+.size--pen { left: 718px; top: 64px; width: 47px; height: 240px; }
+.size--pen > svg:first-child { margin-top: 1px; }
+.size--erase { left: 552px; top: 240px; width: 239px; height: 45px; }
+.size--erase > svg:first-child { margin-top: 0; }
+.size__knob { position: absolute; left: 0; top: 0; pointer-events: none; transition: top .2s cubic-bezier(.3,.7,.3,1), left .2s cubic-bezier(.3,.7,.3,1); }
+#sizeKnob { left: 0; }
+#eraseKnob { top: 1px; }
+.size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
 
 /* Touch mark: while editing, a circle the size of the chosen stroke (or eraser) shows where the finger is */
 .touch {
@@ -297,7 +274,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
   position: absolute; top: 0; left: 0; z-index: 11;
-  width: 65px; height: 31px; background: #000;
+  width: 59px; height: 65px; background: #000;
 }
 .show-bar svg { display: block; }
 
@@ -486,7 +463,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'ae6c3c9e';
+    window.Q_BUILD = '6e0dc69d';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -532,7 +509,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
         <img src="assets/library.svg?v=1d61a0de" alt="" width="65" height="65">
       </button>
       <button class="close-bar" id="closeBarBtn" aria-label="Close the top bar">
-        <img src="assets/close-bar.svg?v=7a2c6894" alt="" width="65" height="30">
+        <img src="assets/close-bar.svg?v=cdda2029" alt="" width="59" height="65">
       </button>
 
       <div class="title-box"><p>Dvorak, 8&nbsp; symphony</p></div>
@@ -546,35 +523,27 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
         <span class="pencil"><img src="assets/pencil.svg?v=15ebd588" alt="" width="115" height="65"></span>
       </button>
 
-      <!-- Edit panel (shown in edit mode): Figma "new player display" 1:2. One column under the pencil box (x 774 → 834):
-           pen, eraser, opacity strip + colour strip, glasses, L, R, fork. The black triangle beside the pen picks the stroke size. -->
+      <!-- Edit panel (Figma "new player display" 1:2 / 77:452): a 45px column at x 790 under the pencil box —
+           five colours, eraser, glasses, L, R, fork. The pen is the pencil box itself. -->
       <div class="tools" id="tools" hidden>
-        <div class="tools__tools" role="radiogroup" aria-label="Tool">
-          <button class="cell cell--pen" data-brush="pen" role="radio" aria-label="Pen"><svg width="82" height="64" viewBox="0 0 82 64" fill="none" aria-hidden="true"><g transform="translate(11 0)"><path d="M25.4307 33.0765L29.8906 32.9484" stroke-width="4.57901" stroke="#fff"/><path d="M29.2419 13.8193L36.2313 32.0962H39.0432V33.5021L29.7641 33.5021V32.0962L32.3751 32.0962L32.576 31.8953L27.7155 18.6396H27.5147L22.6141 31.8953L22.8149 32.0962H25.6267V33.5021H18.316V32.0962H20.7261L27.113 15.0244L28.4726 11.7098L29.2419 13.8193Z" fill="currentColor"/><path d="M21.7853 31.6831V46.5648" stroke-width="1.04774" stroke="currentColor"/><path d="M35.2072 31.6831V46.5648" stroke-width="1.04774" stroke="currentColor"/></g></svg></button>
-          <button class="cell cell--erase" data-brush="erase" role="radio" aria-label="Eraser — wipe over a drawing to remove it"><svg width="82" height="58" viewBox="0 0 82 58" fill="none" aria-hidden="true"><path d="M23.6673 42.5141L31.777 39.7243L36.0596 39.7617L36.2966 39.7243L48.079 23.5376L48.0417 23.3006L45.8469 21.703L46.5458 20.7427L53.6789 25.935L52.98 26.8952L50.7852 25.2976L50.5482 25.3349L38.7658 41.5217L40.9979 41.5217L40.9979 42.5141L23.6673 42.5141ZM23.6672 32.7049L24.7738 31.3369L36.5562 15.1501L36.9643 14.5079L36.9655 14.5097L42.1562 17.5475L41.4572 18.5077L39.2624 16.9101L39.0254 16.9474L27.243 33.1342L27.2803 33.3712L29.4751 34.9688L28.7762 35.9291L23.6672 32.7049ZM32.4856 24.7786L33.1846 23.8184L43.3356 31.2073L42.6367 32.1675L32.4856 24.7786Z" fill="currentColor"/><path d="M42.5637 18.7086L45.3634 20.8083" stroke-width="1.39984" stroke="currentColor"/><path d="M29.8251 35.9228L32.6248 38.0226" stroke-width="1.39984" stroke="currentColor"/></svg></button>
-        </div>
-        <!-- grey strip = opacity (bottom: solid, top: see-through); colour strip with the chosen colour in a black oval -->
-        <div class="cell opacity" id="opacity" role="slider" tabindex="0" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><svg class="opacity__dot" id="opacityDot" width="34" height="23" viewBox="0 0 34 23" aria-hidden="true"><path d="M0 11.5C0 9.43334 0.684723 7.53334 2.05417 5.8C3.42361 4.06667 5.38334 2.66667 7.93334 1.6C10.4833 0.533337 13.5056 0 17 0C20.4944 0 23.5167 0.533337 26.0667 1.6C28.6167 2.66667 30.5764 4.06667 31.9458 5.8C33.3153 7.53334 34 9.43334 34 11.5C34 13.5333 33.3153 15.4333 31.9458 17.2C30.5764 18.9333 28.6167 20.3333 26.0667 21.4C23.5167 22.4667 20.4944 23 17 23C13.5056 23 10.4833 22.4667 7.93334 21.4C5.38334 20.3333 3.42361 18.9333 2.05417 17.2C0.684723 15.4333 0 13.5333 0 11.5ZM31.5208 11.25C31.5208 9.58334 30.9069 8.26667 29.6792 7.3C28.4042 6.3 26.6806 5.58334 24.5083 5.15C22.3361 4.71667 19.8333 4.5 17 4.5C14.2139 4.5 11.7347 4.81667 9.5625 5.45C7.34306 6.08334 5.61944 6.95 4.39167 8.05C3.11667 9.11667 2.47917 10.35 2.47917 11.75C2.47917 13.3833 3.09305 14.7 4.32083 15.7C5.54861 16.7 7.27222 17.4167 9.49167 17.85C11.6639 18.2833 14.1667 18.5 17 18.5C19.7861 18.5 22.2889 18.1833 24.5083 17.55C26.6806 16.9167 28.4042 16.0667 29.6792 15C30.9069 13.9 31.5208 12.65 31.5208 11.25Z" fill="#000"/></svg></div>
-        <div class="cell colours" id="colours" role="slider" tabindex="0" aria-label="Colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26">
-          <svg class="colours__knob" id="colourKnob" width="34" height="23" viewBox="0 0 34 23" aria-hidden="true"><path d="M0 11.5C0 9.43334 0.684723 7.53334 2.05417 5.8C3.42361 4.06667 5.38334 2.66667 7.93334 1.6C10.4833 0.533337 13.5056 0 17 0C20.4944 0 23.5167 0.533337 26.0667 1.6C28.6167 2.66667 30.5764 4.06667 31.9458 5.8C33.3153 7.53334 34 9.43334 34 11.5C34 13.5333 33.3153 15.4333 31.9458 17.2C30.5764 18.9333 28.6167 20.3333 26.0667 21.4C23.5167 22.4667 20.4944 23 17 23C13.5056 23 10.4833 22.4667 7.93334 21.4C5.38334 20.3333 3.42361 18.9333 2.05417 17.2C0.684723 15.4333 0 13.5333 0 11.5ZM31.5208 11.25C31.5208 9.58334 30.9069 8.26667 29.6792 7.3C28.4042 6.3 26.6806 5.58334 24.5083 5.15C22.3361 4.71667 19.8333 4.5 17 4.5C14.2139 4.5 11.7347 4.81667 9.5625 5.45C7.34306 6.08334 5.61944 6.95 4.39167 8.05C3.11667 9.11667 2.47917 10.35 2.47917 11.75C2.47917 13.3833 3.09305 14.7 4.32083 15.7C5.54861 16.7 7.27222 17.4167 9.49167 17.85C11.6639 18.2833 14.1667 18.5 17 18.5C19.7861 18.5 22.2889 18.1833 24.5083 17.55C26.6806 16.9167 28.4042 16.0667 29.6792 15C30.9069 13.9 31.5208 12.65 31.5208 11.25Z" fill="#000"/></svg>
-        </div>
+        <div class="swatches" role="radiogroup" aria-label="Colour"><button class="cell swatch" data-colour="#e5a9ff" role="radio" aria-label="lilac" style="--sw:#e5a9ff;top:0px"></button><button class="cell swatch" data-colour="#1d7164" role="radio" aria-label="green" style="--sw:#1d7164;top:35px"></button><button class="cell swatch" data-colour="#60fef6" role="radio" aria-label="turquoise" style="--sw:#60fef6;top:70px"></button><button class="cell swatch" data-colour="#fefc60" role="radio" aria-label="yellow" style="--sw:#fefc60;top:105px"></button><button class="cell swatch" data-colour="#ff0400" role="radio" aria-label="red" style="--sw:#ff0400;top:140px"></button></div>
+        <button class="cell cell--erase" data-brush="erase" role="switch" aria-label="Eraser — wipe over a drawing to remove it"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M13.3646 33.5558L19.2109 31.5446L22.2982 31.5715L22.4691 31.5446L30.963 19.8756L30.9361 19.7048L29.3538 18.553L29.8577 17.8608L35 21.6039L34.4961 22.2961L32.9139 21.1444L32.743 21.1713L24.2491 32.8403L25.8582 32.8403L25.8582 33.5558L13.3646 33.5558ZM13.3646 26.4843L14.1623 25.4981L22.6562 13.8291L22.9504 13.3661L22.9513 13.3674L26.6932 15.5574L26.1894 16.2496L24.6071 15.0979L24.4362 15.1248L15.9423 26.7938L15.9693 26.9647L17.5515 28.1164L17.0476 28.8086L13.3646 26.4843ZM19.7218 20.7703L20.2256 20.078L27.5435 25.4047L27.0396 26.0969L19.7218 20.7703Z" fill="currentColor"/><path d="M26.9871 16.3944L29.0053 17.9081" stroke-width="1.00914" stroke="currentColor"/><path d="M17.8038 28.8041L19.8221 30.3178" stroke-width="1.00914" stroke="currentColor"/></svg></button>
         <div class="stickers" aria-label="Stickers — drag onto the score">
-          <button class="cell cell--glasses" data-sticker="glasses" aria-label="Glasses sticker"><svg width="59" height="58" viewBox="0 0 59 58" fill="none" aria-hidden="true"><path d="M27.5652 25.7383L28.4211 25.7657L28.4239 25.7773L28.4241 25.7372C28.4241 26.0994 28.401 24.7911 28.401 25.1533C28.4149 25.5015 28.4288 25.8567 28.4427 26.2189C28.4567 26.581 28.4776 26.9432 28.5054 27.3054L28.401 27.4098H26.625C27.1125 27.6745 27.5652 28.0924 27.9831 28.6635C28.401 29.2206 28.6099 29.9101 28.6099 30.732C28.6099 31.5677 28.4079 32.313 28.004 32.9676C27.5861 33.6084 27.008 34.1168 26.2698 34.4929C25.5176 34.8551 24.64 35.0361 23.6371 35.0361C22.6342 35.0361 21.7567 34.8551 21.0045 34.4929C20.2384 34.1168 19.6464 33.6084 19.2285 32.9676C18.7967 32.313 18.5808 31.5677 18.5808 30.732C18.5808 29.8544 18.7758 29.151 19.1658 28.6217C19.5558 28.0784 20.0225 27.6745 20.5657 27.4098H13.9841L13.8796 27.5143V29.0814H13.1484C13.1484 28.7192 13.1484 28.357 13.1484 27.9949C13.1344 27.6327 13.1205 27.2775 13.1066 26.9293C13.0926 26.5671 13.0717 26.2049 13.0439 25.8428L13.1484 25.7383L27.5652 25.7383ZM25.1624 27.4098L22.0283 27.4098C21.1368 27.7999 20.4961 28.2595 20.106 28.7888C19.716 29.3181 19.521 29.8684 19.521 30.4395C19.521 31.2334 19.8275 31.8881 20.4403 32.4035C21.0393 32.9049 22.0213 33.1557 23.3864 33.1557C24.7515 33.1557 25.8101 32.9049 26.5623 32.4035C27.3005 31.8881 27.6697 31.2334 27.6697 30.4395C27.6697 29.8684 27.4747 29.3181 27.0846 28.7888C26.6946 28.2595 26.0539 27.7999 25.1624 27.4098Z" fill="currentColor"/><path d="M32.7689 25.673L31.9132 25.5906C31.9132 25.9528 31.9332 24.7258 31.9332 25.088C31.9192 25.4362 31.9053 25.7914 31.8914 26.1536C31.8774 26.5157 31.8565 26.8779 31.8287 27.2401L31.9332 27.3445H33.7091C33.2216 27.6092 32.7689 28.0271 32.351 28.5982C31.9332 29.1553 31.7242 29.8448 31.7242 30.6667C31.7242 31.5024 31.9262 32.2476 32.3301 32.9023C32.748 33.5431 33.3261 34.0515 34.0643 34.4276C34.8165 34.7897 35.6941 34.9708 36.697 34.9708C37.6999 34.9708 38.5774 34.7897 39.3296 34.4276C40.0957 34.0515 40.6877 33.5431 41.1056 32.9023C41.5374 32.2476 41.7533 31.5024 41.7533 30.6667C41.7533 29.7891 41.5583 29.0857 41.1683 28.5564C40.7783 28.0131 40.3116 27.6092 39.7684 27.3445H46.35L46.4545 27.449V29.016H47.1858C47.1858 28.6539 47.1858 28.2917 47.1858 27.9296C47.1997 27.5674 47.2136 27.2122 47.2275 26.864C47.2415 26.5018 47.2624 26.1396 47.2902 25.7775L47.1858 25.673H32.7689ZM35.1717 27.3445H38.3058C39.1973 27.7345 39.838 28.1942 40.2281 28.7235C40.6181 29.2528 40.8131 29.803 40.8131 30.3742C40.8131 31.1681 40.5066 31.8228 39.8938 32.3382C39.2948 32.8396 38.3128 33.0904 36.9477 33.0904C35.5826 33.0904 34.524 32.8396 33.7718 32.3382C33.0336 31.8228 32.6644 31.1681 32.6644 30.3742C32.6644 29.803 32.8595 29.2528 33.2495 28.7235C33.6395 28.1942 34.2802 27.7345 35.1717 27.3445Z" fill="currentColor"/><path d="M32.7926 32.1534H27.621" stroke-width="0.861922" stroke="currentColor"/></svg></button>
-          <button class="cell cell--L" data-sticker="L" aria-label="L sticker"><svg width="59" height="52" viewBox="0 0 59 52" fill="none" aria-hidden="true"><path d="M34.582 31.0283H35.4709L34.2974 34.7091L23.2025 34.6947V33.8058L23.9857 33.8202L24.1127 33.6932V18.7081L23.9857 18.5811L23.2025 18.5667V17.6778L28.5574 17.6922V18.5811H26.5255L26.3985 18.7081V33.6932L26.5255 33.8202H29.4717C30.9448 33.8202 32.5795 33.9509 33.3753 33.1381C34.1711 32.3254 34.2264 32.3659 34.582 31.0283Z" fill="currentColor"/></svg></button>
-          <button class="cell cell--R" data-sticker="R" aria-label="R sticker"><svg width="59" height="52" viewBox="0 0 59 52" fill="none" aria-hidden="true"><path d="M30.8588 34.5084V33.6195H32.8907L33.0177 33.4925L27.7348 26.3048H30.5032L35.9131 33.6195H37.8179V34.5084H30.8588ZM28.6745 17.4915C29.4026 17.4915 30.1392 17.5677 30.8842 17.7201C31.6292 17.8556 32.315 18.0926 32.9415 18.4313C33.568 18.753 34.0675 19.1932 34.44 19.752C34.8294 20.3107 35.0241 21.0134 35.0241 21.86C35.0241 22.6728 34.8209 23.3839 34.4146 23.9935C34.0082 24.5861 33.4833 25.0772 32.8399 25.4666C32.1964 25.856 31.5022 26.1524 30.7572 26.3555C30.0291 26.5418 29.3349 26.6349 28.6745 26.6349H24.4838L25.0619 26.651V33.6195H25.7537H27.7856V34.5084H21.182V33.6195H23.2139L23.3409 33.4925L23.4902 18.793L23.2139 18.3805H21.182V17.4915H28.6745ZM25.0657 26.6976L24.4838 25.746H28.1666C28.9962 25.746 29.7413 25.6444 30.4016 25.4412C31.0789 25.238 31.6123 24.874 32.0017 24.3491C32.4081 23.8072 32.6113 23.0453 32.6113 22.0632C32.6113 21.2166 32.4081 20.5224 32.0017 19.9806C31.5953 19.4387 31.0535 19.0408 30.3762 18.7868C29.6989 18.5159 28.9624 18.3805 28.1666 18.3805H25.7537L25.0619 18.793L25.0657 26.6976Z" fill="currentColor"/></svg></button>
-          <button class="cell cell--fork" data-sticker="fork" aria-label="Fork sign sticker"><svg width="59" height="52" viewBox="0 0 59 52" fill="none" aria-hidden="true"><g transform="translate(11.29 5.12)"><path d="M21.6385 29.0999L22.3751 29.7274C22.0841 30.1457 21.7022 30.5458 21.2293 30.9278C20.7746 31.2915 20.1472 31.4734 19.3469 31.4734C18.8377 31.4734 18.3557 31.3733 17.901 31.1733C17.4463 30.9732 17.0735 30.6458 16.7825 30.1912C16.5097 29.7183 16.3733 29.0999 16.3733 28.336V19.7425L16.2369 19.6061H13.918V18.6512C15.0092 18.5785 15.8731 18.0874 16.5097 17.178C17.1644 16.2505 17.5282 14.8319 17.6009 12.9222H18.5558V18.6512H22.1023V19.6061H18.6922L18.5558 19.7425V28.4997C18.5558 29.0999 18.6831 29.5455 18.9377 29.8365C19.1923 30.1093 19.5197 30.2457 19.9198 30.2457C20.2836 30.2457 20.5928 30.1457 20.8474 29.9456C21.1202 29.7274 21.3839 29.4455 21.6385 29.0999Z" fill="currentColor"/>
-<path stroke-width="1" d="M14.2023 19.6056V13.196M22.0801 19.6038V13.196" stroke="currentColor"/></g></svg></button>
+          <button class="cell cell--glasses" data-sticker="glasses" aria-label="Glasses sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M21.5381 20.1468L22.0855 20.1643L22.0873 20.1717L22.0874 20.1461C22.0874 20.3777 22.0727 19.5409 22.0727 19.7726C22.0816 19.9953 22.0905 20.2225 22.0994 20.4541C22.1083 20.6858 22.1217 20.9174 22.1395 21.1491L22.0727 21.2159H20.9367C21.2485 21.3852 21.5381 21.6525 21.8054 22.0177C22.0727 22.3741 22.2063 22.8151 22.2063 23.3408C22.2063 23.8754 22.0771 24.352 21.8187 24.7708C21.5515 25.1806 21.1817 25.5058 20.7095 25.7463C20.2284 25.978 19.6671 26.0938 19.0256 26.0938C18.3841 26.0938 17.8229 25.978 17.3417 25.7463C16.8517 25.5058 16.4731 25.1806 16.2058 24.7708C15.9296 24.352 15.7915 23.8754 15.7915 23.3408C15.7915 22.7795 15.9162 22.3296 16.1657 21.991C16.4152 21.6435 16.7136 21.3852 17.0611 21.2159H12.8514L12.7846 21.2827L12.7846 22.285H12.3168C12.3168 22.0534 12.3168 21.8217 12.3168 21.5901C12.3079 21.3584 12.299 21.1313 12.2901 20.9085C12.2812 20.6769 12.2678 20.4452 12.25 20.2136L12.3168 20.1468H21.5381ZM20.0012 21.2159H17.9966C17.4264 21.4654 17.0165 21.7594 16.7671 22.0979C16.5176 22.4365 16.3929 22.7884 16.3929 23.1537C16.3929 23.6615 16.5889 24.0803 16.9809 24.4099C17.364 24.7307 17.9921 24.891 18.8653 24.891C19.7384 24.891 20.4155 24.7307 20.8966 24.4099C21.3688 24.0803 21.6049 23.6615 21.6049 23.1537C21.6049 22.7884 21.4802 22.4365 21.2307 22.0979C20.9812 21.7594 20.5714 21.4654 20.0012 21.2159Z" fill="currentColor"/><path d="M24.8664 20.105L24.3191 20.0522C24.3191 20.2839 24.3318 19.4991 24.3318 19.7308C24.3229 19.9535 24.314 20.1807 24.3051 20.4123C24.2962 20.644 24.2828 20.8756 24.265 21.1073L24.3318 21.1741H25.4678C25.156 21.3434 24.8664 21.6106 24.5991 21.9759C24.3318 22.3323 24.1982 22.7733 24.1982 23.299C24.1982 23.8336 24.3274 24.3102 24.5857 24.729C24.853 25.1388 25.2228 25.464 25.695 25.7045C26.1761 25.9362 26.7374 26.052 27.3789 26.052C28.0203 26.052 28.5816 25.9362 29.0627 25.7045C29.5528 25.464 29.9314 25.1388 30.1987 24.729C30.4749 24.3102 30.613 23.8336 30.613 23.299C30.613 22.7377 30.4882 22.2878 30.2388 21.9492C29.9893 21.6017 29.6909 21.3434 29.3434 21.1741H33.5531L33.6199 21.2409V22.2432H34.0877C34.0877 22.0116 34.0877 21.7799 34.0877 21.5483C34.0966 21.3166 34.1055 21.0894 34.1144 20.8667C34.1233 20.6351 34.1367 20.4034 34.1545 20.1718L34.0877 20.105H24.8664ZM26.4033 21.1741H28.4079C28.9781 21.4235 29.3879 21.7176 29.6374 22.0561C29.8869 22.3947 30.0116 22.7466 30.0116 23.1119C30.0116 23.6197 29.8156 24.0385 29.4236 24.3681C29.0405 24.6889 28.4123 24.8492 27.5392 24.8492C26.6661 24.8492 25.989 24.6889 25.5079 24.3681C25.0357 24.0385 24.7996 23.6197 24.7996 23.1119C24.7996 22.7466 24.9243 22.3947 25.1738 22.0561C25.4232 21.7176 25.8331 21.4235 26.4033 21.1741Z" fill="currentColor"/><path d="M24.8816 24.25H21.5738" stroke-width="0.5513" stroke="currentColor"/></svg></button>
+          <button class="cell cell--L" data-sticker="L" aria-label="L sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M25.9768 25.7048H26.5661L25.7882 28.1446L18.4339 28.1351V27.5458L18.9531 27.5554L19.0372 27.4712V17.5383L18.9531 17.4542L18.4339 17.4446V16.8554L21.9834 16.8649V17.4542H20.6366L20.5524 17.5383V27.4712L20.6366 27.5554H22.5895C23.5659 27.5554 24.6495 27.642 25.177 27.1033C25.7045 26.5646 25.7411 26.5914 25.9768 25.7048Z" fill="currentColor"/></svg></button>
+          <button class="cell cell--R" data-sticker="R" aria-label="R sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M23.2985 27.5V26.9776H24.4926L24.5672 26.903L21.4627 22.6791H23.0896L26.2687 26.9776H27.3881V27.5H23.2985ZM22.0149 17.5C22.4428 17.5 22.8756 17.5448 23.3134 17.6343C23.7513 17.7139 24.1542 17.8532 24.5224 18.0522C24.8906 18.2413 25.1841 18.5 25.403 18.8284C25.6319 19.1567 25.7463 19.5697 25.7463 20.0672C25.7463 20.5448 25.6269 20.9627 25.3881 21.3209C25.1493 21.6692 24.8408 21.9577 24.4627 22.1866C24.0846 22.4154 23.6766 22.5896 23.2388 22.709C22.811 22.8184 22.403 22.8731 22.0149 22.8731H19.5522L19.8919 22.8826V26.9776H20.2985H21.4925V27.5H17.6119V26.9776H18.806L18.8806 26.903L18.9684 18.2648L18.806 18.0224H17.6119V17.5H22.0149ZM19.8942 22.91L19.5522 22.3508H21.7164C22.204 22.3508 22.6418 22.2911 23.0299 22.1717C23.4279 22.0523 23.7413 21.8383 23.9702 21.5299C24.209 21.2115 24.3284 20.7637 24.3284 20.1866C24.3284 19.6891 24.209 19.2811 23.9702 18.9627C23.7314 18.6443 23.4129 18.4104 23.0149 18.2612C22.6169 18.102 22.1841 18.0224 21.7164 18.0224H20.2985L19.8919 18.2648L19.8942 22.91Z" fill="currentColor"/></svg></button>
+          <button class="cell cell--fork" data-sticker="fork" aria-label="Fork sign sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M25.2868 27.6735L25.8866 28.1844C25.6497 28.525 25.3387 28.8509 24.9536 29.1619C24.5834 29.4581 24.0724 29.6062 23.4208 29.6062C23.0061 29.6062 22.6136 29.5247 22.2434 29.3618C21.8731 29.1989 21.5695 28.9323 21.3326 28.5621C21.1104 28.177 20.9993 27.6735 20.9993 27.0515V20.0537L20.8883 19.9427H19V19.1651C19.8886 19.1059 20.5921 18.706 21.1104 17.9655C21.6436 17.2102 21.9398 16.055 21.999 14.5H22.7765V19.1651H25.6645V19.9427H22.8876L22.7765 20.0537V27.1847C22.7765 27.6735 22.8802 28.0363 23.0876 28.2733C23.2949 28.4954 23.5615 28.6065 23.8873 28.6065C24.1835 28.6065 24.4353 28.525 24.6426 28.3621C24.8648 28.1844 25.0795 27.9549 25.2868 27.6735Z" fill="currentColor"/><path d="M19.2315 19.9423V14.723M25.6464 19.9408V14.723" stroke-width="0.809524" stroke="currentColor"/></svg></button>
         </div>
       </div>
-      <!-- Stroke size: a black wedge opens beside the chosen tool (never both). Pen: Figma Vector 86, pointed tip;
-           eraser: Figma Vector 87, square tip. The grey "o" marks the size and grows with it. -->
-      <div class="size size--pen" id="size" role="slider" tabindex="0" aria-label="Pen size" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" hidden>
-        <svg width="260" height="66" viewBox="0 0 260 66" aria-hidden="true"><path d="M258.566 65.0614V0.561386L0.0661621 30.5614L258.566 65.0614Z" fill="#000" stroke="#000"/></svg>
-        <svg class="size__knob" id="sizeKnob" viewBox="0 0 23 34" preserveAspectRatio="none" aria-hidden="true"><path d="M11.5 34C9.43334 34 7.53334 33.3153 5.8 31.9458C4.06667 30.5764 2.66667 28.6167 1.6 26.0667C0.533337 23.5167 0 20.4944 0 17C0 13.5056 0.533337 10.4833 1.6 7.93333C2.66667 5.38333 4.06667 3.42361 5.8 2.05416C7.53334 0.684719 9.43334 0 11.5 0C13.5333 0 15.4333 0.684719 17.2 2.05416C18.9333 3.42361 20.3333 5.38333 21.4 7.93333C22.4667 10.4833 23 13.5056 23 17C23 20.4944 22.4667 23.5167 21.4 26.0667C20.3333 28.6167 18.9333 30.5764 17.2 31.9458C15.4333 33.3153 13.5333 34 11.5 34ZM11.25 2.47917C9.58334 2.47917 8.26667 3.09305 7.3 4.32083C6.3 5.59583 5.58334 7.31944 5.15 9.49166C4.71667 11.6639 4.5 14.1667 4.5 17C4.5 19.7861 4.81667 22.2653 5.45 24.4375C6.08334 26.6569 6.95 28.3806 8.05 29.6083C9.11667 30.8833 10.35 31.5208 11.75 31.5208C13.3833 31.5208 14.7 30.9069 15.7 29.6792C16.7 28.4514 17.4167 26.7278 17.85 24.5083C18.2833 22.3361 18.5 19.8333 18.5 17C18.5 14.2139 18.1833 11.7111 17.55 9.49166C16.9167 7.31944 16.0667 5.59583 15 4.32083C13.9 3.09305 12.65 2.47917 11.25 2.47917Z" fill="#959292"/></svg>
+      <!-- Size wedges — only one open at a time. Pen (Figma 67:267): hangs down from the pencil box, the grey arc
+           (Brygada o, 74:352) marks the size. Eraser (77:501): points left from the eraser, arc 77:502. -->
+      <div class="size size--pen" id="size" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Pen size" aria-valuemin="0" aria-valuemax="100" hidden>
+        <svg width="47" height="239" viewBox="0 0 47 239" aria-hidden="true"><path d="M20.2279 238.127L0.54314 0.499991L45.7279 0.499997L20.2279 238.127Z" fill="#000" stroke="#000"/></svg>
+        <svg class="size__knob" id="sizeKnob" width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><path d="M2.79662 7.99117C0.974014 5.6128 0.0721116 2.72567 0.0872066 2.30016e-06L3.41051 0.0184071C3.40012 1.89509 4.21374 3.57526 5.8514 5.05892C7.55261 6.49824 9.85678 7.65045 12.7639 8.51556C15.7344 9.38101 19.087 9.82408 22.8217 9.84476C26.6198 9.8658 29.9763 9.59394 32.8914 9.02918C35.8698 8.46478 38.1856 7.51689 39.8388 6.18552C41.4921 4.85414 42.3266 2.7586 42.3387 0.56913L45.662 0.587535C45.6469 3.3132 44.715 5.85505 42.8661 8.21308C41.0175 10.5264 38.3801 12.3886 34.954 13.7995C31.5278 15.2104 27.4726 15.9029 22.7883 15.877C18.104 15.851 14.0567 15.1137 10.6464 13.6649C7.23608 12.2161 4.61948 10.3249 2.79662 7.99117Z" fill="#525151"/></svg>
       </div>
-      <div class="size size--erase" id="eraseSize" role="slider" tabindex="0" aria-label="Eraser size" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-        <svg width="239" height="59" viewBox="0 0 239 59" aria-hidden="true"><path d="M0.5 23.5504L237.5 0.5504L238 57.5504L0.5 37.5504V23.5504Z" fill="#000" stroke="#000"/></svg>
-        <svg class="size__knob" id="eraseKnob" viewBox="0 0 23 34" preserveAspectRatio="none" aria-hidden="true"><path d="M11.5 34C9.43334 34 7.53334 33.3153 5.8 31.9458C4.06667 30.5764 2.66667 28.6167 1.6 26.0667C0.533337 23.5167 0 20.4944 0 17C0 13.5056 0.533337 10.4833 1.6 7.93333C2.66667 5.38333 4.06667 3.42361 5.8 2.05416C7.53334 0.684719 9.43334 0 11.5 0C13.5333 0 15.4333 0.684719 17.2 2.05416C18.9333 3.42361 20.3333 5.38333 21.4 7.93333C22.4667 10.4833 23 13.5056 23 17C23 20.4944 22.4667 23.5167 21.4 26.0667C20.3333 28.6167 18.9333 30.5764 17.2 31.9458C15.4333 33.3153 13.5333 34 11.5 34ZM11.25 2.47917C9.58334 2.47917 8.26667 3.09305 7.3 4.32083C6.3 5.59583 5.58334 7.31944 5.15 9.49166C4.71667 11.6639 4.5 14.1667 4.5 17C4.5 19.7861 4.81667 22.2653 5.45 24.4375C6.08334 26.6569 6.95 28.3806 8.05 29.6083C9.11667 30.8833 10.35 31.5208 11.75 31.5208C13.3833 31.5208 14.7 30.9069 15.7 29.6792C16.7 28.4514 17.4167 26.7278 17.85 24.5083C18.2833 22.3361 18.5 19.8333 18.5 17C18.5 14.2139 18.1833 11.7111 17.55 9.49166C16.9167 7.31944 16.0667 5.59583 15 4.32083C13.9 3.09305 12.65 2.47917 11.25 2.47917Z" fill="#959292"/></svg>
+      <div class="size size--erase" id="eraseSize" role="slider" tabindex="0" aria-label="Eraser size" aria-valuemin="0" aria-valuemax="100" hidden>
+        <svg width="239" height="45" viewBox="0 0 239 45" aria-hidden="true"><path d="M0.0472412 20.9796L237.547 0.544861L237.561 43.5449L0.0472412 20.9796Z" fill="#000" stroke="#000"/></svg>
+        <svg class="size__knob" id="eraseKnob" width="15" height="43" viewBox="0 0 15 43" aria-hidden="true"><path d="M7.33529 2.59792C9.56961 0.865974 12.2887 3.8147e-06 14.8603 3.8147e-06V3.13542C13.0897 3.13542 11.5088 3.9118 10.1176 5.46458C8.76863 7.07708 7.69363 9.25695 6.89265 12.0042C6.09167 14.8111 5.69118 17.9764 5.69118 21.5C5.69118 25.0833 5.9652 28.2486 6.51324 30.9958C7.06127 33.8028 7.96765 35.9826 9.23235 37.5354C10.4971 39.0882 12.4784 39.8646 14.5441 39.8646V43C11.9725 43 9.56961 42.134 7.33529 40.4021C5.14314 38.6701 3.37255 36.1917 2.02353 32.9667C0.67451 29.7417 0 25.9194 0 21.5C0 17.0806 0.67451 13.2583 2.02353 10.0333C3.37255 6.80833 5.14314 4.32986 7.33529 2.59792Z" fill="#525151"/></svg>
       </div>
     </header>
 
@@ -594,7 +563,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       </button>
     </div>
 
-    <button class="show-bar" id="showBarBtn" aria-label="Open the top bar" hidden><svg width="65" height="30" viewBox="0 0 65 30" fill="none"><path d="M29 13.25L32.5 16.75L36 13.25" stroke="white" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="show-bar" id="showBarBtn" aria-label="Open the top bar" hidden><svg width="59" height="65" viewBox="0 0 59 65" aria-hidden="true"><path transform="matrix(-1 0 0 1 54.47 0)" d="M33.4712 35.8094V39.6066L32.8197 39.5136V38.3967L21 32.6823V31.2491L32.8197 28.6431V27.3402L33.4712 27.4333V31.9192L32.8197 31.8261V30.5045L32.7266 30.4114L22.8614 32.552V32.6451L32.7266 37.373L32.8197 37.2799V35.7164L33.4712 35.8094Z" fill="#fff"/></svg></button>
 
     <!-- Library drawer -->
     <aside class="drawer" id="drawer" aria-hidden="true">
@@ -999,13 +968,14 @@ window.Q_SCREENS = {
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v5';
+  const PREFS = 'q.pen.prefs.v6';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
-  // One pen: its colour (colour strip), opacity (grey strip) and stroke size (black wedge) are chosen in the panel.
-  let brush = 'pen', colourT = 0.258, color = '#ff0206', opT = 0.512, opac = 1, sizeT = 0.084, eraseT = 0;   // opT: the o's place on the grey strip (Figma: y 324)
+  // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
+  // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
+  let brush = 'pen', colourI = 4, color = '#ff0400', opac = 1, sizeT = 0.3, eraseT = 1;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -1018,8 +988,7 @@ window.Q_SCREENS = {
   try {
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
     if (pr.brush === 'erase') brush = 'erase';
-    if (typeof pr.t === 'number') colourT = pr.t;
-    if (typeof pr.ot === 'number') opT = pr.ot;
+    if (typeof pr.c === 'number') colourI = pr.c;
     if (typeof pr.s === 'number') sizeT = pr.s;
     if (typeof pr.e === 'number') eraseT = pr.e;
   } catch (e) {}
@@ -1066,102 +1035,69 @@ window.Q_SCREENS = {
   function remember(op) { ops.push(op); }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT, ot: opT, s: sizeT, e: eraseT })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, c: colourI, s: sizeT, e: eraseT })); } catch (e) {}
   }
 
-  /* Colour strip (Figma "Rectangle 5" 23:1743): top white → red → yellow → green → cyan → black.
-     The oval shows the colour under its centre; drag it (or tap the strip) to choose. */
-  const STOPS = [[0, [255, 255, 255]], [0.26, [255, 0, 4]], [0.466, [255, 253, 133]], [0.644, [196, 254, 181]],
-    [0.812, [187, 249, 255]], [0.906, [0, 0, 0]], [1, [0, 0, 0]]];
-  function colourAt(t) {
-    for (let i = 1; i < STOPS.length; i++) {
-      if (t <= STOPS[i][0]) {
-        const [t0, a] = STOPS[i - 1], [t1, b] = STOPS[i], f = (t - t0) / (t1 - t0);
-        return '#' + a.map((v, j) => Math.round(v + (b[j] - v) * f).toString(16).padStart(2, '0')).join('');
-      }
-    }
-    return '#000000';
-  }
-  const strip = $('colours'), knob = $('colourKnob');
-  const KNOB_PAD = 11.5;                           // the oval stays inside the strip
-  const opStrip = $('opacity'), sizeEl = $('size'), sizeKnob = $('sizeKnob');
+  /* Colours (Figma Rectangles 8–12): five swatches under the pencil box. Tap one to draw in it. */
+  const SWATCHES = ['#e5a9ff', '#1d7164', '#60fef6', '#fefc60', '#ff0400'];
+  const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
-  const ERASE_X0 = 21, ERASE_X1 = 214;           // eraser o centre range inside the 239px wedge box
-  // Stroke size wedge: the oval slides from the tip (thin) to the pen (thick)
-  const SIZE_X0 = 38.5, SIZE_X1 = 240.5;           // oval centre range inside the 260px wedge box
-  const penWidth = () => 1.2 + sizeT * 18;       // px on the score
-  const opacityAt = (t) => 0.1 + 0.9 * Math.min(1, t / 0.5);     // t from the top; solid on the lower half
-  const DOT_PAD = 11.5;                          // the opacity dot stays inside its strip   // grey strip: bottom solid, top faint
+  // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
+  const PEN_Y0 = 212, PEN_Y1 = 8;                // arc top inside the 239px-high wedge box: thin … thick
+  // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
+  const ERASE_X0 = 14, ERASE_X1 = 222;           // arc left inside the 239px-wide wedge box: small … big
+  const penWidth = () => 1 + sizeT * 14;         // px on the score
   function syncTools() {
-    opac = Math.round(opacityAt(opT) * 100) / 100;
+    const editing = document.body.classList.contains('is-editing');
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    color = colourAt(colourT);
-    knob.style.top = 'calc(' + KNOB_PAD + 'px + ' + colourT + ' * (100% - ' + 2 * KNOB_PAD + 'px))';
-    knob.style.setProperty('--c', color);
-    knob.style.setProperty('--o', String(opac));
-    strip.setAttribute('aria-valuenow', String(Math.round(colourT * 100)));
-    opStrip.setAttribute('aria-valuenow', String(Math.round(opac * 100)));
-    // The grey o sits on its wedge and grows with the size: 23 × 30 at the tip → 35 × 52 at the tool
-    const place = (el, t, x0, x1, cy, h0) => {
-      const kx = x0 + t * (x1 - x0);
-      el.style.left = kx.toFixed(1) + 'px'; el.style.top = cy.toFixed(1) + 'px';
-      el.style.width = (23 + t * 12).toFixed(1) + 'px'; el.style.height = (h0 + t * (52 - h0)).toFixed(1) + 'px';
-    };
-    place(sizeKnob, sizeT, SIZE_X0, SIZE_X1, 31.5, 30);
-    place(eraseKnob, eraseT, ERASE_X0, ERASE_X1, 29.8, 34);       // Figma: 23 × 34 at the square tip
-    eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
-    eraseEl.hidden = !(document.body.classList.contains('is-editing') && brush === 'erase');
-    // Opacity dot (Figma Ellipse 25): where the current opacity sits on the grey strip
-    $('opacityDot').style.top = 'calc(' + DOT_PAD + 'px + ' + opT.toFixed(3) + ' * (100% - ' + 2 * DOT_PAD + 'px))';
+    color = SWATCHES[colourI] || SWATCHES[4];
+    tools.querySelectorAll('[data-colour]').forEach((x, i) => {
+      const on = i === colourI;
+      x.classList.toggle('is-chosen', on); x.setAttribute('aria-checked', String(on));
+    });
+    sizeKnob.style.top = (PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0)).toFixed(1) + 'px';
+    eraseKnob.style.left = (ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0)).toFixed(1) + 'px';
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
-    sizeEl.hidden = !(document.body.classList.contains('is-editing') && brush === 'pen');
+    eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
+    // one wedge at a time: the pen's (under the pencil) or the eraser's (beside the eraser)
+    sizeEl.hidden = !(editing && brush === 'pen');
+    eraseEl.hidden = !(editing && brush === 'erase');
+    editBtn.classList.toggle('is-pen', editing && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
   }
 
+  // The pencil box: opens editing with the pen; while erasing, a tap goes back to the pen;
+  // with the pen open, a tap closes editing.
   editBtn.onclick = () => {
-    const on = editBtn.getAttribute('aria-pressed') !== 'true';
+    const open = editBtn.getAttribute('aria-pressed') === 'true';
+    if (open && brush === 'erase') { brush = 'pen'; savePrefs(); syncTools(); return; }
+    const on = !open;
+    if (on) brush = 'pen';
     editBtn.setAttribute('aria-pressed', String(on));
     document.body.classList.toggle('is-editing', on);
     tools.hidden = !on;
-    syncTools();
+    savePrefs(); syncTools();
   };
   tools.querySelectorAll('[data-brush]').forEach((b) => {
-    b.onclick = () => { brush = b.dataset.brush; savePrefs(); syncTools(); };
+    b.onclick = () => { brush = brush === 'erase' ? 'pen' : 'erase'; savePrefs(); syncTools(); };   // eraser on / off
   });
-  function setColourFromY(clientY) {
-    const r = strip.getBoundingClientRect(), k = r.height / strip.offsetHeight, pad = KNOB_PAD * k;
-    colourT = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
-    if (brush === 'erase') brush = 'pen';          // picking a colour means drawing again
+  tools.querySelectorAll('[data-colour]').forEach((b, i) => {
+    b.onclick = () => { colourI = i; brush = 'pen'; savePrefs(); syncTools(); };   // a colour means drawing again
+  });
+  // Pen size: tap or slide along the hanging wedge
+  function setSizeFromY(clientY) {
+    const r = sizeEl.getBoundingClientRect(), y = (clientY - r.top) * (sizeEl.offsetHeight / r.height) - 8;
+    sizeT = Math.round(Math.min(1, Math.max(0, (y - PEN_Y0) / (PEN_Y1 - PEN_Y0))) * 100) / 100;
     syncTools();
   }
-  strip.addEventListener('pointerdown', (e) => { strip.setPointerCapture(e.pointerId); setColourFromY(e.clientY); });
-  strip.addEventListener('pointermove', (e) => { if (strip.hasPointerCapture(e.pointerId)) setColourFromY(e.clientY); });
-  strip.addEventListener('pointerup', savePrefs);
-  // Opacity (grey strip): tap or drag
-  function setOpacityFromY(clientY) {
-    const r = opStrip.getBoundingClientRect();
-    const pad = DOT_PAD * r.height / opStrip.offsetHeight;
-    opT = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
-    if (brush === 'erase') brush = 'pen';
-    syncTools();
-  }
-  opStrip.addEventListener('pointerdown', (e) => { opStrip.setPointerCapture(e.pointerId); setOpacityFromY(e.clientY); });
-  opStrip.addEventListener('pointermove', (e) => { if (opStrip.hasPointerCapture(e.pointerId)) setOpacityFromY(e.clientY); });
-  opStrip.addEventListener('pointerup', savePrefs);
-  // Stroke size (black wedge): tap or slide along it
-  function setSizeFromX(clientX) {
-    const r = sizeEl.getBoundingClientRect(), x = (clientX - r.left) * (sizeEl.offsetWidth / r.width);
-    sizeT = Math.round(Math.min(1, Math.max(0, (x - SIZE_X0) / (SIZE_X1 - SIZE_X0))) * 100) / 100;
-    syncTools();
-  }
-  sizeEl.addEventListener('pointerdown', (e) => { sizeEl.setPointerCapture(e.pointerId); setSizeFromX(e.clientX); });
-  sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromX(e.clientX); });
+  sizeEl.addEventListener('pointerdown', (e) => { sizeEl.setPointerCapture(e.pointerId); setSizeFromY(e.clientY); });
+  sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromY(e.clientY); });
   sizeEl.addEventListener('pointerup', savePrefs);
   function setEraseFromX(clientX) {
-    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width);
+    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 7.5;
     eraseT = Math.round(Math.min(1, Math.max(0, (x - ERASE_X0) / (ERASE_X1 - ERASE_X0))) * 100) / 100;
     syncTools();
   }
@@ -1169,16 +1105,9 @@ window.Q_SCREENS = {
   eraseEl.addEventListener('pointermove', (e) => { if (eraseEl.hasPointerCapture(e.pointerId)) setEraseFromX(e.clientX); });
   eraseEl.addEventListener('pointerup', savePrefs);
   sizeEl.addEventListener('keydown', (e) => {
-    const step = { ArrowRight: 0.05, ArrowLeft: -0.05 }[e.key];
+    const step = { ArrowUp: 0.05, ArrowDown: -0.05 }[e.key];
     if (!step) return;
     e.preventDefault(); sizeT = Math.min(1, Math.max(0, sizeT + step)); savePrefs(); syncTools();
-  });
-  strip.addEventListener('keydown', (e) => {
-    const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    colourT = Math.min(1, Math.max(0, Math.round((colourT + step) * 100) / 100));
-    savePrefs(); syncTools();
   });
   syncTools();
 
