@@ -214,6 +214,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
     height .22s cubic-bezier(.3,.7,.3,1), top .22s cubic-bezier(.3,.7,.3,1);
 }
 
+/* Touch mark: while editing, a circle the size of the chosen stroke (or eraser) shows where the finger is */
+.touch {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
+  border-radius: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0;
+  transition: opacity .18s ease, transform .18s ease, width .15s, height .15s;
+}
+.touch.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.touch.is-pen   { background: var(--c); box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0,0,0,.55); }
+.touch.is-erase { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1.5px #000, 0 0 0 1.5px #fff; border-radius: 3px; }   /* square, like the eraser's wedge tip */
+
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
   position: absolute; left: 0; top: 69px;
@@ -468,7 +478,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '89155b7d';
+    window.Q_BUILD = 'c3664654';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -498,6 +508,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       </button>
       <canvas class="score__ink score__ink--live" id="inkLive"></canvas>
       <canvas class="score__ink" id="ink"></canvas>
+      <div class="touch" id="touchMark" aria-hidden="true"></div>
       <div class="score__stickers" id="stickerLayer"></div>
     </main>
       </div>
@@ -1203,6 +1214,27 @@ window.Q_SCREENS = {
     const w = penWidth() * (0.75 + pr * 0.5);
     return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
+
+  // Touch mark: a circle the size of the pen stroke (or a square the size of the eraser) under the finger
+  const mark = $('touchMark');
+  function showMark(e, on) {
+    if (!document.body.classList.contains('is-editing')) { mark.classList.remove('is-on'); return; }
+    const p = local(canvas, e.clientX, e.clientY);
+    const erase = brush === 'erase';
+    const d = erase ? 2 * (8 + eraseT * 32) : Math.max(6, penWidth());
+    mark.className = 'touch ' + (erase ? 'is-erase' : 'is-pen') + (on ? ' is-on' : '');
+    mark.style.width = mark.style.height = d.toFixed(1) + 'px';
+    mark.style.left = (canvas.offsetLeft + p.x) + 'px';
+    mark.style.top = (canvas.offsetTop + p.y) + 'px';
+    mark.style.setProperty('--c', color);
+    mark.style.opacity = on && !erase ? String(Math.max(0.35, opac)) : '';
+  }
+  canvas.addEventListener('pointerdown', (e) => showMark(e, true));
+  canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse' || e.pointerType === 'pen') showMark(e, true); });
+  const hideMark = () => { mark.classList.remove('is-on'); mark.style.opacity = ''; };
+  canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') hideMark(); });
+  canvas.addEventListener('pointercancel', hideMark);
+  canvas.addEventListener('pointerleave', hideMark);
 
   let erasing = false;
   canvas.addEventListener('pointerdown', (e) => {

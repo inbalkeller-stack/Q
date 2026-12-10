@@ -334,6 +334,27 @@
     return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
 
+  // Touch mark: a circle the size of the pen stroke (or a square the size of the eraser) under the finger
+  const mark = $('touchMark');
+  function showMark(e, on) {
+    if (!document.body.classList.contains('is-editing')) { mark.classList.remove('is-on'); return; }
+    const p = local(canvas, e.clientX, e.clientY);
+    const erase = brush === 'erase';
+    const d = erase ? 2 * (8 + eraseT * 32) : Math.max(6, penWidth());
+    mark.className = 'touch ' + (erase ? 'is-erase' : 'is-pen') + (on ? ' is-on' : '');
+    mark.style.width = mark.style.height = d.toFixed(1) + 'px';
+    mark.style.left = (canvas.offsetLeft + p.x) + 'px';
+    mark.style.top = (canvas.offsetTop + p.y) + 'px';
+    mark.style.setProperty('--c', color);
+    mark.style.opacity = on && !erase ? String(Math.max(0.35, opac)) : '';
+  }
+  canvas.addEventListener('pointerdown', (e) => showMark(e, true));
+  canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse' || e.pointerType === 'pen') showMark(e, true); });
+  const hideMark = () => { mark.classList.remove('is-on'); mark.style.opacity = ''; };
+  canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') hideMark(); });
+  canvas.addEventListener('pointercancel', hideMark);
+  canvas.addEventListener('pointerleave', hideMark);
+
   let erasing = false;
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;

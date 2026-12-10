@@ -199,6 +199,16 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
     height .22s cubic-bezier(.3,.7,.3,1), top .22s cubic-bezier(.3,.7,.3,1);
 }
 
+/* Touch mark: while editing, a circle the size of the chosen stroke (or eraser) shows where the finger is */
+.touch {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none;
+  border-radius: 50%; transform: translate(-50%, -50%) scale(.6); opacity: 0;
+  transition: opacity .18s ease, transform .18s ease, width .15s, height .15s;
+}
+.touch.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.touch.is-pen   { background: var(--c); box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0,0,0,.55); }
+.touch.is-erase { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1.5px #000, 0 0 0 1.5px #fff; border-radius: 3px; }   /* square, like the eraser's wedge tip */
+
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
   position: absolute; left: 0; top: 69px;
