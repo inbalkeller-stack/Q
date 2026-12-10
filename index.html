@@ -161,11 +161,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
    1px lines shared by neighbours. */
 .tools { left: 790px; top: 64px; width: 45px; height: 431px; pointer-events: none; }
 .tools[hidden] { display: none; }
-/* opening: the cells roll down one after another; closing: they roll back up */
-.tools.is-in .cell { animation: cellIn .34s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 28ms); }
-.tools.is-out .cell { animation: cellOut .22s cubic-bezier(.5,0,.8,.4) both; animation-delay: calc(var(--i, 0) * 18ms); }
-@keyframes cellIn  { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes cellOut { from { transform: none; opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
+/* the whole column rolls down out of the pencil box as one piece (every cell alike), and rolls back up */
+.tools.is-in  { animation: colIn .55s cubic-bezier(.33,.7,.25,1) both; }
+.tools.is-out { animation: colOut .4s cubic-bezier(.5,0,.75,.4) both; }
+@keyframes colIn  { from { clip-path: inset(0 -2px 100% -2px); } to { clip-path: inset(0 -2px 0 -2px); } }
+@keyframes colOut { from { clip-path: inset(0 -2px 0 -2px); } to { clip-path: inset(0 -2px 100% -2px); } }
 .tools .cell {
   position: absolute; pointer-events: auto; left: 0; width: 45px; height: 46px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
@@ -290,12 +290,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* the tabs slide out to the left, the rightmost last; back in, the leftmost first */
 .topbar > .library, .topbar > .title-box, .topbar > .part-box, .topbar > .bars-box, .topbar > .edit,
 .topbar > .tools {
-  transition: transform .42s cubic-bezier(.3,.7,.2,1), opacity .3s ease;
+  transition: transform .85s cubic-bezier(.45,.05,.2,1), opacity .7s ease;
 }
 .topbar > .library { transition-delay: 0s; }
-.topbar > .title-box, .topbar > .part-box { transition-delay: .04s; }
-.topbar > .bars-box { transition-delay: .08s; }
-.topbar > .edit, .topbar > .tools { transition-delay: .12s; }
+.topbar > .title-box, .topbar > .part-box { transition-delay: .08s; }
+.topbar > .bars-box { transition-delay: .16s; }
+.topbar > .edit, .topbar > .tools { transition-delay: .24s; }
 .topbar.is-out > .library, .topbar.is-out > .title-box, .topbar.is-out > .part-box, .topbar.is-out > .bars-box,
 .topbar.is-out > .edit, .topbar.is-out > .tools { transform: translateX(-834px); opacity: 0; }
 .topbar.is-out > .size, .topbar.is-entering > .size { visibility: hidden; transition: none; }   /* the wedge waits for its tab */
@@ -491,7 +491,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '36f65d6d';
+    window.Q_BUILD = '29431840';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -988,7 +988,7 @@ window.Q_SCREENS = {
     clearTimeout(barTimer);
     $('showBarBtn').hidden = false;
     topbar.classList.add('is-out');
-    barTimer = setTimeout(() => { document.body.classList.add('bar-hidden'); fit(); }, 420);
+    barTimer = setTimeout(() => { document.body.classList.add('bar-hidden'); fit(); }, 1100);
   };
   $('showBarBtn').onclick = () => {
     clearTimeout(barTimer);
@@ -997,7 +997,7 @@ window.Q_SCREENS = {
     void topbar.offsetWidth;
     topbar.classList.add('is-entering');
     topbar.classList.remove('is-out');
-    barTimer = setTimeout(() => { $('showBarBtn').hidden = true; topbar.classList.remove('is-entering'); }, 560);
+    barTimer = setTimeout(() => { $('showBarBtn').hidden = true; topbar.classList.remove('is-entering'); }, 1120);
   };
 
   /* ---------- Annotation (pencil) ----------
@@ -1156,7 +1156,7 @@ window.Q_SCREENS = {
       tools.classList.remove('is-in');
       cells.forEach((c, i) => c.style.setProperty('--i', String(cells.length - 1 - i)));
       tools.classList.add('is-out');
-      toolsTimer = setTimeout(() => { tools.hidden = true; tools.classList.remove('is-out'); }, 330);
+      toolsTimer = setTimeout(() => { tools.hidden = true; tools.classList.remove('is-out'); }, 420);
     }
   }
   tools.querySelectorAll('[data-brush]').forEach((b) => {

@@ -101,7 +101,7 @@
     clearTimeout(barTimer);
     $('showBarBtn').hidden = false;
     topbar.classList.add('is-out');
-    barTimer = setTimeout(() => { document.body.classList.add('bar-hidden'); fit(); }, 420);
+    barTimer = setTimeout(() => { document.body.classList.add('bar-hidden'); fit(); }, 1100);
   };
   $('showBarBtn').onclick = () => {
     clearTimeout(barTimer);
@@ -110,7 +110,7 @@
     void topbar.offsetWidth;
     topbar.classList.add('is-entering');
     topbar.classList.remove('is-out');
-    barTimer = setTimeout(() => { $('showBarBtn').hidden = true; topbar.classList.remove('is-entering'); }, 560);
+    barTimer = setTimeout(() => { $('showBarBtn').hidden = true; topbar.classList.remove('is-entering'); }, 1120);
   };
 
   /* ---------- Annotation (pencil) ----------
@@ -269,7 +269,7 @@
       tools.classList.remove('is-in');
       cells.forEach((c, i) => c.style.setProperty('--i', String(cells.length - 1 - i)));
       tools.classList.add('is-out');
-      toolsTimer = setTimeout(() => { tools.hidden = true; tools.classList.remove('is-out'); }, 330);
+      toolsTimer = setTimeout(() => { tools.hidden = true; tools.classList.remove('is-out'); }, 420);
     }
   }
   tools.querySelectorAll('[data-brush]').forEach((b) => {
