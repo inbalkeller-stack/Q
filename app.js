@@ -110,7 +110,7 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v7';
+  const PREFS = 'q.pen.prefs.v8';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
@@ -118,7 +118,7 @@
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
-  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0.3, eraseT = 0.8;
+  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0, eraseT = 0.2;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -186,9 +186,9 @@
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
-  const PEN_Y0 = 229.6, PEN_Y1 = 1;               // arc top inside the 239px-high wedge box: thin … thick
+  const PEN_Y0 = 12, PEN_Y1 = 242;   // dot centre inside the wedge box: top (thin, Figma y 76) … near the tip (thick)               // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
-  const ERASE_X0 = 14, ERASE_X1 = 221;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
+  const ERASE_X0 = 214, ERASE_X1 = 16;  // dot centre: by the eraser (small) … near the tip (big); Figma x 726           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
@@ -202,16 +202,17 @@
       const on = i === colourI;
       x.classList.toggle('is-chosen', on); x.setAttribute('aria-checked', String(on));
     });
-    // the ovals keep their Figma size (pen 42 × 19, eraser 18 × 41); they ride centred on their wedge
-    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 9.5) / 238;      // oval centre, along the wedge
-    const pmid = (0.543 + 19.685 * kc + 45.728 - 25.5 * kc) / 2;               // wedge middle at that height
-    sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 21).toFixed(1) + 'px';
-    // it fills in as the wedge narrows under it (black — white on a black pen), so a thin size still shows;
-    // at the very thinnest it sits on the tip as a full dot
-    sizeKnob.style.setProperty('--fill', Math.min(1, Math.max(0, (kc - 0.12) / 0.85)).toFixed(2));   // outline only near the top
-    const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 9) / 237.5;
-    const emid = 20.98 + (22.565 - 20.435) / 2 * ec;                          // wedge middle at that point
-    eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 20.5).toFixed(1) + 'px';
+    // a line across the wedge where the dot is; the dot grows towards the tip with the size
+    const py = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), pf = (py - 0.5) / 254.75;
+    const pl = 0.572 + 34.401 * pf, pr = 70.973 - 36 * pf;
+    Object.assign($('sizeLine').style, { top: py.toFixed(1) + 'px', left: pl.toFixed(1) + 'px', width: (pr - pl).toFixed(1) + 'px' });
+    Object.assign(sizeKnob.style, { top: (py + 1).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
+      width: (12 + sizeT * 16).toFixed(1) + 'px', height: (10 + sizeT * 13).toFixed(1) + 'px' });
+    const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = ex / 237.5;
+    const et = 20.98 - 20.435 * ef, eb = 20.98 + 22.565 * ef;
+    Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px' });
+    Object.assign(eraseKnob.style, { left: (ex + 0.5).toFixed(1) + 'px', top: ((et + eb) / 2).toFixed(1) + 'px',
+      width: (10 + eraseT * 13).toFixed(1) + 'px', height: (12 + eraseT * 16).toFixed(1) + 'px' });
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
     editBtn.style.setProperty('--pen', color);
@@ -245,7 +246,7 @@
   });
   // Pen size: tap or slide along the hanging wedge
   function setSizeFromY(clientY) {
-    const r = sizeEl.getBoundingClientRect(), y = (clientY - r.top) * (sizeEl.offsetHeight / r.height) - 9.5;
+    const r = sizeEl.getBoundingClientRect(), y = (clientY - r.top) * (sizeEl.offsetHeight / r.height);
     sizeT = Math.round(Math.min(1, Math.max(0, (y - PEN_Y0) / (PEN_Y1 - PEN_Y0))) * 100) / 100;
     syncTools();
   }
@@ -253,7 +254,7 @@
   sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromY(e.clientY); });
   sizeEl.addEventListener('pointerup', savePrefs);
   function setEraseFromX(clientX) {
-    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 9;
+    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width);
     eraseT = Math.round(Math.min(1, Math.max(0, (x - ERASE_X0) / (ERASE_X1 - ERASE_X0))) * 100) / 100;
     syncTools();
   }
@@ -261,7 +262,7 @@
   eraseEl.addEventListener('pointermove', (e) => { if (eraseEl.hasPointerCapture(e.pointerId)) setEraseFromX(e.clientX); });
   eraseEl.addEventListener('pointerup', savePrefs);
   sizeEl.addEventListener('keydown', (e) => {
-    const step = { ArrowUp: 0.05, ArrowDown: -0.05 }[e.key];
+    const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
     if (!step) return;
     e.preventDefault(); sizeT = Math.min(1, Math.max(0, sizeT + step)); savePrefs(); syncTools();
   });
