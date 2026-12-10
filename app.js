@@ -202,16 +202,13 @@
       const on = i === colourI;
       x.classList.toggle('is-chosen', on); x.setAttribute('aria-checked', String(on));
     });
-    // the arcs sit exactly across their wedge: as wide (pen) / as tall (eraser) as the wedge where they are
-    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 8) / 238;        // centre, along the wedge
-    const pl = 0.543 + 19.685 * kc, pr = 45.728 - 25.5 * kc;                  // wedge edges at that height
-    sizeKnob.style.top = ky.toFixed(1) + 'px';
-    const aw = Math.max(30, pr - pl + 18);                                    // reaches across the wedge, centred on it
-    sizeKnob.style.left = ((pl + pr) / 2 - aw / 2).toFixed(1) + 'px'; sizeKnob.style.width = aw.toFixed(1) + 'px';
+    // the arcs keep their Figma size (pen 46 × 16, eraser 12 × 34); they ride centred on their wedge
+    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 8) / 238;        // arc centre, along the wedge
+    const pmid = (0.543 + 19.685 * kc + 45.728 - 25.5 * kc) / 2;               // wedge middle at that height
+    sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 23).toFixed(1) + 'px';
     const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 6) / 237.5;
-    const et = 20.98 - 20.435 * ec, eb = 20.98 + 22.565 * ec;
-    eraseKnob.style.left = kx.toFixed(1) + 'px';
-    eraseKnob.style.top = (et - 1.5).toFixed(1) + 'px'; eraseKnob.style.height = (eb - et + 3).toFixed(1) + 'px';
+    const emid = 20.98 + (22.565 - 20.435) / 2 * ec;                          // wedge middle at that point
+    eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 17).toFixed(1) + 'px';
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
     editBtn.style.setProperty('--pen', color);

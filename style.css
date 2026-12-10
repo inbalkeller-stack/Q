@@ -172,11 +172,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size__arc { fill: #000; }                                       /* the size arc: black … */
 .size--pen.is-black .size__arc { fill: #525151; }                /* … grey on black */
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
-.edit.is-pen { background: var(--pen, #000); border-bottom-color: var(--pen, #000); transition: background-color .2s; }
+.edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
 .size--erase { left: 553px; top: 275px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
-.size__knob { position: absolute; left: 0; top: 0; pointer-events: none; transition: top .2s cubic-bezier(.3,.7,.3,1), left .2s cubic-bezier(.3,.7,.3,1), width .2s cubic-bezier(.3,.7,.3,1), height .2s cubic-bezier(.3,.7,.3,1); }
+.size__knob { position: absolute; left: 0; top: 0; pointer-events: none; transition: top .2s cubic-bezier(.3,.7,.3,1), left .2s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
 
 /* Touch mark: while editing, a circle the size of the chosen stroke (or eraser) shows where the finger is */
