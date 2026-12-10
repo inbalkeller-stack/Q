@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Q">
   <meta name="theme-color" content="#ffffff">
   <title>Q — Player display</title>
-  <link rel="icon" href="assets/pencil.svg?v=f97c4879" type="image/svg+xml">
+  <link rel="icon" href="assets/pencil.svg?v=15ebd588" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest?v=573e4a6c">
   <!-- style.css, built into the page by tools/stamp.py (one download is enough to show the site) -->
   <style data-inline="style.css">
@@ -115,75 +115,89 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* Figma "new player display" nav bar (23:1723 …): starts at the top-left corner, fills the width.
    All lines are 1px; neighbouring boxes share one line. */
-.library   { left: 0; top: 0;  width: 65px; height: 73px; }
-.close-bar { left: 0; top: 73px; width: 65px; height: 30px; }
+.library   { left: 0; top: 0;  width: 65px; height: 65px; }
+.close-bar { left: 0; top: 64px; width: 65px; height: 31px; background: #000; }   /* Figma: 65 × 30.4 under the library */
 /* bigger invisible touch area, so the strip is easy to hit with a finger */
 .close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
 .close-bar:active img, .show-bar:active svg { opacity: .7; }
 
 .title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; }
 
-.title-box {                   /* 390 × 38 (its left line is the library's right edge) */
-  z-index: 1; left: 64px; top: 0; width: 391px; height: 38px;
-  border: 1px solid #000; padding: 0 0 0 19.4px;
+/* Figma "new player display" 1:2: title 65 → 721 × 32, part 65 → 455 under it, bar number 455 → 719,
+   pencil box 719 → 833 × 65. Neighbours share one 1px line. */
+.title-box {
+  z-index: 1; left: 64px; top: 0; width: 656px; height: 32px;
+  border: 1px solid #000; padding: 0 0 0 22.48px;
 }
-.part-box {                    /* 131 × 36 under the title, lines left / right / bottom; grows for longer names */
-  left: 64px; top: 37px; width: auto; min-width: 132px; height: 36px;
-  border: 1px solid #000; border-top: 0; padding: 0 19.4px;   /* text starts on the same line as the piece name */
+.part-box {                    /* grows for longer names */
+  left: 64px; top: 31px; width: auto; min-width: 391px; height: 34px;
+  border: 1px solid #000; padding: 0 22.48px;   /* text starts on the same line as the piece name */
 }
 .part-box p { white-space: nowrap; }
 .title-box p, .part-box p {
-  font-size: 18.6px; line-height: normal; letter-spacing: 0.745px;
+  font-size: 18.61px; line-height: normal; letter-spacing: 0.745px;
   white-space: pre-wrap; word-break: break-word;
 }
-.bars-box {                    /* 454 → 733, lines top / bottom */
-  left: 454px; top: 0; width: 280px; height: 38px;
-  border-top: 1px solid #000; border-bottom: 1px solid #000;
+.bars-box {
+  left: 454px; top: 31px; width: 266px; height: 34px;
+  border: 1px solid #000;
   justify-content: center;
 }
 .bar-no {                      /* the bar number, Brygada 23 / 0.92, centred */
-  font-size: 23px; letter-spacing: 0.92px; line-height: normal; text-align: center;
+  font-size: 23.05px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {                        /* pencil box 733 → 834 × 73: as wide as the two 50px columns under it */
-  left: 733px; top: 0; width: 101px; height: 73px;
+.edit {                        /* pencil box 719 → 834 × 65 */
+  left: 719px; top: 0; width: 115px; height: 65px;
   border: 1px solid #000; background: #fff;
 }
-.edit[aria-pressed="true"] { background: #000; border-bottom-color: #fff; z-index: 3; }   /* open: one straight white line under it, on top of the tools' top edge */
-.edit[aria-pressed="true"] .pencil img { filter: invert(1); }
-.pencil { position: absolute; left: -1px; top: -1px; width: 101px; height: 73px; }
-.pencil img { width: 101px; height: 73px; display: block; }
+.pencil { position: absolute; left: -1px; top: -1px; width: 115px; height: 65px; }
+.pencil img { width: 115px; height: 65px; display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
-   Figma edit bar, evened out: 50 × 50 squares on a 50px grid (lines at x 733 / 783 / 833,
-   y 72 + 50n), 1px lines shared by neighbours. Column 1: marker. Column 2: pen, eraser,
-   colour strip (5 squares tall), glasses, L, R, fork. */
-.tools { left: 733px; top: 72px; width: 101px; height: 551px; pointer-events: none; }
+   Figma 1:2: one column x 774 → 834 from y 65 — pen 64, eraser 58, opacity 15 + colour 44 (270 tall),
+   glasses 58, L / R / fork 52. 1px lines shared by neighbours. */
+.tools { left: 774px; top: 64px; width: 60px; height: 602px; pointer-events: none; }
 .tools[hidden] { display: none; }
 .tools .cell {
-  position: absolute; pointer-events: auto;
-  left: calc(var(--col) * 50px); top: calc(var(--row) * 50px);
-  width: 51px; height: 51px; padding: 0;
+  position: absolute; pointer-events: auto; left: 0; width: 60px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
   display: flex; align-items: center; justify-content: center;
   -webkit-tap-highlight-color: transparent;
 }
-.tools .cell svg { display: block; width: 50px; height: 50px; flex: none; margin: -1px; }
-.tools [data-brush].is-active { background: #000; color: #fff; border-color: #fff; z-index: 1; }   /* the chosen tool: black, white line */
+.tools .cell svg { display: block; flex: none; margin: -1px; }
+.cell--pen     { top: 0;     height: 65px; }
+.cell--erase   { top: 64px;  height: 59px; }
+.cell--glasses { top: 391px; height: 58px; }
+.cell--L       { top: 448px; height: 52px; }
+.cell--R       { top: 499px; height: 52px; }
+.cell--fork    { top: 550px; height: 52px; }
+.tools [data-brush].is-active { background: #000; color: #fff; }   /* the chosen tool */
 .tools [data-sticker]:active { background: #000; color: #fff; }
 
-.colours {                     /* Figma "Rectangle 5": white → pink → lilac → yellow → green → cyan → black */
-  height: 251px !important; cursor: pointer; touch-action: none;
-  background: linear-gradient(180deg, #fff 0%, rgb(255,182,183) 14.904%, rgb(248,173,255) 30.769%,
-    rgb(255,253,163) 46.635%, rgb(196,254,181) 64.423%, rgb(187,249,255) 81.25%, #000 100%) !important;
+.tools .opacity {              /* Figma "Rectangle 5" (55:205): grey — solid black at the bottom, white at the top */
+  top: 122px; width: 16px; height: 270px; cursor: pointer; touch-action: none;
+  background: linear-gradient(0deg, #000 0%, #000 9.4%, #fff 100%);
 }
-.colours__knob {               /* Figma "Ellipse 23": the chosen colour in a black oval */
-  position: absolute; left: 6px; top: 0; transform: translateY(-50%);
-  width: 37px !important; height: 24.5px !important; margin: 0 !important; pointer-events: none;
+.tools .colours {              /* Figma "Rectangle 5" (23:1743): white → red → yellow → green → cyan → black */
+  left: 15px; top: 122px; width: 45px; height: 270px; cursor: pointer; touch-action: none;
+  background: linear-gradient(180deg, #fff 0%, rgb(255,0,4) 26%, rgb(255,253,133) 46.6%, rgb(196,254,181) 64.4%,
+    rgb(187,249,255) 81.2%, #000 90.6%, #000 100%);
 }
-.colours__knob ellipse { fill: var(--c, #f9affe); stroke: #000; stroke-width: 2; }
-.colours:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
+.tools .colours__knob {        /* Figma "Ellipse 23": the chosen colour in a black oval, 39 × 26 */
+  position: absolute; left: 1.8px; top: 0; transform: translateY(-50%);
+  margin: 0; pointer-events: none;
+}
+.colours__knob ellipse { fill: var(--c, #ff0206); fill-opacity: var(--o, 1); stroke: #000; stroke-width: 1; }
+.colours:focus-visible, .opacity:focus-visible, .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
+
+/* Stroke size: Figma Vector 86 — a black wedge from the pen cell to a point at x 515.5;
+   the grey oval (Ellipse 24) marks the size */
+.size { left: 515px; top: 64px; width: 260px; height: 66px; cursor: pointer; touch-action: none; }
+.size[hidden] { display: none; }
+.size > svg:first-child { display: block; }
+.size__knob { position: absolute; top: 18px; left: 0; transform: translateX(-50%); pointer-events: none; }
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
@@ -258,7 +272,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
   position: absolute; top: 0; left: 0; z-index: 11;
-  width: 65px; height: 30px; background: #000;
+  width: 65px; height: 31px; background: #000;
 }
 .show-bar svg { display: block; }
 
@@ -449,7 +463,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'fe2dfe6d';
+    window.Q_BUILD = 'bd5ae92c';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -491,7 +505,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
     <!-- Top bar -->
     <header class="topbar" id="topbar">
       <button class="library" id="libraryBtn" aria-label="Open library">
-        <img src="assets/library.svg?v=a75166b9" alt="" width="65" height="73">
+        <img src="assets/library.svg?v=1d61a0de" alt="" width="65" height="65">
       </button>
       <button class="close-bar" id="closeBarBtn" aria-label="Close the top bar">
         <img src="assets/close-bar.svg?v=7a2c6894" alt="" width="65" height="30">
@@ -505,39 +519,34 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       </div>
 
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">
-        <span class="pencil"><img src="assets/pencil.svg?v=f97c4879" alt="" width="101" height="73"></span>
+        <span class="pencil"><img src="assets/pencil.svg?v=15ebd588" alt="" width="115" height="65"></span>
       </button>
 
-      <!-- Edit panel (shown in edit mode): Figma edit bar, 50 × 50 squares, 1px lines shared between neighbours.
-           Column 1: marker. Column 2: pen, eraser, colour strip, stickers. -->
+      <!-- Edit panel (shown in edit mode): Figma "new player display" 1:2. One column under the pencil box (x 774 → 834):
+           pen, eraser, opacity strip + colour strip, glasses, L, R, fork. The black triangle beside the pen picks the stroke size. -->
       <div class="tools" id="tools" hidden>
         <div class="tools__tools" role="radiogroup" aria-label="Tool">
-          <button class="cell" data-brush="thick" role="radio" aria-label="Marker" style="--col:0;--row:0"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-28.650 -31.700)"><path d="M25.6424 29.5399L31.8045 29.363" stroke-width="4.57901" stroke="currentColor"/>
-<path stroke-width="1.1628" d="M19.2318 30.2241V45.1059" stroke="currentColor"/>
-<path stroke-width="1.1628" d="M37.7764 30.2241V45.1059" stroke="currentColor"/>
-<path d="M38.9216 29.5466H31.043V28.4702H33.4671L33.6187 28.3164V18.316L36.3459 18.3355V28.3164L36.4974 28.4702H38.9216V29.5466Z" fill="currentColor"/>
-<path d="M34.2247 18.3205V19.3969H23.6189V28.3157L23.7704 28.4695H26.1946V29.5459H18.316V28.4695H20.7402L20.8917 28.3157V18.3423H23.0129L23.6189 18.3205H34.2247Z" fill="currentColor"/>
-<rect x="22.895" y="18.5441" width="11.4475" height="4.57901" fill="currentColor"/></g></svg></button>
-          <button class="cell" data-brush="thin" role="radio" aria-label="Pen" style="--col:1;--row:0"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-28.700 -29.150)"><path d="M25.4307 33.0765L29.8906 32.9484" stroke-width="4.57901" stroke="currentColor"/>
-<path d="M29.2419 13.8193L36.2313 32.0962H39.0432V33.5021L29.7641 33.5021V32.0962L32.3751 32.0962L32.576 31.8953L27.7155 18.6396H27.5147L22.6141 31.8953L22.8149 32.0962H25.6267V33.5021H18.316V32.0962H20.7261L27.113 15.0244L28.4726 11.7098L29.2419 13.8193Z" fill="currentColor"/>
-<path stroke-width="1.1628" d="M21.7853 31.6831V46.5648" stroke="currentColor"/>
-<path stroke-width="1.1628" d="M35.2072 31.6831V46.5648" stroke="currentColor"/></g></svg></button>
-          <button class="cell" data-brush="erase" role="radio" aria-label="Eraser — wipe over a drawing to remove it" style="--col:1;--row:1"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-31.200 -28.150)"><path d="M16.1924 42.1347L24.3022 39.3449L28.5847 39.3823L28.8217 39.3449L40.6041 23.1582L40.5668 22.9212L38.372 21.3236L39.071 20.3633L46.2041 25.5556L45.5051 26.5158L43.3103 24.9182L43.0733 24.9555L31.2909 41.1423L33.5231 41.1423L33.5231 42.1347L16.1924 42.1347ZM16.1924 32.3255L17.299 30.9575L29.0814 14.7707L29.4894 14.1285L29.4906 14.1303L34.6813 17.1681L33.9824 18.1283L31.7876 16.5307L31.5505 16.5681L19.7681 32.7548L19.8055 32.9918L22.0003 34.5894L21.3013 35.5497L16.1924 32.3255ZM25.0108 24.3992L25.7097 23.439L35.8608 30.8279L35.1618 31.7882L25.0108 24.3992Z" fill="currentColor"/>
-<path d="M35.0889 18.3292L37.8885 20.4289" stroke-width="1.39984" stroke="currentColor"/>
-<path d="M22.3503 35.5434L25.15 37.6432" stroke-width="1.39984" stroke="currentColor"/></g></svg></button>
+          <button class="cell cell--pen" data-brush="pen" role="radio" aria-label="Pen"><svg width="59" height="64" viewBox="0 0 59 64" fill="none" aria-hidden="true"><path d="M25.4307 33.0765L29.8906 32.9484" stroke-width="4.57901" stroke="currentColor"/><path d="M29.2419 13.8193L36.2313 32.0962H39.0432V33.5021L29.7641 33.5021V32.0962L32.3751 32.0962L32.576 31.8953L27.7155 18.6396H27.5147L22.6141 31.8953L22.8149 32.0962H25.6267V33.5021H18.316V32.0962H20.7261L27.113 15.0244L28.4726 11.7098L29.2419 13.8193Z" fill="currentColor"/><path d="M21.7853 31.6831V46.5648" stroke-width="1.04774" stroke="currentColor"/><path d="M35.2072 31.6831V46.5648" stroke-width="1.04774" stroke="currentColor"/></svg></button>
+          <button class="cell cell--erase" data-brush="erase" role="radio" aria-label="Eraser — wipe over a drawing to remove it"><svg width="60" height="58" viewBox="0 0 60 58" fill="none" aria-hidden="true"><path d="M16.1924 42.1347L24.3022 39.3449L28.5847 39.3823L28.8217 39.3449L40.6041 23.1582L40.5668 22.9212L38.372 21.3236L39.071 20.3633L46.2041 25.5556L45.5051 26.5158L43.3103 24.9182L43.0733 24.9555L31.2909 41.1423L33.5231 41.1423L33.5231 42.1347L16.1924 42.1347ZM16.1924 32.3255L17.299 30.9575L29.0814 14.7707L29.4894 14.1285L29.4906 14.1303L34.6813 17.1681L33.9824 18.1283L31.7876 16.5307L31.5505 16.5681L19.7681 32.7548L19.8055 32.9918L22.0003 34.5894L21.3013 35.5497L16.1924 32.3255ZM25.0108 24.3992L25.7097 23.439L35.8608 30.8279L35.1618 31.7882L25.0108 24.3992Z" fill="currentColor"/><path d="M35.0889 18.3292L37.8885 20.4289" stroke-width="1.39984" stroke="currentColor"/><path d="M22.3503 35.5434L25.15 37.6432" stroke-width="1.39984" stroke="currentColor"/></svg></button>
         </div>
-        <div class="cell colours" id="colours" role="slider" tabindex="0" aria-label="Colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26" style="--col:1;--row:2">
-          <svg class="colours__knob" id="colourKnob" width="37" height="24.5" viewBox="0 0 37 24.5" aria-hidden="true"><ellipse cx="18.5" cy="12.25" rx="17.5" ry="11.25"/></svg>
+        <!-- grey strip = opacity (bottom: solid, top: see-through); colour strip with the chosen colour in a black oval -->
+        <div class="cell opacity" id="opacity" role="slider" tabindex="0" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div>
+        <div class="cell colours" id="colours" role="slider" tabindex="0" aria-label="Colour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="26">
+          <svg class="colours__knob" id="colourKnob" width="39" height="26" viewBox="0 0 39 26" aria-hidden="true"><ellipse cx="19.5" cy="13" rx="19" ry="12.5"/></svg>
         </div>
         <div class="stickers" aria-label="Stickers — drag onto the score">
-          <button class="cell" data-sticker="glasses" aria-label="Glasses sticker" style="--col:1;--row:7"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-29.150 -28.550)"><path d="M26.5652 23.9795L27.4211 24.0069L27.4239 24.0185L27.4241 23.9784C27.4241 24.3406 27.401 23.0323 27.401 23.3945C27.4149 23.7427 27.4288 24.0979 27.4427 24.4601C27.4567 24.8223 27.4776 25.1844 27.5054 25.5466L27.401 25.651H25.625C26.1125 25.9157 26.5652 26.3336 26.9831 26.9047C27.401 27.4619 27.6099 28.1514 27.6099 28.9732C27.6099 29.8089 27.4079 30.5542 27.004 31.2088C26.5861 31.8496 26.008 32.358 25.2698 32.7341C24.5176 33.0963 23.64 33.2773 22.6371 33.2773C21.6342 33.2773 20.7567 33.0963 20.0045 32.7341C19.2384 32.358 18.6464 31.8496 18.2285 31.2088C17.7967 30.5542 17.5808 29.8089 17.5808 28.9732C17.5808 28.0956 17.7758 27.3922 18.1658 26.8629C18.5558 26.3197 19.0225 25.9157 19.5657 25.651H12.9841L12.8796 25.7555V27.3226H12.1484C12.1484 26.9604 12.1484 26.5982 12.1484 26.2361C12.1344 25.8739 12.1205 25.5187 12.1066 25.1705C12.0926 24.8083 12.0717 24.4462 12.0439 24.084L12.1484 23.9795L26.5652 23.9795ZM24.1624 25.651L21.0283 25.651C20.1368 26.0411 19.4961 26.5007 19.106 27.03C18.716 27.5594 18.521 28.1096 18.521 28.6807C18.521 29.4746 18.8275 30.1293 19.4403 30.6447C20.0393 31.1462 21.0213 31.3969 22.3864 31.3969C23.7515 31.3969 24.8101 31.1462 25.5623 30.6447C26.3005 30.1293 26.6697 29.4746 26.6697 28.6807C26.6697 28.1096 26.4747 27.5594 26.0846 27.03C25.6946 26.5007 25.0539 26.0411 24.1624 25.651Z" fill="currentColor"/>
-<path d="M31.7689 23.9142L30.9132 23.8318C30.9132 24.194 30.9332 22.967 30.9332 23.3292C30.9192 23.6774 30.9053 24.0326 30.8914 24.3948C30.8774 24.7569 30.8565 25.1191 30.8287 25.4813L30.9332 25.5857H32.7091C32.2216 25.8504 31.7689 26.2683 31.351 26.8394C30.9332 27.3965 30.7242 28.086 30.7242 28.9079C30.7242 29.7436 30.9262 30.4889 31.3301 31.1435C31.748 31.7843 32.3261 32.2927 33.0643 32.6688C33.8165 33.031 34.6941 33.212 35.697 33.212C36.6999 33.212 37.5774 33.031 38.3296 32.6688C39.0957 32.2927 39.6877 31.7843 40.1056 31.1435C40.5374 30.4889 40.7533 29.7436 40.7533 28.9079C40.7533 28.0303 40.5583 27.3269 40.1683 26.7976C39.7783 26.2543 39.3116 25.8504 38.7684 25.5857H45.35L45.4545 25.6902V27.2573H46.1858C46.1858 26.8951 46.1858 26.5329 46.1858 26.1708C46.1997 25.8086 46.2136 25.4534 46.2275 25.1052C46.2415 24.743 46.2624 24.3809 46.2902 24.0187L46.1858 23.9142H31.7689ZM34.1717 25.5857H37.3058C38.1973 25.9758 38.838 26.4354 39.2281 26.9647C39.6181 27.4941 39.8131 28.0443 39.8131 28.6154C39.8131 29.4093 39.5066 30.064 38.8938 30.5794C38.2948 31.0809 37.3128 31.3316 35.9477 31.3316C34.5826 31.3316 33.524 31.0809 32.7718 30.5794C32.0336 30.064 31.6644 29.4093 31.6644 28.6154C31.6644 28.0443 31.8595 27.4941 32.2495 26.9647C32.6395 26.4354 33.2802 25.9758 34.1717 25.5857Z" fill="currentColor"/>
-<path d="M31.7926 30.3947H26.621" stroke-width="0.861922" stroke="currentColor"/></g></svg></button>
-          <button class="cell" data-sticker="L" aria-label="L sticker" style="--col:1;--row:8"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-29.350 -26.150)"><path d="M34.582 31.0283H35.4709L34.2974 34.7091L23.2025 34.6947V33.8058L23.9857 33.8202L24.1127 33.6932V18.7081L23.9857 18.5811L23.2025 18.5667V17.6778L28.5574 17.6922V18.5811H26.5255L26.3985 18.7081V33.6932L26.5255 33.8202H29.4717C30.9448 33.8202 32.5795 33.9509 33.3753 33.1381C34.1711 32.3254 34.2264 32.3659 34.582 31.0283Z" fill="currentColor"/></g></svg></button>
-          <button class="cell" data-sticker="R" aria-label="R sticker" style="--col:1;--row:9"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-29.500 -26.000)"><path d="M30.8588 34.5084V33.6195H32.8907L33.0177 33.4925L27.7348 26.3048H30.5032L35.9131 33.6195H37.8179V34.5084H30.8588ZM28.6745 17.4915C29.4026 17.4915 30.1392 17.5677 30.8842 17.7201C31.6292 17.8556 32.315 18.0926 32.9415 18.4313C33.568 18.753 34.0675 19.1932 34.44 19.752C34.8294 20.3107 35.0241 21.0134 35.0241 21.86C35.0241 22.6728 34.8209 23.3839 34.4146 23.9935C34.0082 24.5861 33.4833 25.0772 32.8399 25.4666C32.1964 25.856 31.5022 26.1524 30.7572 26.3555C30.0291 26.5418 29.3349 26.6349 28.6745 26.6349H24.4838L25.0619 26.651V33.6195H25.7537H27.7856V34.5084H21.182V33.6195H23.2139L23.3409 33.4925L23.4902 18.793L23.2139 18.3805H21.182V17.4915H28.6745ZM25.0657 26.6976L24.4838 25.746H28.1666C28.9962 25.746 29.7413 25.6444 30.4016 25.4412C31.0789 25.238 31.6123 24.874 32.0017 24.3491C32.4081 23.8072 32.6113 23.0453 32.6113 22.0632C32.6113 21.2166 32.4081 20.5224 32.0017 19.9806C31.5953 19.4387 31.0535 19.0408 30.3762 18.7868C29.6989 18.5159 28.9624 18.3805 28.1666 18.3805H25.7537L25.0619 18.793L25.0657 26.6976Z" fill="currentColor"/></g></svg></button>
-          <button class="cell" data-sticker="fork" aria-label="Fork sign sticker" style="--col:1;--row:10"><svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true"><g transform="translate(25 25) scale(0.86) translate(-18.100 -22.200)"><path d="M21.6385 29.0999L22.3751 29.7274C22.0841 30.1457 21.7022 30.5458 21.2293 30.9278C20.7746 31.2915 20.1472 31.4734 19.3469 31.4734C18.8377 31.4734 18.3557 31.3733 17.901 31.1733C17.4463 30.9732 17.0735 30.6458 16.7825 30.1912C16.5097 29.7183 16.3733 29.0999 16.3733 28.336V19.7425L16.2369 19.6061H13.918V18.6512C15.0092 18.5785 15.8731 18.0874 16.5097 17.178C17.1644 16.2505 17.5282 14.8319 17.6009 12.9222H18.5558V18.6512H22.1023V19.6061H18.6922L18.5558 19.7425V28.4997C18.5558 29.0999 18.6831 29.5455 18.9377 29.8365C19.1923 30.1093 19.5197 30.2457 19.9198 30.2457C20.2836 30.2457 20.5928 30.1457 20.8474 29.9456C21.1202 29.7274 21.3839 29.4455 21.6385 29.0999Z" fill="currentColor"/>
-<path stroke-width="1.1628" d="M14.2023 19.6056V13.196M22.0801 19.6038V13.196" stroke="currentColor"/></g></svg></button>
+          <button class="cell cell--glasses" data-sticker="glasses" aria-label="Glasses sticker"><svg width="59" height="58" viewBox="0 0 59 58" fill="none" aria-hidden="true"><path d="M27.5652 25.7383L28.4211 25.7657L28.4239 25.7773L28.4241 25.7372C28.4241 26.0994 28.401 24.7911 28.401 25.1533C28.4149 25.5015 28.4288 25.8567 28.4427 26.2189C28.4567 26.581 28.4776 26.9432 28.5054 27.3054L28.401 27.4098H26.625C27.1125 27.6745 27.5652 28.0924 27.9831 28.6635C28.401 29.2206 28.6099 29.9101 28.6099 30.732C28.6099 31.5677 28.4079 32.313 28.004 32.9676C27.5861 33.6084 27.008 34.1168 26.2698 34.4929C25.5176 34.8551 24.64 35.0361 23.6371 35.0361C22.6342 35.0361 21.7567 34.8551 21.0045 34.4929C20.2384 34.1168 19.6464 33.6084 19.2285 32.9676C18.7967 32.313 18.5808 31.5677 18.5808 30.732C18.5808 29.8544 18.7758 29.151 19.1658 28.6217C19.5558 28.0784 20.0225 27.6745 20.5657 27.4098H13.9841L13.8796 27.5143V29.0814H13.1484C13.1484 28.7192 13.1484 28.357 13.1484 27.9949C13.1344 27.6327 13.1205 27.2775 13.1066 26.9293C13.0926 26.5671 13.0717 26.2049 13.0439 25.8428L13.1484 25.7383L27.5652 25.7383ZM25.1624 27.4098L22.0283 27.4098C21.1368 27.7999 20.4961 28.2595 20.106 28.7888C19.716 29.3181 19.521 29.8684 19.521 30.4395C19.521 31.2334 19.8275 31.8881 20.4403 32.4035C21.0393 32.9049 22.0213 33.1557 23.3864 33.1557C24.7515 33.1557 25.8101 32.9049 26.5623 32.4035C27.3005 31.8881 27.6697 31.2334 27.6697 30.4395C27.6697 29.8684 27.4747 29.3181 27.0846 28.7888C26.6946 28.2595 26.0539 27.7999 25.1624 27.4098Z" fill="currentColor"/><path d="M32.7689 25.673L31.9132 25.5906C31.9132 25.9528 31.9332 24.7258 31.9332 25.088C31.9192 25.4362 31.9053 25.7914 31.8914 26.1536C31.8774 26.5157 31.8565 26.8779 31.8287 27.2401L31.9332 27.3445H33.7091C33.2216 27.6092 32.7689 28.0271 32.351 28.5982C31.9332 29.1553 31.7242 29.8448 31.7242 30.6667C31.7242 31.5024 31.9262 32.2476 32.3301 32.9023C32.748 33.5431 33.3261 34.0515 34.0643 34.4276C34.8165 34.7897 35.6941 34.9708 36.697 34.9708C37.6999 34.9708 38.5774 34.7897 39.3296 34.4276C40.0957 34.0515 40.6877 33.5431 41.1056 32.9023C41.5374 32.2476 41.7533 31.5024 41.7533 30.6667C41.7533 29.7891 41.5583 29.0857 41.1683 28.5564C40.7783 28.0131 40.3116 27.6092 39.7684 27.3445H46.35L46.4545 27.449V29.016H47.1858C47.1858 28.6539 47.1858 28.2917 47.1858 27.9296C47.1997 27.5674 47.2136 27.2122 47.2275 26.864C47.2415 26.5018 47.2624 26.1396 47.2902 25.7775L47.1858 25.673H32.7689ZM35.1717 27.3445H38.3058C39.1973 27.7345 39.838 28.1942 40.2281 28.7235C40.6181 29.2528 40.8131 29.803 40.8131 30.3742C40.8131 31.1681 40.5066 31.8228 39.8938 32.3382C39.2948 32.8396 38.3128 33.0904 36.9477 33.0904C35.5826 33.0904 34.524 32.8396 33.7718 32.3382C33.0336 31.8228 32.6644 31.1681 32.6644 30.3742C32.6644 29.803 32.8595 29.2528 33.2495 28.7235C33.6395 28.1942 34.2802 27.7345 35.1717 27.3445Z" fill="currentColor"/><path d="M32.7926 32.1534H27.621" stroke-width="0.861922" stroke="currentColor"/></svg></button>
+          <button class="cell cell--L" data-sticker="L" aria-label="L sticker"><svg width="59" height="52" viewBox="0 0 59 52" fill="none" aria-hidden="true"><path d="M34.582 31.0283H35.4709L34.2974 34.7091L23.2025 34.6947V33.8058L23.9857 33.8202L24.1127 33.6932V18.7081L23.9857 18.5811L23.2025 18.5667V17.6778L28.5574 17.6922V18.5811H26.5255L26.3985 18.7081V33.6932L26.5255 33.8202H29.4717C30.9448 33.8202 32.5795 33.9509 33.3753 33.1381C34.1711 32.3254 34.2264 32.3659 34.582 31.0283Z" fill="currentColor"/></svg></button>
+          <button class="cell cell--R" data-sticker="R" aria-label="R sticker"><svg width="59" height="52" viewBox="0 0 59 52" fill="none" aria-hidden="true"><path d="M30.8588 34.5084V33.6195H32.8907L33.0177 33.4925L27.7348 26.3048H30.5032L35.9131 33.6195H37.8179V34.5084H30.8588ZM28.6745 17.4915C29.4026 17.4915 30.1392 17.5677 30.8842 17.7201C31.6292 17.8556 32.315 18.0926 32.9415 18.4313C33.568 18.753 34.0675 19.1932 34.44 19.752C34.8294 20.3107 35.0241 21.0134 35.0241 21.86C35.0241 22.6728 34.8209 23.3839 34.4146 23.9935C34.0082 24.5861 33.4833 25.0772 32.8399 25.4666C32.1964 25.856 31.5022 26.1524 30.7572 26.3555C30.0291 26.5418 29.3349 26.6349 28.6745 26.6349H24.4838L25.0619 26.651V33.6195H25.7537H27.7856V34.5084H21.182V33.6195H23.2139L23.3409 33.4925L23.4902 18.793L23.2139 18.3805H21.182V17.4915H28.6745ZM25.0657 26.6976L24.4838 25.746H28.1666C28.9962 25.746 29.7413 25.6444 30.4016 25.4412C31.0789 25.238 31.6123 24.874 32.0017 24.3491C32.4081 23.8072 32.6113 23.0453 32.6113 22.0632C32.6113 21.2166 32.4081 20.5224 32.0017 19.9806C31.5953 19.4387 31.0535 19.0408 30.3762 18.7868C29.6989 18.5159 28.9624 18.3805 28.1666 18.3805H25.7537L25.0619 18.793L25.0657 26.6976Z" fill="currentColor"/></svg></button>
+          <button class="cell cell--fork" data-sticker="fork" aria-label="Fork sign sticker"><svg width="59" height="52" viewBox="0 0 59 52" fill="none" aria-hidden="true"><g transform="translate(11.29 5.12)"><path d="M21.6385 29.0999L22.3751 29.7274C22.0841 30.1457 21.7022 30.5458 21.2293 30.9278C20.7746 31.2915 20.1472 31.4734 19.3469 31.4734C18.8377 31.4734 18.3557 31.3733 17.901 31.1733C17.4463 30.9732 17.0735 30.6458 16.7825 30.1912C16.5097 29.7183 16.3733 29.0999 16.3733 28.336V19.7425L16.2369 19.6061H13.918V18.6512C15.0092 18.5785 15.8731 18.0874 16.5097 17.178C17.1644 16.2505 17.5282 14.8319 17.6009 12.9222H18.5558V18.6512H22.1023V19.6061H18.6922L18.5558 19.7425V28.4997C18.5558 29.0999 18.6831 29.5455 18.9377 29.8365C19.1923 30.1093 19.5197 30.2457 19.9198 30.2457C20.2836 30.2457 20.5928 30.1457 20.8474 29.9456C21.1202 29.7274 21.3839 29.4455 21.6385 29.0999Z" fill="currentColor"/>
+<path stroke-width="1" d="M14.2023 19.6056V13.196M22.0801 19.6038V13.196" stroke="currentColor"/></g></svg></button>
         </div>
+      </div>
+      <!-- Stroke size (Figma Vector 86 + Ellipse 24): a black wedge beside the pen, thin at the tip, thick at the pen;
+           the grey oval marks the chosen size — slide it along the wedge -->
+      <div class="size" id="size" role="slider" tabindex="0" aria-label="Stroke size" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8" hidden>
+        <svg width="260" height="66" viewBox="0 0 260 66" aria-hidden="true"><path d="M258.566 65.0614V0.561386L0.0661621 30.5614L258.566 65.0614Z" fill="#000" stroke="#000"/></svg>
+        <svg class="size__knob" id="sizeKnob" width="39" height="26" viewBox="0 0 39 26" aria-hidden="true"><ellipse cx="19.5" cy="13" rx="18.5" ry="12" fill="none" stroke="#7f7777" stroke-width="2"/></svg>
       </div>
     </header>
 
@@ -673,7 +682,7 @@ window.Q_SCREENS = {
    {
     "id": "choir",
     "label": "choir", "final": true, "part": "choir |",
-    "svg": "<g transform=\"translate(526 892)\"><path d=\"M25.9402 52.4883L30.6906 38.8035H37.8199L41.7811 52.4883L36.6305 63.5655H29.8976L25.9402 52.4883Z\" fill=\"currentColor\"/><path d=\"M40.9432 25.6386L39.548 20.3267H40.9619L42.5479 27.4068H33.8588\" fill=\"currentColor\"/><path d=\"M20.4304 4.22729L16.0653 10.2934L19.2073 14.0229L23.3966 9.12323\" fill=\"currentColor\"/><path d=\"M52.3779 4.66193L49.1499 9.34241L52.3779 13.5883L55 9.12325\" fill=\"currentColor\"/><path d=\"M3 0L4.82909 48.2833L28.9402 74L6.7704 47.4735\" fill=\"currentColor\"/></g>",
+    "svg": "<g transform=\"translate(508 895)\"><path d=\"M17.7146 68.2612L17.4789 67.0021L24.6848 64.8795L24.3191 62.2634L17.0846 64.036L16.8611 62.7413L23.991 61.0109L23.7883 59.6106L18.9216 58.9927L17.023 50.8723L30.5272 54.5752L44.5821 58.4571L44.8817 79L29.1858 74.9359L17.98 72.0409C17.9205 71.8631 17.8985 71.6197 17.9283 71.4419L23.2178 68.4857L23.1275 66.6876L17.7124 68.2623L17.7146 68.2612Z\" fill=\"currentColor\"/><path d=\"M67.8406 64.6727L74.9187 66.772L74.7348 68.0067L69.3913 66.4442L69.3142 68.2579L74.4848 71.0718L74.4452 71.663L47.6184 78.9989L47.9114 58.4548L75.4011 50.8789L73.5333 58.9938L68.7173 59.5895L68.5267 60.9731L75.4969 62.649L75.2976 63.9148L68.1435 62.1534L67.8406 64.6727Z\" fill=\"currentColor\"/><path d=\"M51.9322 53.9606L46.2957 55.6721L41.1174 54.0884L38.2297 45.02L28.5305 38.2275L28.8014 35.0602L39.6581 29.578L46.7957 42.1472L53.0236 29.5692L63.9299 35.0613L64.1997 38.2609L54.8496 45.4301L51.9322 53.9606Z\" fill=\"currentColor\"/><path d=\"M39.4632 53.515L13.5692 46.3547L15.4414 53.4661L16.9491 59.2628L11.4305 60.4819L13.3236 71.873L0 61.8655L5.15192 45.32L13.7256 39.7401L13.9481 41.7949L16.7256 43.3074L26.6748 48.9163L28.8664 41.7293L37.0833 45.6279L39.4632 53.515Z\" fill=\"currentColor\"/><path d=\"M80.8108 60.473L75.5068 59.2761L78.8625 46.3547L68.5686 49.2375L77.7337 40.598L77.8625 39.6534L78.9782 40.2246L86.8988 45.3367L92 61.8311L78.9121 71.5308L80.8108 60.473Z\" fill=\"currentColor\"/><path d=\"M77.0046 10.5665C80.2755 12.5758 83.4528 14.6784 86.6444 16.9178L83.6807 25.7562C83.118 25.2739 82.5871 24.986 81.912 24.8382L80.2513 25.2683L81.0772 19.1704C78.922 17.1523 76.8306 15.3297 74.5399 13.5738C72.1379 14.0994 69.9078 14.8485 67.6886 15.7197L64.1468 21.2986C63.9585 20.8296 64.1744 20.384 64.3065 19.9239L66.4431 12.4902L66.6424 10.4576L67.6071 7.59259\" fill=\"currentColor\"/><path d=\"M38.8542 3.66961L38.363 13.2382L35.8014 9.30183L36.6208 0L46.0887 0.0400079L46.3178 3.68628\" fill=\"currentColor\"/><path d=\"M15.0428 21.252C12.8049 22.9056 10.6155 24.4093 8.19373 25.7084C8.60561 24.0825 8.91178 22.5322 9.50098 21.0408C9.94921 19.9039 10.4404 18.8326 11.0142 17.7791L12.2289 15.5531C13.469 14.2628 14.7509 13.077 16.1518 11.9801C17.2112 11.4667 18.1936 11.0455 19.3015 10.6843L22.688 10.6621L23.8169 11.2811C22.8863 12.7892 21.9953 14.2439 20.8841 15.6509C19.5482 17.3423 17.9293 18.7004 16.3621 20.1762L15.0428 21.252Z\" fill=\"currentColor\"/><path d=\"M53.5104 53.4494L55.8958 46.2469L64.5664 42.1272L67.6071 49.5109L53.5104 53.4494Z\" fill=\"currentColor\"/><path d=\"M51.5886 21.3475L49.8992 30.1915L42.0545 30.1926L41.1834 22.5922L41.0601 20.9619L45.6668 23.758L48.7384 23.7658L51.5886 21.3475Z\" fill=\"currentColor\"/><path d=\"M7.20806 23.2012L6.58802 25.9095L2.48454 23.7513L1.00769 18.9648L4.64091 14.6495L10.9107 15.4986L9.50979 17.26L7.81378 20.9886L7.20806 23.2012Z\" fill=\"currentColor\"/><path d=\"M72.7315 41.0881L69.2359 41.9394L68.2987 34.3868L65.726 33.6478L64.5267 30.1293C64.1567 29.0446 63.9342 27.97 64.0025 26.7408L66.5443 32.7331C68.2062 33.191 69.7579 33.4922 71.4363 33.7089C73.2403 33.3299 74.8019 32.7554 76.6147 31.9752L75.8096 33.8778L72.7326 41.0881H72.7315Z\" fill=\"currentColor\"/><path d=\"M24.3192 41.5482L21.6672 41.0537L17.4613 32.323C19.1915 32.8187 20.7784 33.1788 22.4756 33.4266L27.0757 32.3097L29.4523 26.4319C29.4865 27.3687 29.3543 28.2111 29.2068 29.1313L27.9006 33.241L25.3169 34.0278L24.318 41.5482H24.3192Z\" fill=\"currentColor\"/><path d=\"M14.7135 33.9256C13.5439 34.1178 12.4592 33.8178 11.4129 33.4344L10.0594 32.4519L9.01646 31.3862C8.60898 30.0715 8.30061 28.7468 8.06824 27.3198L12.24 24.766L12.6728 25.9318C12.1431 25.8718 11.4988 25.924 11.1926 26.4119C10.6112 27.3376 10.8336 28.4689 11.4327 29.3391C12.0318 30.2093 13.0803 30.5927 14.1871 30.386L14.7146 33.9278L14.7135 33.9256Z\" fill=\"currentColor\"/><path d=\"M48.2505 19.5728L46.2142 19.5916L45.321 18.2492L45.3221 16.4755L46.2032 15.1919L48.267 15.1975L49.1272 16.4855V18.2214L48.2505 19.5728Z\" fill=\"currentColor\"/><path d=\"M25.4997 29.5347L23.7068 29.5525L22.8599 28.3011L22.8588 23.868L23.6539 22.69L25.5052 22.7189L26.297 23.8625L26.3004 28.3078L25.4997 29.5347Z\" fill=\"currentColor\"/><path d=\"M71.3417 29.5603L69.5223 29.5547L68.6875 28.3378L68.6809 23.927L69.4948 22.7078L71.3747 22.6967L72.1412 23.9092L72.1379 28.2545L71.3417 29.5603Z\" fill=\"currentColor\"/><path d=\"M54.8396 9.58744L54.1237 5.8367L53.2746 4.06525C52.9784 3.60071 46.4003 3.98523 45.9432 3.58404L45.647 0L55.3077 0.353403L56.0786 11.1222L55.2592 13.0148L54.8396 9.58744Z\" fill=\"currentColor\"/><path d=\"M28.9721 19.3293C28.1406 17.9602 27.4237 16.4821 26.3741 15.2241C25.6528 14.3595 24.7221 13.7516 23.8763 13.0703L24.6671 11.7767L27.3895 13.3137L27.9512 15.2896C28.351 16.6032 28.7221 17.8746 28.9699 19.3293H28.9721Z\" fill=\"currentColor\"/><path d=\"M57.2978 17.6301C56.6381 18.5114 54.9664 19.0526 53.7891 18.7248L54.1195 17.8346C54.9906 17.9113 55.9432 17.6346 56.4917 16.9622C57.3033 15.9676 57.3804 14.9063 56.9796 13.6238L57.9355 14.3595C58.3 15.513 58.0203 16.6655 57.2989 17.6312L57.2978 17.6301Z\" fill=\"currentColor\"/><path d=\"M82.3866 30.2982C81.6741 31.1595 80.1124 31.6329 78.9517 31.3195L79.1653 30.3782C80.1146 30.5749 81.1256 30.2604 81.7259 29.5425C82.5441 28.5634 82.7027 27.4354 82.2104 26.2252L83.2996 27.0498C83.5166 28.28 83.1565 29.368 82.3866 30.2982Z\" fill=\"currentColor\"/><path d=\"M38.8795 18.7481C37.8795 18.9448 37.0524 18.7315 36.1879 18.2958C35.0238 17.709 34.2451 15.7675 34.7903 14.3539L35.7936 13.5693C35.2881 14.914 35.4015 16.391 36.5238 17.2756C37.1262 17.7502 37.8541 17.9013 38.5964 17.8491L38.8795 18.7481Z\" fill=\"currentColor\"/><path d=\"M15.6297 39.7912L14.2861 39.5689L15.4744 38.8799L15.6297 39.7912Z\" fill=\"currentColor\"/></g>",
     "name": [
      554.9,
      1013
@@ -963,14 +972,13 @@ window.Q_SCREENS = {
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v3';
+  const PREFS = 'q.pen.prefs.v4';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
-  // Marker = broad and see-through (the notes stay readable under it); pen = fine and solid.
-  const MARKER_OPACITY = 0.45;
-  let brush = 'thin', colourT = 0.26, color = '#f8adff';
+  // One pen: its colour (colour strip), opacity (grey strip) and stroke size (black wedge) are chosen in the panel.
+  let brush = 'pen', colourT = 0.258, color = '#ff0206', opac = 1, sizeT = 0.084;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -982,8 +990,10 @@ window.Q_SCREENS = {
   } catch (e) {}
   try {
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
-    if (pr.brush) brush = pr.brush;
+    if (pr.brush === 'erase') brush = 'erase';
     if (typeof pr.t === 'number') colourT = pr.t;
+    if (typeof pr.o === 'number') opac = pr.o;
+    if (typeof pr.s === 'number') sizeT = pr.s;
   } catch (e) {}
 
   function save() {
@@ -1028,13 +1038,13 @@ window.Q_SCREENS = {
   function remember(op) { ops.push(op); }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT, o: opac, s: sizeT })); } catch (e) {}
   }
 
-  /* Colour strip (Figma "Rectangle 5"): top white → … → bottom black. The oval shows the colour
-     under its centre; drag it (or tap the strip) to choose. */
-  const STOPS = [[0, [255, 255, 255]], [0.14904, [255, 182, 183]], [0.30769, [248, 173, 255]],
-    [0.46635, [255, 253, 163]], [0.64423, [196, 254, 181]], [0.8125, [187, 249, 255]], [1, [0, 0, 0]]];
+  /* Colour strip (Figma "Rectangle 5" 23:1743): top white → red → yellow → green → cyan → black.
+     The oval shows the colour under its centre; drag it (or tap the strip) to choose. */
+  const STOPS = [[0, [255, 255, 255]], [0.26, [255, 0, 4]], [0.466, [255, 253, 133]], [0.644, [196, 254, 181]],
+    [0.812, [187, 249, 255]], [0.906, [0, 0, 0]], [1, [0, 0, 0]]];
   function colourAt(t) {
     for (let i = 1; i < STOPS.length; i++) {
       if (t <= STOPS[i][0]) {
@@ -1045,7 +1055,12 @@ window.Q_SCREENS = {
     return '#000000';
   }
   const strip = $('colours'), knob = $('colourKnob');
-  const KNOB_PAD = 12.25;                        // the oval stays inside the strip
+  const KNOB_PAD = 13;                           // the oval stays inside the strip
+  const opStrip = $('opacity'), sizeEl = $('size'), sizeKnob = $('sizeKnob');
+  // Stroke size wedge: the oval slides from the tip (thin) to the pen (thick)
+  const SIZE_X0 = 38.5, SIZE_X1 = 236;           // oval centre range inside the 260px wedge box
+  const penWidth = () => 1.2 + sizeT * 18;       // px on the score
+  const opacityAt = (t) => Math.min(1, 0.1 + 0.9 * (1 - t) / 0.906);   // grey strip: bottom solid, top faint
   function syncTools() {
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
@@ -1054,7 +1069,12 @@ window.Q_SCREENS = {
     color = colourAt(colourT);
     knob.style.top = 'calc(' + KNOB_PAD + 'px + ' + colourT + ' * (100% - ' + 2 * KNOB_PAD + 'px))';
     knob.style.setProperty('--c', color);
+    knob.style.setProperty('--o', String(opac));
     strip.setAttribute('aria-valuenow', String(Math.round(colourT * 100)));
+    opStrip.setAttribute('aria-valuenow', String(Math.round(opac * 100)));
+    sizeKnob.style.left = (SIZE_X0 + sizeT * (SIZE_X1 - SIZE_X0)).toFixed(1) + 'px';
+    sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
+    sizeEl.hidden = !(document.body.classList.contains('is-editing') && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
   }
 
@@ -1063,6 +1083,7 @@ window.Q_SCREENS = {
     editBtn.setAttribute('aria-pressed', String(on));
     document.body.classList.toggle('is-editing', on);
     tools.hidden = !on;
+    syncTools();
   };
   tools.querySelectorAll('[data-brush]').forEach((b) => {
     b.onclick = () => { brush = b.dataset.brush; savePrefs(); syncTools(); };
@@ -1070,12 +1091,36 @@ window.Q_SCREENS = {
   function setColourFromY(clientY) {
     const r = strip.getBoundingClientRect(), k = r.height / strip.offsetHeight, pad = KNOB_PAD * k;
     colourT = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
-    if (brush === 'erase') brush = 'thin';         // picking a colour means drawing again
+    if (brush === 'erase') brush = 'pen';          // picking a colour means drawing again
     syncTools();
   }
   strip.addEventListener('pointerdown', (e) => { strip.setPointerCapture(e.pointerId); setColourFromY(e.clientY); });
   strip.addEventListener('pointermove', (e) => { if (strip.hasPointerCapture(e.pointerId)) setColourFromY(e.clientY); });
   strip.addEventListener('pointerup', savePrefs);
+  // Opacity (grey strip): tap or drag
+  function setOpacityFromY(clientY) {
+    const r = opStrip.getBoundingClientRect();
+    opac = Math.round(opacityAt(Math.min(1, Math.max(0, (clientY - r.top) / r.height))) * 100) / 100;
+    if (brush === 'erase') brush = 'pen';
+    syncTools();
+  }
+  opStrip.addEventListener('pointerdown', (e) => { opStrip.setPointerCapture(e.pointerId); setOpacityFromY(e.clientY); });
+  opStrip.addEventListener('pointermove', (e) => { if (opStrip.hasPointerCapture(e.pointerId)) setOpacityFromY(e.clientY); });
+  opStrip.addEventListener('pointerup', savePrefs);
+  // Stroke size (black wedge): tap or slide along it
+  function setSizeFromX(clientX) {
+    const r = sizeEl.getBoundingClientRect(), x = (clientX - r.left) * (sizeEl.offsetWidth / r.width);
+    sizeT = Math.round(Math.min(1, Math.max(0, (x - SIZE_X0) / (SIZE_X1 - SIZE_X0))) * 100) / 100;
+    syncTools();
+  }
+  sizeEl.addEventListener('pointerdown', (e) => { sizeEl.setPointerCapture(e.pointerId); setSizeFromX(e.clientX); });
+  sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromX(e.clientX); });
+  sizeEl.addEventListener('pointerup', savePrefs);
+  sizeEl.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 0.05, ArrowLeft: -0.05 }[e.key];
+    if (!step) return;
+    e.preventDefault(); sizeT = Math.min(1, Math.max(0, sizeT + step)); savePrefs(); syncTools();
+  });
   strip.addEventListener('keydown', (e) => {
     const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
     if (!step) return;
@@ -1122,7 +1167,7 @@ window.Q_SCREENS = {
   function pt(e) {
     const p = local(canvas, e.clientX, e.clientY);
     const pr = e.pressure || 0.5;
-    const w = brush === 'thick' ? 7 + pr * 3 : 1.2 + pr * 1.6;
+    const w = penWidth() * (0.75 + pr * 0.5);
     return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
 
@@ -1134,7 +1179,7 @@ window.Q_SCREENS = {
       const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y);
       return;
     }
-    const opacity = brush === 'thick' ? MARKER_OPACITY : 1;
+    const opacity = opac;
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
     current = { c: color, o: opacity, p: [last] };
@@ -1640,7 +1685,7 @@ window.Q_SCREENS = {
   // The Library follows the chosen instrument: its icon in the header, and the part names in the list
   const LIB_ICON_BOX = {          // Figma: header 51:2505 horn, 51:2525 trumpet, 51:2551 conductor, 51:2569 choir, 51:2581 percussion
     horn: [9, 15, 49, 46], trumpet: [5, 2, 62, 59], conductor: [33, 10, 3.39, 52],
-    choir: [17, 15, 33, 44.4], percussion: [11, 22, 42.77, 29.26],
+    choir: [8, 14, 51, 45], percussion: [11, 22, 42.77, 29.26],
   };
   function libraryInstrument(o) {
     const icon = document.querySelector('.drawer__icon');

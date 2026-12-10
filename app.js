@@ -110,14 +110,13 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v3';
+  const PREFS = 'q.pen.prefs.v4';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
-  // Marker = broad and see-through (the notes stay readable under it); pen = fine and solid.
-  const MARKER_OPACITY = 0.45;
-  let brush = 'thin', colourT = 0.26, color = '#f8adff';
+  // One pen: its colour (colour strip), opacity (grey strip) and stroke size (black wedge) are chosen in the panel.
+  let brush = 'pen', colourT = 0.258, color = '#ff0206', opac = 1, sizeT = 0.084;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -129,8 +128,10 @@
   } catch (e) {}
   try {
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
-    if (pr.brush) brush = pr.brush;
+    if (pr.brush === 'erase') brush = 'erase';
     if (typeof pr.t === 'number') colourT = pr.t;
+    if (typeof pr.o === 'number') opac = pr.o;
+    if (typeof pr.s === 'number') sizeT = pr.s;
   } catch (e) {}
 
   function save() {
@@ -175,13 +176,13 @@
   function remember(op) { ops.push(op); }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT, o: opac, s: sizeT })); } catch (e) {}
   }
 
-  /* Colour strip (Figma "Rectangle 5"): top white → … → bottom black. The oval shows the colour
-     under its centre; drag it (or tap the strip) to choose. */
-  const STOPS = [[0, [255, 255, 255]], [0.14904, [255, 182, 183]], [0.30769, [248, 173, 255]],
-    [0.46635, [255, 253, 163]], [0.64423, [196, 254, 181]], [0.8125, [187, 249, 255]], [1, [0, 0, 0]]];
+  /* Colour strip (Figma "Rectangle 5" 23:1743): top white → red → yellow → green → cyan → black.
+     The oval shows the colour under its centre; drag it (or tap the strip) to choose. */
+  const STOPS = [[0, [255, 255, 255]], [0.26, [255, 0, 4]], [0.466, [255, 253, 133]], [0.644, [196, 254, 181]],
+    [0.812, [187, 249, 255]], [0.906, [0, 0, 0]], [1, [0, 0, 0]]];
   function colourAt(t) {
     for (let i = 1; i < STOPS.length; i++) {
       if (t <= STOPS[i][0]) {
@@ -192,7 +193,12 @@
     return '#000000';
   }
   const strip = $('colours'), knob = $('colourKnob');
-  const KNOB_PAD = 12.25;                        // the oval stays inside the strip
+  const KNOB_PAD = 13;                           // the oval stays inside the strip
+  const opStrip = $('opacity'), sizeEl = $('size'), sizeKnob = $('sizeKnob');
+  // Stroke size wedge: the oval slides from the tip (thin) to the pen (thick)
+  const SIZE_X0 = 38.5, SIZE_X1 = 236;           // oval centre range inside the 260px wedge box
+  const penWidth = () => 1.2 + sizeT * 18;       // px on the score
+  const opacityAt = (t) => Math.min(1, 0.1 + 0.9 * (1 - t) / 0.906);   // grey strip: bottom solid, top faint
   function syncTools() {
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
@@ -201,7 +207,12 @@
     color = colourAt(colourT);
     knob.style.top = 'calc(' + KNOB_PAD + 'px + ' + colourT + ' * (100% - ' + 2 * KNOB_PAD + 'px))';
     knob.style.setProperty('--c', color);
+    knob.style.setProperty('--o', String(opac));
     strip.setAttribute('aria-valuenow', String(Math.round(colourT * 100)));
+    opStrip.setAttribute('aria-valuenow', String(Math.round(opac * 100)));
+    sizeKnob.style.left = (SIZE_X0 + sizeT * (SIZE_X1 - SIZE_X0)).toFixed(1) + 'px';
+    sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
+    sizeEl.hidden = !(document.body.classList.contains('is-editing') && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
   }
 
@@ -210,6 +221,7 @@
     editBtn.setAttribute('aria-pressed', String(on));
     document.body.classList.toggle('is-editing', on);
     tools.hidden = !on;
+    syncTools();
   };
   tools.querySelectorAll('[data-brush]').forEach((b) => {
     b.onclick = () => { brush = b.dataset.brush; savePrefs(); syncTools(); };
@@ -217,12 +229,36 @@
   function setColourFromY(clientY) {
     const r = strip.getBoundingClientRect(), k = r.height / strip.offsetHeight, pad = KNOB_PAD * k;
     colourT = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
-    if (brush === 'erase') brush = 'thin';         // picking a colour means drawing again
+    if (brush === 'erase') brush = 'pen';          // picking a colour means drawing again
     syncTools();
   }
   strip.addEventListener('pointerdown', (e) => { strip.setPointerCapture(e.pointerId); setColourFromY(e.clientY); });
   strip.addEventListener('pointermove', (e) => { if (strip.hasPointerCapture(e.pointerId)) setColourFromY(e.clientY); });
   strip.addEventListener('pointerup', savePrefs);
+  // Opacity (grey strip): tap or drag
+  function setOpacityFromY(clientY) {
+    const r = opStrip.getBoundingClientRect();
+    opac = Math.round(opacityAt(Math.min(1, Math.max(0, (clientY - r.top) / r.height))) * 100) / 100;
+    if (brush === 'erase') brush = 'pen';
+    syncTools();
+  }
+  opStrip.addEventListener('pointerdown', (e) => { opStrip.setPointerCapture(e.pointerId); setOpacityFromY(e.clientY); });
+  opStrip.addEventListener('pointermove', (e) => { if (opStrip.hasPointerCapture(e.pointerId)) setOpacityFromY(e.clientY); });
+  opStrip.addEventListener('pointerup', savePrefs);
+  // Stroke size (black wedge): tap or slide along it
+  function setSizeFromX(clientX) {
+    const r = sizeEl.getBoundingClientRect(), x = (clientX - r.left) * (sizeEl.offsetWidth / r.width);
+    sizeT = Math.round(Math.min(1, Math.max(0, (x - SIZE_X0) / (SIZE_X1 - SIZE_X0))) * 100) / 100;
+    syncTools();
+  }
+  sizeEl.addEventListener('pointerdown', (e) => { sizeEl.setPointerCapture(e.pointerId); setSizeFromX(e.clientX); });
+  sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromX(e.clientX); });
+  sizeEl.addEventListener('pointerup', savePrefs);
+  sizeEl.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 0.05, ArrowLeft: -0.05 }[e.key];
+    if (!step) return;
+    e.preventDefault(); sizeT = Math.min(1, Math.max(0, sizeT + step)); savePrefs(); syncTools();
+  });
   strip.addEventListener('keydown', (e) => {
     const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
     if (!step) return;
@@ -269,7 +305,7 @@
   function pt(e) {
     const p = local(canvas, e.clientX, e.clientY);
     const pr = e.pressure || 0.5;
-    const w = brush === 'thick' ? 7 + pr * 3 : 1.2 + pr * 1.6;
+    const w = penWidth() * (0.75 + pr * 0.5);
     return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
 
@@ -281,7 +317,7 @@
       const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y);
       return;
     }
-    const opacity = brush === 'thick' ? MARKER_OPACITY : 1;
+    const opacity = opac;
     drawing = true; last = pt(e);
     canvas.setPointerCapture(e.pointerId);
     current = { c: color, o: opacity, p: [last] };
@@ -787,7 +823,7 @@
   // The Library follows the chosen instrument: its icon in the header, and the part names in the list
   const LIB_ICON_BOX = {          // Figma: header 51:2505 horn, 51:2525 trumpet, 51:2551 conductor, 51:2569 choir, 51:2581 percussion
     horn: [9, 15, 49, 46], trumpet: [5, 2, 62, 59], conductor: [33, 10, 3.39, 52],
-    choir: [17, 15, 33, 44.4], percussion: [11, 22, 42.77, 29.26],
+    choir: [8, 14, 51, 45], percussion: [11, 22, 42.77, 29.26],
   };
   function libraryInstrument(o) {
     const icon = document.querySelector('.drawer__icon');

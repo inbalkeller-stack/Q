@@ -100,75 +100,89 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* Figma "new player display" nav bar (23:1723 …): starts at the top-left corner, fills the width.
    All lines are 1px; neighbouring boxes share one line. */
-.library   { left: 0; top: 0;  width: 65px; height: 73px; }
-.close-bar { left: 0; top: 73px; width: 65px; height: 30px; }
+.library   { left: 0; top: 0;  width: 65px; height: 65px; }
+.close-bar { left: 0; top: 64px; width: 65px; height: 31px; background: #000; }   /* Figma: 65 × 30.4 under the library */
 /* bigger invisible touch area, so the strip is easy to hit with a finger */
 .close-bar::after, .show-bar::after { content: ''; position: absolute; left: -8px; right: -8px; top: 0; bottom: -14px; }
 .close-bar:active img, .show-bar:active svg { opacity: .7; }
 
 .title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; }
 
-.title-box {                   /* 390 × 38 (its left line is the library's right edge) */
-  z-index: 1; left: 64px; top: 0; width: 391px; height: 38px;
-  border: 1px solid #000; padding: 0 0 0 19.4px;
+/* Figma "new player display" 1:2: title 65 → 721 × 32, part 65 → 455 under it, bar number 455 → 719,
+   pencil box 719 → 833 × 65. Neighbours share one 1px line. */
+.title-box {
+  z-index: 1; left: 64px; top: 0; width: 656px; height: 32px;
+  border: 1px solid #000; padding: 0 0 0 22.48px;
 }
-.part-box {                    /* 131 × 36 under the title, lines left / right / bottom; grows for longer names */
-  left: 64px; top: 37px; width: auto; min-width: 132px; height: 36px;
-  border: 1px solid #000; border-top: 0; padding: 0 19.4px;   /* text starts on the same line as the piece name */
+.part-box {                    /* grows for longer names */
+  left: 64px; top: 31px; width: auto; min-width: 391px; height: 34px;
+  border: 1px solid #000; padding: 0 22.48px;   /* text starts on the same line as the piece name */
 }
 .part-box p { white-space: nowrap; }
 .title-box p, .part-box p {
-  font-size: 18.6px; line-height: normal; letter-spacing: 0.745px;
+  font-size: 18.61px; line-height: normal; letter-spacing: 0.745px;
   white-space: pre-wrap; word-break: break-word;
 }
-.bars-box {                    /* 454 → 733, lines top / bottom */
-  left: 454px; top: 0; width: 280px; height: 38px;
-  border-top: 1px solid #000; border-bottom: 1px solid #000;
+.bars-box {
+  left: 454px; top: 31px; width: 266px; height: 34px;
+  border: 1px solid #000;
   justify-content: center;
 }
 .bar-no {                      /* the bar number, Brygada 23 / 0.92, centred */
-  font-size: 23px; letter-spacing: 0.92px; line-height: normal; text-align: center;
+  font-size: 23.05px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {                        /* pencil box 733 → 834 × 73: as wide as the two 50px columns under it */
-  left: 733px; top: 0; width: 101px; height: 73px;
+.edit {                        /* pencil box 719 → 834 × 65 */
+  left: 719px; top: 0; width: 115px; height: 65px;
   border: 1px solid #000; background: #fff;
 }
-.edit[aria-pressed="true"] { background: #000; border-bottom-color: #fff; z-index: 3; }   /* open: one straight white line under it, on top of the tools' top edge */
-.edit[aria-pressed="true"] .pencil img { filter: invert(1); }
-.pencil { position: absolute; left: -1px; top: -1px; width: 101px; height: 73px; }
-.pencil img { width: 101px; height: 73px; display: block; }
+.pencil { position: absolute; left: -1px; top: -1px; width: 115px; height: 65px; }
+.pencil img { width: 115px; height: 65px; display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
-   Figma edit bar, evened out: 50 × 50 squares on a 50px grid (lines at x 733 / 783 / 833,
-   y 72 + 50n), 1px lines shared by neighbours. Column 1: marker. Column 2: pen, eraser,
-   colour strip (5 squares tall), glasses, L, R, fork. */
-.tools { left: 733px; top: 72px; width: 101px; height: 551px; pointer-events: none; }
+   Figma 1:2: one column x 774 → 834 from y 65 — pen 64, eraser 58, opacity 15 + colour 44 (270 tall),
+   glasses 58, L / R / fork 52. 1px lines shared by neighbours. */
+.tools { left: 774px; top: 64px; width: 60px; height: 602px; pointer-events: none; }
 .tools[hidden] { display: none; }
 .tools .cell {
-  position: absolute; pointer-events: auto;
-  left: calc(var(--col) * 50px); top: calc(var(--row) * 50px);
-  width: 51px; height: 51px; padding: 0;
+  position: absolute; pointer-events: auto; left: 0; width: 60px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
   display: flex; align-items: center; justify-content: center;
   -webkit-tap-highlight-color: transparent;
 }
-.tools .cell svg { display: block; width: 50px; height: 50px; flex: none; margin: -1px; }
-.tools [data-brush].is-active { background: #000; color: #fff; border-color: #fff; z-index: 1; }   /* the chosen tool: black, white line */
+.tools .cell svg { display: block; flex: none; margin: -1px; }
+.cell--pen     { top: 0;     height: 65px; }
+.cell--erase   { top: 64px;  height: 59px; }
+.cell--glasses { top: 391px; height: 58px; }
+.cell--L       { top: 448px; height: 52px; }
+.cell--R       { top: 499px; height: 52px; }
+.cell--fork    { top: 550px; height: 52px; }
+.tools [data-brush].is-active { background: #000; color: #fff; }   /* the chosen tool */
 .tools [data-sticker]:active { background: #000; color: #fff; }
 
-.colours {                     /* Figma "Rectangle 5": white → pink → lilac → yellow → green → cyan → black */
-  height: 251px !important; cursor: pointer; touch-action: none;
-  background: linear-gradient(180deg, #fff 0%, rgb(255,182,183) 14.904%, rgb(248,173,255) 30.769%,
-    rgb(255,253,163) 46.635%, rgb(196,254,181) 64.423%, rgb(187,249,255) 81.25%, #000 100%) !important;
+.tools .opacity {              /* Figma "Rectangle 5" (55:205): grey — solid black at the bottom, white at the top */
+  top: 122px; width: 16px; height: 270px; cursor: pointer; touch-action: none;
+  background: linear-gradient(0deg, #000 0%, #000 9.4%, #fff 100%);
 }
-.colours__knob {               /* Figma "Ellipse 23": the chosen colour in a black oval */
-  position: absolute; left: 6px; top: 0; transform: translateY(-50%);
-  width: 37px !important; height: 24.5px !important; margin: 0 !important; pointer-events: none;
+.tools .colours {              /* Figma "Rectangle 5" (23:1743): white → red → yellow → green → cyan → black */
+  left: 15px; top: 122px; width: 45px; height: 270px; cursor: pointer; touch-action: none;
+  background: linear-gradient(180deg, #fff 0%, rgb(255,0,4) 26%, rgb(255,253,133) 46.6%, rgb(196,254,181) 64.4%,
+    rgb(187,249,255) 81.2%, #000 90.6%, #000 100%);
 }
-.colours__knob ellipse { fill: var(--c, #f9affe); stroke: #000; stroke-width: 2; }
-.colours:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
+.tools .colours__knob {        /* Figma "Ellipse 23": the chosen colour in a black oval, 39 × 26 */
+  position: absolute; left: 1.8px; top: 0; transform: translateY(-50%);
+  margin: 0; pointer-events: none;
+}
+.colours__knob ellipse { fill: var(--c, #ff0206); fill-opacity: var(--o, 1); stroke: #000; stroke-width: 1; }
+.colours:focus-visible, .opacity:focus-visible, .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
+
+/* Stroke size: Figma Vector 86 — a black wedge from the pen cell to a point at x 515.5;
+   the grey oval (Ellipse 24) marks the size */
+.size { left: 515px; top: 64px; width: 260px; height: 66px; cursor: pointer; touch-action: none; }
+.size[hidden] { display: none; }
+.size > svg:first-child { display: block; }
+.size__knob { position: absolute; top: 18px; left: 0; transform: translateX(-50%); pointer-events: none; }
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
@@ -243,7 +257,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .bar-hidden .topbar { display: none; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
   position: absolute; top: 0; left: 0; z-index: 11;
-  width: 65px; height: 30px; background: #000;
+  width: 65px; height: 31px; background: #000;
 }
 .show-bar svg { display: block; }
 
