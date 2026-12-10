@@ -114,6 +114,7 @@
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
+  const mark = $('touchMark');                       // touch marker under the finger while editing
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
@@ -210,6 +211,7 @@
     eraseEl.hidden = !(editing && brush === 'erase');
     editBtn.classList.toggle('is-pen', editing && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
+    if (!editing) mark.classList.remove('is-on');
   }
 
   // The pencil box: opens editing with the pen; while erasing, a tap goes back to the pen;
@@ -312,7 +314,6 @@
   }
 
   // Touch mark: a circle the size of the pen stroke (or a square the size of the eraser) under the finger
-  const mark = $('touchMark');
   function showMark(e, on) {
     if (!document.body.classList.contains('is-editing')) { mark.classList.remove('is-on'); return; }
     const p = local(canvas, e.clientX, e.clientY);
@@ -326,23 +327,24 @@
     mark.style.setProperty('--c', color);
   }
   canvas.addEventListener('pointerdown', (e) => showMark(e, true));
-  canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse' || e.pointerType === 'pen') showMark(e, true); });
+  // follows the finger / pencil only while it touches (a mouse may hover)
+  canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') showMark(e, true); });
   const hideMark = () => { mark.classList.remove('is-on'); };
-  canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') hideMark(); });
-  canvas.addEventListener('pointercancel', hideMark);
-  canvas.addEventListener('pointerleave', hideMark);
+  ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture'].forEach((ev) => canvas.addEventListener(ev, hideMark));
+  window.addEventListener('pointerup', hideMark);
+  window.addEventListener('blur', hideMark);
 
   let erasing = false;
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;
     if (brush === 'erase') {
-      erasing = true; canvas.setPointerCapture(e.pointerId);
+      erasing = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {};
       const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y);
       return;
     }
     const opacity = opac;
     drawing = true; last = pt(e);
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {};
     current = { c: color, o: opacity, p: [last] };
     // Live preview: opaque on the scratch layer, shown at the chosen opacity
     lctx.clearRect(0, 0, live.width, live.height);
