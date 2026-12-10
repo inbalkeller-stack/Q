@@ -116,7 +116,7 @@
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
   // One pen: its colour (colour strip), opacity (grey strip) and stroke size (black wedge) are chosen in the panel.
-  let brush = 'pen', colourT = 0.258, color = '#ff0206', opac = 1, sizeT = 0.084;
+  let brush = 'pen', colourT = 0.258, color = '#ff0206', opT = 0.71, opac = 1, sizeT = 0.084;   // opT: dot place on the grey strip (Figma: y 379)
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -130,7 +130,7 @@
     const pr = JSON.parse(localStorage.getItem(PREFS) || '{}');
     if (pr.brush === 'erase') brush = 'erase';
     if (typeof pr.t === 'number') colourT = pr.t;
-    if (typeof pr.o === 'number') opac = pr.o;
+    if (typeof pr.ot === 'number') opT = pr.ot;
     if (typeof pr.s === 'number') sizeT = pr.s;
   } catch (e) {}
 
@@ -176,7 +176,7 @@
   function remember(op) { ops.push(op); }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT, o: opac, s: sizeT })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT, ot: opT, s: sizeT })); } catch (e) {}
   }
 
   /* Colour strip (Figma "Rectangle 5" 23:1743): top white → red → yellow → green → cyan → black.
@@ -193,13 +193,15 @@
     return '#000000';
   }
   const strip = $('colours'), knob = $('colourKnob');
-  const KNOB_PAD = 11.5;                           // the oval stays inside the strip
+  const KNOB_PAD = 13;                             // the oval stays inside the strip
   const opStrip = $('opacity'), sizeEl = $('size'), sizeKnob = $('sizeKnob');
   // Stroke size wedge: the oval slides from the tip (thin) to the pen (thick)
-  const SIZE_X0 = 38.5, SIZE_X1 = 236;           // oval centre range inside the 260px wedge box
+  const SIZE_X0 = 38.5, SIZE_X1 = 240.5;           // oval centre range inside the 260px wedge box
   const penWidth = () => 1.2 + sizeT * 18;       // px on the score
-  const opacityAt = (t) => 0.1 + 0.9 * Math.min(1, t / 0.906);   // t from the top   // grey strip: bottom solid, top faint
+  const opacityAt = (t) => 0.1 + 0.9 * Math.min(1, t / 0.582);   // t from the top; solid on the black lower 42%
+  const DOT_PAD = 7.4;                           // the opacity dot stays inside its strip   // grey strip: bottom solid, top faint
   function syncTools() {
+    opac = Math.round(opacityAt(opT) * 100) / 100;
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
@@ -214,8 +216,10 @@
     const kx = SIZE_X0 + sizeT * (SIZE_X1 - SIZE_X0);
     sizeKnob.style.left = kx.toFixed(1) + 'px';
     sizeKnob.style.top = (30.6 + kx / 258.5 * 2.2).toFixed(1) + 'px';
-    sizeKnob.style.width = (39 - sizeT * 8).toFixed(1) + 'px';
-    sizeKnob.style.height = (26 + sizeT * 21).toFixed(1) + 'px';
+    sizeKnob.style.width = (39 - sizeT * 4).toFixed(1) + 'px';     // Figma: 35 × 52 at the pen
+    sizeKnob.style.height = (26 + sizeT * 26).toFixed(1) + 'px';
+    // Opacity dot (Figma Ellipse 25): where the current opacity sits on the grey strip
+    $('opacityDot').style.top = 'calc(' + DOT_PAD + 'px + ' + opT.toFixed(3) + ' * (100% - ' + 2 * DOT_PAD + 'px))';
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     sizeEl.hidden = !(document.body.classList.contains('is-editing') && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
@@ -243,7 +247,8 @@
   // Opacity (grey strip): tap or drag
   function setOpacityFromY(clientY) {
     const r = opStrip.getBoundingClientRect();
-    opac = Math.round(opacityAt(Math.min(1, Math.max(0, (clientY - r.top) / r.height))) * 100) / 100;
+    const pad = DOT_PAD * r.height / opStrip.offsetHeight;
+    opT = Math.min(1, Math.max(0, (clientY - r.top - pad) / (r.height - 2 * pad)));
     if (brush === 'erase') brush = 'pen';
     syncTools();
   }
