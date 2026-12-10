@@ -193,12 +193,12 @@
     return '#000000';
   }
   const strip = $('colours'), knob = $('colourKnob');
-  const KNOB_PAD = 13;                           // the oval stays inside the strip
+  const KNOB_PAD = 11.5;                           // the oval stays inside the strip
   const opStrip = $('opacity'), sizeEl = $('size'), sizeKnob = $('sizeKnob');
   // Stroke size wedge: the oval slides from the tip (thin) to the pen (thick)
   const SIZE_X0 = 38.5, SIZE_X1 = 236;           // oval centre range inside the 260px wedge box
   const penWidth = () => 1.2 + sizeT * 18;       // px on the score
-  const opacityAt = (t) => Math.min(1, 0.1 + 0.9 * (1 - t) / 0.906);   // grey strip: bottom solid, top faint
+  const opacityAt = (t) => 0.1 + 0.9 * Math.min(1, t / 0.906);   // t from the top   // grey strip: bottom solid, top faint
   function syncTools() {
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
@@ -210,7 +210,12 @@
     knob.style.setProperty('--o', String(opac));
     strip.setAttribute('aria-valuenow', String(Math.round(colourT * 100)));
     opStrip.setAttribute('aria-valuenow', String(Math.round(opac * 100)));
-    sizeKnob.style.left = (SIZE_X0 + sizeT * (SIZE_X1 - SIZE_X0)).toFixed(1) + 'px';
+    // The oval sits on the wedge and grows with it: Figma 39 × 26 at the tip → 31 × 47 at the pen
+    const kx = SIZE_X0 + sizeT * (SIZE_X1 - SIZE_X0);
+    sizeKnob.style.left = kx.toFixed(1) + 'px';
+    sizeKnob.style.top = (30.6 + kx / 258.5 * 2.2).toFixed(1) + 'px';
+    sizeKnob.style.width = (39 - sizeT * 8).toFixed(1) + 'px';
+    sizeKnob.style.height = (26 + sizeT * 21).toFixed(1) + 'px';
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     sizeEl.hidden = !(document.body.classList.contains('is-editing') && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
