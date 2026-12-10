@@ -180,14 +180,18 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size { position: absolute; cursor: pointer; touch-action: none; }
 .size[hidden] { display: none; }
 .size > svg:first-child { display: block; }
-.size--pen { left: 718px; top: 64px; width: 47px; height: 240px; }
-.size--pen > svg:first-child { margin-top: 1px; }
-.size__wedge { fill: var(--pen, #000); stroke: var(--pen, #000); transition: fill .2s, stroke .2s; }   /* the pen's wedge shows the colour in use */
-.size--erase { left: 553px; top: 275px; width: 239px; height: 45px; }   /* Figma 77:501: white, black outline */
+.size--pen { left: 718px; top: 64px; width: 47px; height: 241px; z-index: 4; }
+.size--pen > svg:first-child { margin-top: 0; }
+.size__wedge { fill: var(--pen, #000); transition: fill .2s; }   /* the pen's wedge shows the colour in use … */
+.size__edge { fill: none; stroke: #000; stroke-width: 1; }        /* … always outlined in black, open towards the pencil box */
+.size__arc { fill: #000; }                                       /* the size arc: black … */
+.size--pen.is-black .size__arc { fill: #525151; }                /* … grey on black */
+/* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
+.edit.is-pen { background: var(--pen, #000); border-bottom-color: var(--pen, #000); transition: background-color .2s; }
+.edit.is-pen.is-black .pencil img { filter: invert(1); }
+.size--erase { left: 553px; top: 275px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
-.size__knob { position: absolute; left: 0; top: 0; pointer-events: none; transition: top .2s cubic-bezier(.3,.7,.3,1), left .2s cubic-bezier(.3,.7,.3,1); }
-#sizeKnob { left: 0; }
-#eraseKnob { top: 5.5px; }
+.size__knob { position: absolute; left: 0; top: 0; pointer-events: none; transition: top .2s cubic-bezier(.3,.7,.3,1), left .2s cubic-bezier(.3,.7,.3,1), width .2s cubic-bezier(.3,.7,.3,1), height .2s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
 
 /* Touch mark: while editing, a circle the size of the chosen stroke (or eraser) shows where the finger is */
@@ -461,7 +465,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '8e6b924e';
+    window.Q_BUILD = '52522afa';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -536,11 +540,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <!-- Size wedges — only one open at a time. Pen (Figma 67:267): hangs down from the pencil box, the grey arc
            (Brygada o, 74:352) marks the size. Eraser (77:501): points left from the eraser, arc 77:502. -->
       <div class="size size--pen" id="size" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Pen size" aria-valuemin="0" aria-valuemax="100" hidden>
-        <svg width="47" height="239" viewBox="0 0 47 239" aria-hidden="true"><path class="size__wedge" d="M20.2279 238.127L0.54314 0.499991L45.7279 0.499997L20.2279 238.127Z"/></svg>
-        <svg class="size__knob" id="sizeKnob" width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><path d="M2.79662 7.99117C0.974014 5.6128 0.0721116 2.72567 0.0872066 2.30016e-06L3.41051 0.0184071C3.40012 1.89509 4.21374 3.57526 5.8514 5.05892C7.55261 6.49824 9.85678 7.65045 12.7639 8.51556C15.7344 9.38101 19.087 9.82408 22.8217 9.84476C26.6198 9.8658 29.9763 9.59394 32.8914 9.02918C35.8698 8.46478 38.1856 7.51689 39.8388 6.18552C41.4921 4.85414 42.3266 2.7586 42.3387 0.56913L45.662 0.587535C45.6469 3.3132 44.715 5.85505 42.8661 8.21308C41.0175 10.5264 38.3801 12.3886 34.954 13.7995C31.5278 15.2104 27.4726 15.9029 22.7883 15.877C18.104 15.851 14.0567 15.1137 10.6464 13.6649C7.23608 12.2161 4.61948 10.3249 2.79662 7.99117Z" fill="#525151"/></svg>
+        <svg width="47" height="240" viewBox="0 -1 47 240" aria-hidden="true"><path class="size__wedge" d="M20.2279 238.127L0.54314 -1L45.7279 -1Z"/><path class="size__edge" d="M0.54314 -1L20.2279 238.127L45.7279 -1"/></svg>
+        <svg class="size__knob" id="sizeKnob" width="46" height="16" viewBox="0 0 46 16" preserveAspectRatio="none" aria-hidden="true"><path d="M2.79662 7.99117C0.974014 5.6128 0.0721116 2.72567 0.0872066 2.30016e-06L3.41051 0.0184071C3.40012 1.89509 4.21374 3.57526 5.8514 5.05892C7.55261 6.49824 9.85678 7.65045 12.7639 8.51556C15.7344 9.38101 19.087 9.82408 22.8217 9.84476C26.6198 9.8658 29.9763 9.59394 32.8914 9.02918C35.8698 8.46478 38.1856 7.51689 39.8388 6.18552C41.4921 4.85414 42.3266 2.7586 42.3387 0.56913L45.662 0.587535C45.6469 3.3132 44.715 5.85505 42.8661 8.21308C41.0175 10.5264 38.3801 12.3886 34.954 13.7995C31.5278 15.2104 27.4726 15.9029 22.7883 15.877C18.104 15.851 14.0567 15.1137 10.6464 13.6649C7.23608 12.2161 4.61948 10.3249 2.79662 7.99117Z" class="size__arc"/></svg>
       </div>
       <div class="size size--erase" id="eraseSize" role="slider" tabindex="0" aria-label="Eraser size" aria-valuemin="0" aria-valuemax="100" hidden>
-        <svg width="239" height="45" viewBox="0 0 239 45" aria-hidden="true"><path d="M0.0472412 20.9796L237.547 0.544861L237.561 43.5449L0.0472412 20.9796Z" fill="#fefcfc" stroke="#000"/></svg>
+        <svg width="241" height="45" viewBox="0 0 241 45" aria-hidden="true"><path d="M0.0472412 20.9796L237.547 0.544861H240.5V43.5449H237.561Z" fill="#fefcfc"/><path d="M240.5 0.544861H237.547L0.0472412 20.9796L237.561 43.5449H240.5" fill="none" stroke="#000"/></svg>
         <svg class="size__knob" id="eraseKnob" width="12" height="34" viewBox="0 0 15 43" preserveAspectRatio="none" aria-hidden="true"><path d="M7.33529 2.59792C9.56961 0.865974 12.2887 3.8147e-06 14.8603 3.8147e-06V3.13542C13.0897 3.13542 11.5088 3.9118 10.1176 5.46458C8.76863 7.07708 7.69363 9.25695 6.89265 12.0042C6.09167 14.8111 5.69118 17.9764 5.69118 21.5C5.69118 25.0833 5.9652 28.2486 6.51324 30.9958C7.06127 33.8028 7.96765 35.9826 9.23235 37.5354C10.4971 39.0882 12.4784 39.8646 14.5441 39.8646V43C11.9725 43 9.56961 42.134 7.33529 40.4021C5.14314 38.6701 3.37255 36.1917 2.02353 32.9667C0.67451 29.7417 0 25.9194 0 21.5C0 17.0806 0.67451 13.2583 2.02353 10.0333C3.37255 6.80833 5.14314 4.32986 7.33529 2.59792Z" fill="#000"/></svg>
       </div>
     </header>
@@ -1058,8 +1062,19 @@ window.Q_SCREENS = {
       const on = i === colourI;
       x.classList.toggle('is-chosen', on); x.setAttribute('aria-checked', String(on));
     });
-    sizeKnob.style.top = (PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0)).toFixed(1) + 'px';
-    eraseKnob.style.left = (ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0)).toFixed(1) + 'px';
+    // the arcs sit exactly across their wedge: as wide (pen) / as tall (eraser) as the wedge where they are
+    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 8) / 238;        // centre, along the wedge
+    const pl = 0.543 + 19.685 * kc, pr = 45.728 - 25.5 * kc;                  // wedge edges at that height
+    sizeKnob.style.top = ky.toFixed(1) + 'px';
+    const aw = Math.max(30, pr - pl + 18);                                    // reaches across the wedge, centred on it
+    sizeKnob.style.left = ((pl + pr) / 2 - aw / 2).toFixed(1) + 'px'; sizeKnob.style.width = aw.toFixed(1) + 'px';
+    const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 6) / 237.5;
+    const et = 20.98 - 20.435 * ec, eb = 20.98 + 22.565 * ec;
+    eraseKnob.style.left = kx.toFixed(1) + 'px';
+    eraseKnob.style.top = (et - 1.5).toFixed(1) + 'px'; eraseKnob.style.height = (eb - et + 3).toFixed(1) + 'px';
+    const black = color === '#000000';
+    sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
+    editBtn.style.setProperty('--pen', color);
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
     // one wedge at a time: the pen's (under the pencil) or the eraser's (beside the eraser)
