@@ -444,10 +444,18 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .back, .remember { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
 .back { left: 0; width: 353px; border: 1px solid #000; }          /* Figma Frame 109: red arrow pointing back */
 .back svg { display: block; margin: -1px; }
-.back path { fill: #f00; transition: fill .2s; }
+.back path { fill: #000; transition: fill .2s; }          /* Figma: black */
 .back:not(:disabled):active { background: #000; }
+.back:not(:disabled):active path { fill: #fff; }
 .back:disabled { cursor: default; }
-.back:disabled svg { visibility: hidden; }          /* first question: nothing to go back to */
+/* First question: an "x" in place of the arrow (Figma 74:371) — Brygada, the same size as the "v" of remember me */
+.back__x {
+  position: absolute; left: 157px; top: 36px; width: 20px; height: 43px; display: none;   /* on the same line as the v */
+  font-size: 37px; line-height: 43px; text-align: center; color: #000;
+}
+.back.is-first svg { visibility: hidden; }
+.back.is-first .back__x { display: block; }
+.back.is-first:active .back__x { color: #fff; }
 .remember { left: 352px; width: 482px; display: flex; border: 1px solid #000; }
 .remember__box { width: 129px; height: 115px; background: #fff; flex: none; transition: background-color .2s; }
 .remember__box svg { display: block; margin-top: -1px; }
@@ -478,7 +486,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'c3664654';
+    window.Q_BUILD = 'ae6c3c9e';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -650,7 +658,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <div class="choose__bottom">
         <!-- Figma "choose your wand" 10:1301 / 72:287: back arrow (left) and "remember me". No forward arrow:
              tapping an instrument turns it red and moves on by itself. -->
-        <button class="back" id="backBtn" aria-label="back"><svg width="353" height="117" viewBox="0 0 353 117" aria-hidden="true"><path d="M132.037 46.3256C132.037 44.7616 131.716 43.5586 131.075 42.7164C130.433 41.8341 129.691 41.2326 128.849 40.9118C128.047 40.5509 127.365 40.3704 126.804 40.3704C125.841 40.3704 125.039 40.6712 124.397 41.2727C123.796 41.8341 123.495 42.5359 123.495 43.3781C123.495 44.2202 123.776 44.922 124.337 45.4835C124.939 46.085 125.661 46.3858 126.503 46.3858C127.305 46.3858 127.947 46.085 128.428 45.4835C128.949 44.922 129.23 44.2603 129.27 43.4984C129.551 43.7791 129.771 44.12 129.932 44.521C130.132 44.922 130.232 45.4233 130.232 46.0249C130.232 46.7066 130.092 47.2881 129.811 47.7693C129.571 48.2907 129.17 48.7117 128.608 49.0326C128.047 49.3534 127.305 49.594 126.383 49.7544C125.5 49.9148 124.438 49.995 123.194 49.995L91.1324 49.995L90.8316 49.6943L88.4001 45.6338C88.4001 46.6765 88.4001 46.8746 88.7262 48.2506C88.6861 49.2932 88.646 50.3359 88.6059 51.3786C88.5658 52.4212 88.5056 53.4639 88.4254 54.5066L89.6409 55.5598L120.247 54.8073C122.332 54.8073 124.277 54.5066 126.082 53.905C127.886 53.3436 129.33 52.4413 130.413 51.1981C131.496 49.9549 132.037 48.3308 132.037 46.3256Z"/><path d="M89.6409 55.5598L73.5 55.5L88.4002 45.6339L89.6409 55.5598Z"/><path d="M89.8519 58.9815L73.5 55.5L91.0927 52.7778L89.8519 58.9815Z"/></svg></button>
+        <button class="back" id="backBtn" aria-label="back"><span class="back__x" aria-hidden="true">x</span><svg width="353" height="117" viewBox="0 0 353 117" aria-hidden="true"><path d="M132.037 46.3256C132.037 44.7616 131.716 43.5586 131.075 42.7164C130.433 41.8341 129.691 41.2326 128.849 40.9118C128.047 40.5509 127.365 40.3704 126.804 40.3704C125.841 40.3704 125.039 40.6712 124.397 41.2727C123.796 41.8341 123.495 42.5359 123.495 43.3781C123.495 44.2202 123.776 44.922 124.337 45.4835C124.939 46.085 125.661 46.3858 126.503 46.3858C127.305 46.3858 127.947 46.085 128.428 45.4835C128.949 44.922 129.23 44.2603 129.27 43.4984C129.551 43.7791 129.771 44.12 129.932 44.521C130.132 44.922 130.232 45.4233 130.232 46.0249C130.232 46.7066 130.092 47.2881 129.811 47.7693C129.571 48.2907 129.17 48.7117 128.608 49.0326C128.047 49.3534 127.305 49.594 126.383 49.7544C125.5 49.9148 124.438 49.995 123.194 49.995L91.1324 49.995L90.8316 49.6943L88.4001 45.6338C88.4001 46.6765 88.4001 46.8746 88.7262 48.2506C88.6861 49.2932 88.646 50.3359 88.6059 51.3786C88.5658 52.4212 88.5056 53.4639 88.4254 54.5066L89.6409 55.5598L120.247 54.8073C122.332 54.8073 124.277 54.5066 126.082 53.905C127.886 53.3436 129.33 52.4413 130.413 51.1981C131.496 49.9549 132.037 48.3308 132.037 46.3256Z"/><path d="M89.6409 55.5598L73.5 55.5L88.4002 45.6339L89.6409 55.5598Z"/><path d="M89.8519 58.9815L73.5 55.5L91.0927 52.7778L89.8519 58.9815Z"/></svg></button>
         <button class="remember" id="rememberBtn" role="checkbox" aria-checked="false" aria-label="remember me">
           <span class="remember__box"><svg width="129" height="117" viewBox="0 0 129 117" aria-hidden="true"><path transform="translate(-9 6)" d="M76.173 47.98H82.907V49.275H80.687L74.989 65H72.584L66.405 49.275H63.815V47.98H72.362V49.275H69.957L69.772 49.46L74.434 61.67H74.619L78.948 49.46L78.763 49.275H76.173V47.98Z"/></svg></span>
           <span class="remember__label">remember me</span>
@@ -1642,7 +1650,9 @@ window.Q_SCREENS = {
   // from the right, one after another, while the title changes.
   function setStep(name, shift, dir) {
     step = name; chosen = null; going = false;
-    backBtn.disabled = history.length === 0;
+    backBtn.classList.toggle('is-first', history.length === 0);
+    backBtn.setAttribute('aria-label', history.length === 0 ? 'close' : 'back');
+    backBtn.disabled = history.length === 0 && !FINALS[store.get(PICK)];   // x: only when there is a player to return to
     const away = dir === 'back' ? 70 : -70;                 // back: everything slides the other way
     const fresh = buildStep(name);
     const old = lower;
@@ -1733,7 +1743,11 @@ window.Q_SCREENS = {
   }
   // "{" goes back one question (on the first question there is nothing before it)
   backBtn.addEventListener('click', () => {
-    if (!history.length || going) return;
+    if (going) return;
+    if (!history.length) {                                   // x on the first question: back to the music, nothing changed
+      if (FINALS[store.get(PICK)]) leave(chooseScreen, openPlayer);
+      return;
+    }
     setStep(history.pop(), true, 'back');
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")

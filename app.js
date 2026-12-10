@@ -761,7 +761,9 @@
   // from the right, one after another, while the title changes.
   function setStep(name, shift, dir) {
     step = name; chosen = null; going = false;
-    backBtn.disabled = history.length === 0;
+    backBtn.classList.toggle('is-first', history.length === 0);
+    backBtn.setAttribute('aria-label', history.length === 0 ? 'close' : 'back');
+    backBtn.disabled = history.length === 0 && !FINALS[store.get(PICK)];   // x: only when there is a player to return to
     const away = dir === 'back' ? 70 : -70;                 // back: everything slides the other way
     const fresh = buildStep(name);
     const old = lower;
@@ -852,7 +854,11 @@
   }
   // "{" goes back one question (on the first question there is nothing before it)
   backBtn.addEventListener('click', () => {
-    if (!history.length || going) return;
+    if (going) return;
+    if (!history.length) {                                   // x on the first question: back to the music, nothing changed
+      if (FINALS[store.get(PICK)]) leave(chooseScreen, openPlayer);
+      return;
+    }
     setStep(history.pop(), true, 'back');
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")

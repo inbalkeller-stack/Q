@@ -429,10 +429,18 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .back, .remember { position: absolute; top: 1077px; height: 117px; padding: 0; background: #fff; -webkit-tap-highlight-color: transparent; }
 .back { left: 0; width: 353px; border: 1px solid #000; }          /* Figma Frame 109: red arrow pointing back */
 .back svg { display: block; margin: -1px; }
-.back path { fill: #f00; transition: fill .2s; }
+.back path { fill: #000; transition: fill .2s; }          /* Figma: black */
 .back:not(:disabled):active { background: #000; }
+.back:not(:disabled):active path { fill: #fff; }
 .back:disabled { cursor: default; }
-.back:disabled svg { visibility: hidden; }          /* first question: nothing to go back to */
+/* First question: an "x" in place of the arrow (Figma 74:371) — Brygada, the same size as the "v" of remember me */
+.back__x {
+  position: absolute; left: 157px; top: 36px; width: 20px; height: 43px; display: none;   /* on the same line as the v */
+  font-size: 37px; line-height: 43px; text-align: center; color: #000;
+}
+.back.is-first svg { visibility: hidden; }
+.back.is-first .back__x { display: block; }
+.back.is-first:active .back__x { color: #fff; }
 .remember { left: 352px; width: 482px; display: flex; border: 1px solid #000; }
 .remember__box { width: 129px; height: 115px; background: #fff; flex: none; transition: background-color .2s; }
 .remember__box svg { display: block; margin-top: -1px; }
