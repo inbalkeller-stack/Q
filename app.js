@@ -110,14 +110,14 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v6';
+  const PREFS = 'q.pen.prefs.v7';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
-  let brush = 'pen', colourI = 4, color = '#ff0400', opac = 1, sizeT = 0.3, eraseT = 1;
+  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0.3, eraseT = 0.8;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -181,13 +181,13 @@
   }
 
   /* Colours (Figma Rectangles 8–12): five swatches under the pencil box. Tap one to draw in it. */
-  const SWATCHES = ['#e5a9ff', '#1d7164', '#60fef6', '#fefc60', '#ff0400'];
+  const SWATCHES = ['#e5a9ff', '#1d7164', '#60fef6', '#fefc60', '#ff0400', '#000000'];
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
   const PEN_Y0 = 212, PEN_Y1 = 8;                // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
-  const ERASE_X0 = 14, ERASE_X1 = 222;           // arc left inside the 239px-wide wedge box: small … big
+  const ERASE_X0 = 14, ERASE_X1 = 222;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
@@ -195,7 +195,8 @@
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    color = SWATCHES[colourI] || SWATCHES[4];
+    color = SWATCHES[colourI] || SWATCHES[5];
+    sizeEl.style.setProperty('--pen', color);
     tools.querySelectorAll('[data-colour]').forEach((x, i) => {
       const on = i === colourI;
       x.classList.toggle('is-chosen', on); x.setAttribute('aria-checked', String(on));
@@ -239,7 +240,7 @@
   sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromY(e.clientY); });
   sizeEl.addEventListener('pointerup', savePrefs);
   function setEraseFromX(clientX) {
-    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 7.5;
+    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 6;
     eraseT = Math.round(Math.min(1, Math.max(0, (x - ERASE_X0) / (ERASE_X1 - ERASE_X0))) * 100) / 100;
     syncTools();
   }
