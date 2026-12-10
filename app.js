@@ -110,13 +110,13 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v4';
+  const PREFS = 'q.pen.prefs.v5';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
   const RATIO = 2;
   // One pen: its colour (colour strip), opacity (grey strip) and stroke size (black wedge) are chosen in the panel.
-  let brush = 'pen', colourT = 0.258, color = '#ff0206', opT = 0.71, opac = 1, sizeT = 0.084;   // opT: dot place on the grey strip (Figma: y 379)
+  let brush = 'pen', colourT = 0.258, color = '#ff0206', opT = 0.512, opac = 1, sizeT = 0.084, eraseT = 0;   // opT: the o's place on the grey strip (Figma: y 324)
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -132,6 +132,7 @@
     if (typeof pr.t === 'number') colourT = pr.t;
     if (typeof pr.ot === 'number') opT = pr.ot;
     if (typeof pr.s === 'number') sizeT = pr.s;
+    if (typeof pr.e === 'number') eraseT = pr.e;
   } catch (e) {}
 
   function save() {
@@ -176,7 +177,7 @@
   function remember(op) { ops.push(op); }
 
   function savePrefs() {
-    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT, ot: opT, s: sizeT })); } catch (e) {}
+    try { localStorage.setItem(PREFS, JSON.stringify({ brush, t: colourT, ot: opT, s: sizeT, e: eraseT })); } catch (e) {}
   }
 
   /* Colour strip (Figma "Rectangle 5" 23:1743): top white → red → yellow → green → cyan → black.
@@ -193,13 +194,15 @@
     return '#000000';
   }
   const strip = $('colours'), knob = $('colourKnob');
-  const KNOB_PAD = 13;                             // the oval stays inside the strip
+  const KNOB_PAD = 11.5;                           // the oval stays inside the strip
   const opStrip = $('opacity'), sizeEl = $('size'), sizeKnob = $('sizeKnob');
+  const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
+  const ERASE_X0 = 21, ERASE_X1 = 214;           // eraser o centre range inside the 239px wedge box
   // Stroke size wedge: the oval slides from the tip (thin) to the pen (thick)
   const SIZE_X0 = 38.5, SIZE_X1 = 240.5;           // oval centre range inside the 260px wedge box
   const penWidth = () => 1.2 + sizeT * 18;       // px on the score
-  const opacityAt = (t) => 0.1 + 0.9 * Math.min(1, t / 0.582);   // t from the top; solid on the black lower 42%
-  const DOT_PAD = 7.4;                           // the opacity dot stays inside its strip   // grey strip: bottom solid, top faint
+  const opacityAt = (t) => 0.1 + 0.9 * Math.min(1, t / 0.5);     // t from the top; solid on the lower half
+  const DOT_PAD = 11.5;                          // the opacity dot stays inside its strip   // grey strip: bottom solid, top faint
   function syncTools() {
     opac = Math.round(opacityAt(opT) * 100) / 100;
     tools.querySelectorAll('[data-brush]').forEach((x) => {
@@ -212,12 +215,16 @@
     knob.style.setProperty('--o', String(opac));
     strip.setAttribute('aria-valuenow', String(Math.round(colourT * 100)));
     opStrip.setAttribute('aria-valuenow', String(Math.round(opac * 100)));
-    // The oval sits on the wedge and grows with it: Figma 39 × 26 at the tip → 31 × 47 at the pen
-    const kx = SIZE_X0 + sizeT * (SIZE_X1 - SIZE_X0);
-    sizeKnob.style.left = kx.toFixed(1) + 'px';
-    sizeKnob.style.top = (30.6 + kx / 258.5 * 2.2).toFixed(1) + 'px';
-    sizeKnob.style.width = (39 - sizeT * 4).toFixed(1) + 'px';     // Figma: 35 × 52 at the pen
-    sizeKnob.style.height = (26 + sizeT * 26).toFixed(1) + 'px';
+    // The grey o sits on its wedge and grows with the size: 23 × 30 at the tip → 35 × 52 at the tool
+    const place = (el, t, x0, x1, cy, h0) => {
+      const kx = x0 + t * (x1 - x0);
+      el.style.left = kx.toFixed(1) + 'px'; el.style.top = cy.toFixed(1) + 'px';
+      el.style.width = (23 + t * 12).toFixed(1) + 'px'; el.style.height = (h0 + t * (52 - h0)).toFixed(1) + 'px';
+    };
+    place(sizeKnob, sizeT, SIZE_X0, SIZE_X1, 31.5, 30);
+    place(eraseKnob, eraseT, ERASE_X0, ERASE_X1, 29.8, 34);       // Figma: 23 × 34 at the square tip
+    eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
+    eraseEl.hidden = !(document.body.classList.contains('is-editing') && brush === 'erase');
     // Opacity dot (Figma Ellipse 25): where the current opacity sits on the grey strip
     $('opacityDot').style.top = 'calc(' + DOT_PAD + 'px + ' + opT.toFixed(3) + ' * (100% - ' + 2 * DOT_PAD + 'px))';
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
@@ -264,6 +271,14 @@
   sizeEl.addEventListener('pointerdown', (e) => { sizeEl.setPointerCapture(e.pointerId); setSizeFromX(e.clientX); });
   sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromX(e.clientX); });
   sizeEl.addEventListener('pointerup', savePrefs);
+  function setEraseFromX(clientX) {
+    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width);
+    eraseT = Math.round(Math.min(1, Math.max(0, (x - ERASE_X0) / (ERASE_X1 - ERASE_X0))) * 100) / 100;
+    syncTools();
+  }
+  eraseEl.addEventListener('pointerdown', (e) => { eraseEl.setPointerCapture(e.pointerId); setEraseFromX(e.clientX); });
+  eraseEl.addEventListener('pointermove', (e) => { if (eraseEl.hasPointerCapture(e.pointerId)) setEraseFromX(e.clientX); });
+  eraseEl.addEventListener('pointerup', savePrefs);
   sizeEl.addEventListener('keydown', (e) => {
     const step = { ArrowRight: 0.05, ArrowLeft: -0.05 }[e.key];
     if (!step) return;
@@ -279,8 +294,8 @@
   syncTools();
 
   /* Eraser: wipe over a drawing to remove it (whole strokes, like lifting off a pencil line) */
-  const ERASE_R = 12;
   function eraseAt(x, y) {
+    const ERASE_R = 8 + eraseT * 32;               // eraser size from its wedge
     let hit = false;
     for (let i = strokes.length - 1; i >= 0; i--) {
       const P = strokes[i].p;

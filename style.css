@@ -143,17 +143,17 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* ---------- Edit panel (opens under the pencil) ----------
    Figma 1:2: one column x 774 → 834 from y 65 — pen 64, eraser 58, opacity 15 + colour 44 (270 tall),
    glasses 58, L / R / fork 52. 1px lines shared by neighbours. */
-.tools { left: 763px; top: 64px; width: 71px; height: 602px; pointer-events: none; }   /* Figma: column 763 → 833 */
+.tools { left: 752px; top: 64px; width: 82px; height: 602px; pointer-events: none; }   /* Figma: 752 → 834 for pen, eraser and opacity; the stickers 763 → 834 */
 .tools[hidden] { display: none; }
 .tools .cell {
-  position: absolute; pointer-events: auto; left: 0; width: 71px; padding: 0;
+  position: absolute; pointer-events: auto; left: 11px; width: 71px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
   display: flex; align-items: center; justify-content: center;
   -webkit-tap-highlight-color: transparent;
 }
 .tools .cell svg { display: block; flex: none; margin: -1px; }
-.cell--pen     { top: 0;     height: 65px; }
-.cell--erase   { top: 64px;  height: 59px; }
+.tools .cell--pen   { left: 0; width: 82px; top: 0;    height: 65px; }
+.tools .cell--erase { left: 0; width: 82px; top: 64px; height: 59px; }
 .cell--glasses { top: 391px; height: 58px; }
 .cell--L       { top: 448px; height: 52px; }
 .cell--R       { top: 499px; height: 52px; }
@@ -163,23 +163,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .tools .opacity {              /* Figma "Rectangle 5" (55:205): 26 wide, black on the lower 42%, fading up to
                                   see-through white (82%), the whole strip at 92% */
-  top: 122px; width: 27px; height: 270px; cursor: pointer; touch-action: none; opacity: .92;
+  left: 0; top: 122px; width: 38px; height: 270px; cursor: pointer; touch-action: none; opacity: .92;
   background: linear-gradient(0deg, #000 0%, #000 41.8%, rgba(255,255,255,.82) 100%);
 }
 .tools .opacity::before {      /* extra invisible touch area to the left of the strip */
-  content: ''; position: absolute; left: -16px; top: 0; width: 16px; height: 100%;
+  content: ''; position: absolute; left: -12px; top: 0; width: 12px; height: 100%;
 }
-.opacity__dot {                /* Figma "Ellipse 25": grey dot marking the current opacity, 22 × 14.7 */
-  position: absolute; left: 1.6px; top: 0; transform: translateY(-50%); pointer-events: none;
+.opacity__dot {                /* Figma "o" (67:275): a black Brygada o marking the current opacity, 34 × 23 */
+  position: absolute; left: 1px; top: 0; transform: translateY(-50%); pointer-events: none;
 }
-.opacity__dot ellipse { fill: #7f7777; stroke: #000; stroke-width: .56; }
 .tools .colours {              /* Figma "Rectangle 5" (23:1743): white → red → yellow → green → cyan → black */
-  left: 26px; top: 122px; width: 45px; height: 270px; cursor: pointer; touch-action: none;
+  left: 37px; top: 122px; width: 45px; height: 270px; cursor: pointer; touch-action: none;
   background: linear-gradient(180deg, #fff 0%, rgb(255,0,4) 26%, rgb(255,253,133) 46.6%, rgb(196,254,181) 64.4%,
     rgb(187,249,255) 81.2%, #000 90.6%, #000 100%);
 }
-.tools .colours__knob {        /* Figma "Ellipse 23": the chosen colour in a black oval, 39 × 26 */
-  position: absolute; left: 1.8px; top: 0; width: 39px; height: 26px;
+.tools .colours__knob {        /* Figma "o" (67:274): a black Brygada o, the chosen colour shows through it, 34 × 23 */
+  position: absolute; left: 4px; top: 0; width: 34px; height: 23px;
   transform: translateY(-50%); margin: 0; pointer-events: none;
 }
 .colours__knob ellipse { fill: var(--c, #ff0206); fill-opacity: var(--o, 1); stroke: #000; stroke-width: 1; }
@@ -187,12 +186,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 /* Stroke size: Figma Vector 86 — a black wedge from the pen cell to a point at x 515.5;
    the grey oval (Ellipse 24) marks the size */
-.size { left: 503px; top: 64px; width: 260px; height: 66px; cursor: pointer; touch-action: none; }
+.size { top: 64px; height: 66px; cursor: pointer; touch-action: none; }
+.size--pen { left: 492.5px; width: 260px; }       /* base on the pen cell's edge (x 752) */
+.size--erase { left: 514.5px; top: 129px; width: 239px; height: 59px; }   /* Figma Vector 87 */
 .size[hidden] { display: none; }
 .size > svg:first-child { display: block; }
 .size__knob {                 /* Figma Ellipse 24: grows with the stroke — wide and low at the tip, tall at the pen.
                                   Moves and resizes smoothly ("smart animate") */
-  position: absolute; top: 31px; left: 0; width: 39px; height: 26px; overflow: visible;
+  position: absolute; top: 31px; left: 0; width: 23px; height: 34px; overflow: visible;
   transform: translate(-50%, -50%); pointer-events: none;
   transition: left .22s cubic-bezier(.3,.7,.3,1), width .22s cubic-bezier(.3,.7,.3,1),
     height .22s cubic-bezier(.3,.7,.3,1), top .22s cubic-bezier(.3,.7,.3,1);
