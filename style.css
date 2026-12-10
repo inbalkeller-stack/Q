@@ -183,8 +183,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   transition: opacity .18s ease, transform .18s ease, width .15s, height .15s;
 }
 .touch.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-.touch.is-pen   { background: var(--c); box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0,0,0,.55); }
-.touch.is-erase { background: rgba(255,255,255,.6); box-shadow: inset 0 0 0 1.5px #000, 0 0 0 1.5px #fff; border-radius: 3px; }   /* square, like the eraser's wedge tip */
+.touch.is-pen, .touch.is-erase { border: 2.5px solid #000; background: transparent; box-sizing: border-box; }   /* reference: an open black oval */
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {

@@ -253,23 +253,39 @@
   });
   syncTools();
 
-  /* Eraser: wipe over a drawing to remove it (whole strokes, like lifting off a pencil line) */
+  /* Eraser: wipes away exactly the ink under it — an oval the size chosen on its wedge.
+     A line it crosses is cut in two; only the part under the oval goes. */
+  const eraseR = () => 6 + eraseT * 24;            // half height of the oval (6 … 30px); it is 1.5× as wide
   function eraseAt(x, y) {
-    const ERASE_R = 8 + eraseT * 32;               // eraser size from its wedge
+    const RY = eraseR(), RX = RY * 1.5;
     let hit = false;
     for (let i = strokes.length - 1; i >= 0; i--) {
-      const P = strokes[i].p;
-      for (let j = 0; j < P.length; j++) {
-        const a = P[Math.max(0, j - 1)], b = P[j];
-        // distance from (x,y) to segment a–b
-        const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
-        const t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)) : 0;
-        const d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
-        if (d <= ERASE_R + b[2] / 2) { remember({ t: 'erase', st: strokes[i], i }); strokes.splice(i, 1); hit = true; break; }
+      const st = strokes[i], P = st.p;
+      const pad = Math.max(...P.map((q) => q[2])) / 2;
+      const inside = (q) => { const ux = (q[0] - x) / (RX + q[2] / 2), uy = (q[1] - y) / (RY + q[2] / 2); return ux * ux + uy * uy <= 1; };
+      // quick reject: stroke box far from the oval
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      P.forEach((q) => { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]); });
+      if (maxX < x - RX - pad || minX > x + RX + pad || maxY < y - RY - pad || minY > y + RY + pad) continue;
+      // resample to ~1.5px steps so a long straight line can be cut in its middle
+      const R = [P[0]];
+      for (let k = 1; k < P.length; k++) {
+        const a0 = P[k - 1], b0 = P[k], n = Math.ceil(Math.hypot(b0[0] - a0[0], b0[1] - a0[1]) / 1.5);
+        for (let s = 1; s <= n; s++) {
+          const f = s / n;
+          R.push([a0[0] + (b0[0] - a0[0]) * f, a0[1] + (b0[1] - a0[1]) * f, a0[2] + (b0[2] - a0[2]) * f]);
+        }
       }
+      if (!R.some(inside)) continue;
+      const pieces = []; let run = [];
+      R.forEach((q) => { if (inside(q)) { if (run.length) pieces.push(run); run = []; } else run.push(q.map((v) => Math.round(v * 10) / 10)); });
+      if (run.length) pieces.push(run);
+      remember({ t: 'erase', st, i });
+      strokes.splice(i, 1, ...pieces.filter((pc) => pc.length > 1).map((pc) => ({ c: st.c, o: st.o, p: pc })));
+      hit = true;
     }
     for (let i = stickers.length - 1; i >= 0; i--) {       // and the glasses / L / R / fork stickers
-      const st = stickers[i], r = 24 * (st.s || 1) + ERASE_R;
+      const st = stickers[i], r = 24 * (st.s || 1) + eraseR();
       if (Math.hypot(st.x - x, st.y - y) <= r) {
         remember({ t: 'stickers', prev: stickers.map((q) => ({ ...q })) });
         stickers.splice(i, 1); renderStickers(); hit = true;
@@ -300,17 +316,17 @@
     if (!document.body.classList.contains('is-editing')) { mark.classList.remove('is-on'); return; }
     const p = local(canvas, e.clientX, e.clientY);
     const erase = brush === 'erase';
-    const d = erase ? 2 * (8 + eraseT * 32) : Math.max(6, penWidth());
+    // an open black oval (reference), 1.5× as wide as tall: the eraser's exact area, or the pen's stroke size
+    const hgt = erase ? 2 * eraseR() : Math.max(10, penWidth() + 6);
     mark.className = 'touch ' + (erase ? 'is-erase' : 'is-pen') + (on ? ' is-on' : '');
-    mark.style.width = mark.style.height = d.toFixed(1) + 'px';
+    mark.style.width = (hgt * 1.5).toFixed(1) + 'px'; mark.style.height = hgt.toFixed(1) + 'px';
     mark.style.left = (canvas.offsetLeft + p.x) + 'px';
     mark.style.top = (canvas.offsetTop + p.y) + 'px';
     mark.style.setProperty('--c', color);
-    mark.style.opacity = on && !erase ? String(Math.max(0.35, opac)) : '';
   }
   canvas.addEventListener('pointerdown', (e) => showMark(e, true));
   canvas.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse' || e.pointerType === 'pen') showMark(e, true); });
-  const hideMark = () => { mark.classList.remove('is-on'); mark.style.opacity = ''; };
+  const hideMark = () => { mark.classList.remove('is-on'); };
   canvas.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') hideMark(); });
   canvas.addEventListener('pointercancel', hideMark);
   canvas.addEventListener('pointerleave', hideMark);
