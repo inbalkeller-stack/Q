@@ -187,8 +187,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* Stroke size: Figma Vector 86 — a black wedge from the pen cell to a point at x 515.5;
    the grey oval (Ellipse 24) marks the size */
 .size { top: 64px; height: 66px; cursor: pointer; touch-action: none; }
-.size--pen { left: 492.5px; width: 260px; }       /* base on the pen cell's edge (x 752) */
-.size--erase { left: 514.5px; top: 129px; width: 239px; height: 59px; }   /* Figma Vector 87 */
+.size--pen { left: 494px; width: 260px; }         /* base tucked 1.5px under the pen cell (x 752), so no white seam shows */
+.size--erase { left: 515.5px; top: 129px; width: 239px; height: 59px; }   /* Figma Vector 87 */
 .size[hidden] { display: none; }
 .size > svg:first-child { display: block; }
 .size__knob {                 /* Figma Ellipse 24: grows with the stroke — wide and low at the tip, tall at the pen.
