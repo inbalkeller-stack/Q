@@ -153,7 +153,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .tools .cell svg { position: absolute; left: -1px; top: -1px; display: block; }
 .tools .swatch { height: 36px; background: var(--sw); cursor: pointer; }
-.cell--erase   { top: 210px; }
+.cell--erase   { top: 0; }              /* Figma: right under the pencil box */
 .cell--glasses { top: 255px; height: 44px !important; }
 .cell--L       { top: 298px; height: 44px !important; }
 .cell--R       { top: 341px; height: 45px !important; }
@@ -177,9 +177,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
-.size--erase { left: 553px; top: 275px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
+.size--erase { left: 558px; top: 65px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
-.size__line, .size__dot { transition: top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
+.size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
 
 /* Touch mark: while editing, a circle the size of the chosen stroke (or eraser) shows where the finger is */

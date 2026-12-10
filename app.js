@@ -110,7 +110,7 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v8';
+  const PREFS = 'q.pen.prefs.v9';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
@@ -118,7 +118,7 @@
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
-  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0, eraseT = 0.2;
+  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -186,9 +186,9 @@
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
-  const PEN_Y0 = 12, PEN_Y1 = 242;   // dot centre inside the wedge box: top (thin, Figma y 76) … near the tip (thick)               // arc top inside the 239px-high wedge box: thin … thick
+  const PEN_Y0 = 242, PEN_Y1 = 12;   // dot centre inside the wedge box: near the tip (thin) … top (thick, Figma y 76)               // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
-  const ERASE_X0 = 214, ERASE_X1 = 16;  // dot centre: by the eraser (small) … near the tip (big); Figma x 726           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
+  const ERASE_X0 = 25, ERASE_X1 = 214;  // dot centre: near the tip (small, Figma x 583) … by the eraser (big)           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
@@ -205,14 +205,20 @@
     // a line across the wedge where the dot is; the dot grows towards the tip with the size
     const py = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), pf = (py - 0.5) / 254.75;
     const pl = 0.572 + 34.401 * pf, pr = 70.973 - 36 * pf;
-    Object.assign($('sizeLine').style, { top: py.toFixed(1) + 'px', left: pl.toFixed(1) + 'px', width: (pr - pl).toFixed(1) + 'px' });
-    Object.assign(sizeKnob.style, { top: (py + 1).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
-      width: (12 + sizeT * 16).toFixed(1) + 'px', height: (10 + sizeT * 13).toFixed(1) + 'px' });
+    // the dot shrinks with the wedge (Figma: 12 × 10 at the top … 5 × 4 at the tip); once the wedge is too
+    // narrow for the line beside the dot, only the dot stays
+    const pw = 5 + sizeT * 7, ph = 4 + sizeT * 6;
+    Object.assign($('sizeLine').style, { top: py.toFixed(1) + 'px', left: pl.toFixed(1) + 'px', width: (pr - pl).toFixed(1) + 'px',
+      opacity: pr - pl > pw + 10 ? '1' : '0' });
+    Object.assign(sizeKnob.style, { top: (py + 0.5).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
+      width: pw.toFixed(1) + 'px', height: ph.toFixed(1) + 'px' });
     const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = ex / 237.5;
     const et = 20.98 - 20.435 * ef, eb = 20.98 + 22.565 * ef;
-    Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px' });
+    const ew = 4.1 + eraseT * 5.9, eh = 4.9 + eraseT * 7.1;               // Figma: 4 × 5 at the tip … 10 × 12 by the eraser
+    Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px',
+      opacity: eb - et > eh + 10 ? '1' : '0' });
     Object.assign(eraseKnob.style, { left: (ex + 0.5).toFixed(1) + 'px', top: ((et + eb) / 2).toFixed(1) + 'px',
-      width: (10 + eraseT * 13).toFixed(1) + 'px', height: (12 + eraseT * 16).toFixed(1) + 'px' });
+      width: ew.toFixed(1) + 'px', height: eh.toFixed(1) + 'px' });
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
     editBtn.style.setProperty('--pen', color);
@@ -262,7 +268,7 @@
   eraseEl.addEventListener('pointermove', (e) => { if (eraseEl.hasPointerCapture(e.pointerId)) setEraseFromX(e.clientX); });
   eraseEl.addEventListener('pointerup', savePrefs);
   sizeEl.addEventListener('keydown', (e) => {
-    const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
+    const step = { ArrowUp: 0.05, ArrowDown: -0.05 }[e.key];
     if (!step) return;
     e.preventDefault(); sizeT = Math.min(1, Math.max(0, sizeT + step)); savePrefs(); syncTools();
   });

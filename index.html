@@ -168,7 +168,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .tools .cell svg { position: absolute; left: -1px; top: -1px; display: block; }
 .tools .swatch { height: 36px; background: var(--sw); cursor: pointer; }
-.cell--erase   { top: 210px; }
+.cell--erase   { top: 0; }              /* Figma: right under the pencil box */
 .cell--glasses { top: 255px; height: 44px !important; }
 .cell--L       { top: 298px; height: 44px !important; }
 .cell--R       { top: 341px; height: 45px !important; }
@@ -192,9 +192,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
-.size--erase { left: 553px; top: 275px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
+.size--erase { left: 558px; top: 65px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
-.size__line, .size__dot { transition: top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
+.size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
 
 /* Touch mark: while editing, a circle the size of the chosen stroke (or eraser) shows where the finger is */
@@ -468,7 +468,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '62d36f98';
+    window.Q_BUILD = 'c8679dcb';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -531,7 +531,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <!-- Edit panel (Figma "new player display" 1:2 / 77:452): a 45px column at x 790 under the pencil box —
            five colours, eraser, glasses, L, R, fork. The pen is the pencil box itself. -->
       <div class="tools" id="tools" hidden>
-        <div class="swatches" role="radiogroup" aria-label="Colour"><button class="cell swatch" data-colour="#e5a9ff" role="radio" aria-label="lilac" style="--sw:#e5a9ff;top:0px"></button><button class="cell swatch" data-colour="#1d7164" role="radio" aria-label="green" style="--sw:#1d7164;top:35px"></button><button class="cell swatch" data-colour="#60fef6" role="radio" aria-label="turquoise" style="--sw:#60fef6;top:70px"></button><button class="cell swatch" data-colour="#fefc60" role="radio" aria-label="yellow" style="--sw:#fefc60;top:105px"></button><button class="cell swatch" data-colour="#ff0400" role="radio" aria-label="red" style="--sw:#ff0400;top:140px"></button><button class="cell swatch" data-colour="#000000" role="radio" aria-label="black" style="--sw:#000000;top:175px"></button></div>
+        <div class="swatches" role="radiogroup" aria-label="Colour"><button class="cell swatch" data-colour="#e5a9ff" role="radio" aria-label="lilac" style="--sw:#e5a9ff;top:45px"></button><button class="cell swatch" data-colour="#1d7164" role="radio" aria-label="green" style="--sw:#1d7164;top:80px"></button><button class="cell swatch" data-colour="#60fef6" role="radio" aria-label="turquoise" style="--sw:#60fef6;top:115px"></button><button class="cell swatch" data-colour="#fefc60" role="radio" aria-label="yellow" style="--sw:#fefc60;top:150px"></button><button class="cell swatch" data-colour="#ff0400" role="radio" aria-label="red" style="--sw:#ff0400;top:185px"></button><button class="cell swatch" data-colour="#000000" role="radio" aria-label="black" style="--sw:#000000;top:220px"></button></div>
         <button class="cell cell--erase" data-brush="erase" role="switch" aria-label="Eraser — wipe over a drawing to remove it"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M13.3646 33.5558L19.2109 31.5446L22.2982 31.5715L22.4691 31.5446L30.963 19.8756L30.9361 19.7048L29.3538 18.553L29.8577 17.8608L35 21.6039L34.4961 22.2961L32.9139 21.1444L32.743 21.1713L24.2491 32.8403L25.8582 32.8403L25.8582 33.5558L13.3646 33.5558ZM13.3646 26.4843L14.1623 25.4981L22.6562 13.8291L22.9504 13.3661L22.9513 13.3674L26.6932 15.5574L26.1894 16.2496L24.6071 15.0979L24.4362 15.1248L15.9423 26.7938L15.9693 26.9647L17.5515 28.1164L17.0476 28.8086L13.3646 26.4843ZM19.7218 20.7703L20.2256 20.078L27.5435 25.4047L27.0396 26.0969L19.7218 20.7703Z" fill="currentColor"/><path d="M26.9871 16.3944L29.0053 17.9081" stroke-width="1.00914" stroke="currentColor"/><path d="M17.8038 28.8041L19.8221 30.3178" stroke-width="1.00914" stroke="currentColor"/></svg></button>
         <div class="stickers" aria-label="Stickers — drag onto the score">
           <button class="cell cell--glasses" data-sticker="glasses" aria-label="Glasses sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M21.5381 20.1468L22.0855 20.1643L22.0873 20.1717L22.0874 20.1461C22.0874 20.3777 22.0727 19.5409 22.0727 19.7726C22.0816 19.9953 22.0905 20.2225 22.0994 20.4541C22.1083 20.6858 22.1217 20.9174 22.1395 21.1491L22.0727 21.2159H20.9367C21.2485 21.3852 21.5381 21.6525 21.8054 22.0177C22.0727 22.3741 22.2063 22.8151 22.2063 23.3408C22.2063 23.8754 22.0771 24.352 21.8187 24.7708C21.5515 25.1806 21.1817 25.5058 20.7095 25.7463C20.2284 25.978 19.6671 26.0938 19.0256 26.0938C18.3841 26.0938 17.8229 25.978 17.3417 25.7463C16.8517 25.5058 16.4731 25.1806 16.2058 24.7708C15.9296 24.352 15.7915 23.8754 15.7915 23.3408C15.7915 22.7795 15.9162 22.3296 16.1657 21.991C16.4152 21.6435 16.7136 21.3852 17.0611 21.2159H12.8514L12.7846 21.2827L12.7846 22.285H12.3168C12.3168 22.0534 12.3168 21.8217 12.3168 21.5901C12.3079 21.3584 12.299 21.1313 12.2901 20.9085C12.2812 20.6769 12.2678 20.4452 12.25 20.2136L12.3168 20.1468H21.5381ZM20.0012 21.2159H17.9966C17.4264 21.4654 17.0165 21.7594 16.7671 22.0979C16.5176 22.4365 16.3929 22.7884 16.3929 23.1537C16.3929 23.6615 16.5889 24.0803 16.9809 24.4099C17.364 24.7307 17.9921 24.891 18.8653 24.891C19.7384 24.891 20.4155 24.7307 20.8966 24.4099C21.3688 24.0803 21.6049 23.6615 21.6049 23.1537C21.6049 22.7884 21.4802 22.4365 21.2307 22.0979C20.9812 21.7594 20.5714 21.4654 20.0012 21.2159Z" fill="currentColor"/><path d="M24.8664 20.105L24.3191 20.0522C24.3191 20.2839 24.3318 19.4991 24.3318 19.7308C24.3229 19.9535 24.314 20.1807 24.3051 20.4123C24.2962 20.644 24.2828 20.8756 24.265 21.1073L24.3318 21.1741H25.4678C25.156 21.3434 24.8664 21.6106 24.5991 21.9759C24.3318 22.3323 24.1982 22.7733 24.1982 23.299C24.1982 23.8336 24.3274 24.3102 24.5857 24.729C24.853 25.1388 25.2228 25.464 25.695 25.7045C26.1761 25.9362 26.7374 26.052 27.3789 26.052C28.0203 26.052 28.5816 25.9362 29.0627 25.7045C29.5528 25.464 29.9314 25.1388 30.1987 24.729C30.4749 24.3102 30.613 23.8336 30.613 23.299C30.613 22.7377 30.4882 22.2878 30.2388 21.9492C29.9893 21.6017 29.6909 21.3434 29.3434 21.1741H33.5531L33.6199 21.2409V22.2432H34.0877C34.0877 22.0116 34.0877 21.7799 34.0877 21.5483C34.0966 21.3166 34.1055 21.0894 34.1144 20.8667C34.1233 20.6351 34.1367 20.4034 34.1545 20.1718L34.0877 20.105H24.8664ZM26.4033 21.1741H28.4079C28.9781 21.4235 29.3879 21.7176 29.6374 22.0561C29.8869 22.3947 30.0116 22.7466 30.0116 23.1119C30.0116 23.6197 29.8156 24.0385 29.4236 24.3681C29.0405 24.6889 28.4123 24.8492 27.5392 24.8492C26.6661 24.8492 25.989 24.6889 25.5079 24.3681C25.0357 24.0385 24.7996 23.6197 24.7996 23.1119C24.7996 22.7466 24.9243 22.3947 25.1738 22.0561C25.4232 21.7176 25.8331 21.4235 26.4033 21.1741Z" fill="currentColor"/><path d="M24.8816 24.25H21.5738" stroke-width="0.5513" stroke="currentColor"/></svg></button>
@@ -974,7 +974,7 @@ window.Q_SCREENS = {
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v8';
+  const PREFS = 'q.pen.prefs.v9';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
@@ -982,7 +982,7 @@ window.Q_SCREENS = {
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
-  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0, eraseT = 0.2;
+  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -1050,9 +1050,9 @@ window.Q_SCREENS = {
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
-  const PEN_Y0 = 12, PEN_Y1 = 242;   // dot centre inside the wedge box: top (thin, Figma y 76) … near the tip (thick)               // arc top inside the 239px-high wedge box: thin … thick
+  const PEN_Y0 = 242, PEN_Y1 = 12;   // dot centre inside the wedge box: near the tip (thin) … top (thick, Figma y 76)               // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
-  const ERASE_X0 = 214, ERASE_X1 = 16;  // dot centre: by the eraser (small) … near the tip (big); Figma x 726           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
+  const ERASE_X0 = 25, ERASE_X1 = 214;  // dot centre: near the tip (small, Figma x 583) … by the eraser (big)           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
@@ -1069,14 +1069,20 @@ window.Q_SCREENS = {
     // a line across the wedge where the dot is; the dot grows towards the tip with the size
     const py = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), pf = (py - 0.5) / 254.75;
     const pl = 0.572 + 34.401 * pf, pr = 70.973 - 36 * pf;
-    Object.assign($('sizeLine').style, { top: py.toFixed(1) + 'px', left: pl.toFixed(1) + 'px', width: (pr - pl).toFixed(1) + 'px' });
-    Object.assign(sizeKnob.style, { top: (py + 1).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
-      width: (12 + sizeT * 16).toFixed(1) + 'px', height: (10 + sizeT * 13).toFixed(1) + 'px' });
+    // the dot shrinks with the wedge (Figma: 12 × 10 at the top … 5 × 4 at the tip); once the wedge is too
+    // narrow for the line beside the dot, only the dot stays
+    const pw = 5 + sizeT * 7, ph = 4 + sizeT * 6;
+    Object.assign($('sizeLine').style, { top: py.toFixed(1) + 'px', left: pl.toFixed(1) + 'px', width: (pr - pl).toFixed(1) + 'px',
+      opacity: pr - pl > pw + 10 ? '1' : '0' });
+    Object.assign(sizeKnob.style, { top: (py + 0.5).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
+      width: pw.toFixed(1) + 'px', height: ph.toFixed(1) + 'px' });
     const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = ex / 237.5;
     const et = 20.98 - 20.435 * ef, eb = 20.98 + 22.565 * ef;
-    Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px' });
+    const ew = 4.1 + eraseT * 5.9, eh = 4.9 + eraseT * 7.1;               // Figma: 4 × 5 at the tip … 10 × 12 by the eraser
+    Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px',
+      opacity: eb - et > eh + 10 ? '1' : '0' });
     Object.assign(eraseKnob.style, { left: (ex + 0.5).toFixed(1) + 'px', top: ((et + eb) / 2).toFixed(1) + 'px',
-      width: (10 + eraseT * 13).toFixed(1) + 'px', height: (12 + eraseT * 16).toFixed(1) + 'px' });
+      width: ew.toFixed(1) + 'px', height: eh.toFixed(1) + 'px' });
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
     editBtn.style.setProperty('--pen', color);
@@ -1126,7 +1132,7 @@ window.Q_SCREENS = {
   eraseEl.addEventListener('pointermove', (e) => { if (eraseEl.hasPointerCapture(e.pointerId)) setEraseFromX(e.clientX); });
   eraseEl.addEventListener('pointerup', savePrefs);
   sizeEl.addEventListener('keydown', (e) => {
-    const step = { ArrowDown: 0.05, ArrowUp: -0.05 }[e.key];
+    const step = { ArrowUp: 0.05, ArrowDown: -0.05 }[e.key];
     if (!step) return;
     e.preventDefault(); sizeT = Math.min(1, Math.max(0, sizeT + step)); savePrefs(); syncTools();
   });
