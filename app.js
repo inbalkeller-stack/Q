@@ -186,9 +186,9 @@
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
-  const PEN_Y0 = 212, PEN_Y1 = 8;                // arc top inside the 239px-high wedge box: thin … thick
+  const PEN_Y0 = 205, PEN_Y1 = 1;                 // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
-  const ERASE_X0 = 14, ERASE_X1 = 222;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
+  const ERASE_X0 = 14, ERASE_X1 = 221;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
@@ -202,13 +202,13 @@
       const on = i === colourI;
       x.classList.toggle('is-chosen', on); x.setAttribute('aria-checked', String(on));
     });
-    // the arcs keep their Figma size (pen 46 × 16, eraser 12 × 34); they ride centred on their wedge
-    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 8) / 238;        // arc centre, along the wedge
+    // the ovals keep their Figma size (pen 42 × 19, eraser 18 × 41); they ride centred on their wedge
+    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 9.5) / 238;      // oval centre, along the wedge
     const pmid = (0.543 + 19.685 * kc + 45.728 - 25.5 * kc) / 2;               // wedge middle at that height
-    sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 23).toFixed(1) + 'px';
-    const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 6) / 237.5;
+    sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 21).toFixed(1) + 'px';
+    const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 9) / 237.5;
     const emid = 20.98 + (22.565 - 20.435) / 2 * ec;                          // wedge middle at that point
-    eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 17).toFixed(1) + 'px';
+    eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 20.5).toFixed(1) + 'px';
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
     editBtn.style.setProperty('--pen', color);
@@ -242,7 +242,7 @@
   });
   // Pen size: tap or slide along the hanging wedge
   function setSizeFromY(clientY) {
-    const r = sizeEl.getBoundingClientRect(), y = (clientY - r.top) * (sizeEl.offsetHeight / r.height) - 8;
+    const r = sizeEl.getBoundingClientRect(), y = (clientY - r.top) * (sizeEl.offsetHeight / r.height) - 9.5;
     sizeT = Math.round(Math.min(1, Math.max(0, (y - PEN_Y0) / (PEN_Y1 - PEN_Y0))) * 100) / 100;
     syncTools();
   }
@@ -250,7 +250,7 @@
   sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromY(e.clientY); });
   sizeEl.addEventListener('pointerup', savePrefs);
   function setEraseFromX(clientX) {
-    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 6;
+    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 9;
     eraseT = Math.round(Math.min(1, Math.max(0, (x - ERASE_X0) / (ERASE_X1 - ERASE_X0))) * 100) / 100;
     syncTools();
   }

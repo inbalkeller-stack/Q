@@ -169,8 +169,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen > svg:first-child { margin-top: 0; }
 .size__wedge { fill: var(--pen, #000); transition: fill .2s; }   /* the pen's wedge shows the colour in use … */
 .size__edge { fill: none; stroke: #000; stroke-width: 1; }        /* … always outlined in black, open towards the pencil box */
-.size__arc { fill: #000; }                                       /* the size arc: black … */
-.size--pen.is-black .size__arc { fill: #525151; }                /* … grey on black */
+.size__ring { fill: none; stroke: #000; stroke-width: 1; }           /* the size oval (Figma Ellipse 25): a thin outline … */
+.size--pen.is-black .size__ring { stroke: #fff; }                  /* … white on the black wedge */
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }

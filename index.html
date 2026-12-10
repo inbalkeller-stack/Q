@@ -184,8 +184,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen > svg:first-child { margin-top: 0; }
 .size__wedge { fill: var(--pen, #000); transition: fill .2s; }   /* the pen's wedge shows the colour in use … */
 .size__edge { fill: none; stroke: #000; stroke-width: 1; }        /* … always outlined in black, open towards the pencil box */
-.size__arc { fill: #000; }                                       /* the size arc: black … */
-.size--pen.is-black .size__arc { fill: #525151; }                /* … grey on black */
+.size__ring { fill: none; stroke: #000; stroke-width: 1; }           /* the size oval (Figma Ellipse 25): a thin outline … */
+.size--pen.is-black .size__ring { stroke: #fff; }                  /* … white on the black wedge */
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
@@ -465,7 +465,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'd525db7e';
+    window.Q_BUILD = 'b9589ca8';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -537,15 +537,15 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
           <button class="cell cell--fork" data-sticker="fork" aria-label="Fork sign sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M25.2868 27.6735L25.8866 28.1844C25.6497 28.525 25.3387 28.8509 24.9536 29.1619C24.5834 29.4581 24.0724 29.6062 23.4208 29.6062C23.0061 29.6062 22.6136 29.5247 22.2434 29.3618C21.8731 29.1989 21.5695 28.9323 21.3326 28.5621C21.1104 28.177 20.9993 27.6735 20.9993 27.0515V20.0537L20.8883 19.9427H19V19.1651C19.8886 19.1059 20.5921 18.706 21.1104 17.9655C21.6436 17.2102 21.9398 16.055 21.999 14.5H22.7765V19.1651H25.6645V19.9427H22.8876L22.7765 20.0537V27.1847C22.7765 27.6735 22.8802 28.0363 23.0876 28.2733C23.2949 28.4954 23.5615 28.6065 23.8873 28.6065C24.1835 28.6065 24.4353 28.525 24.6426 28.3621C24.8648 28.1844 25.0795 27.9549 25.2868 27.6735Z" fill="currentColor"/><path d="M19.2315 19.9423V14.723M25.6464 19.9408V14.723" stroke-width="0.809524" stroke="currentColor"/></svg></button>
         </div>
       </div>
-      <!-- Size wedges — only one open at a time. Pen (Figma 67:267): hangs down from the pencil box, the grey arc
-           (Brygada o, 74:352) marks the size. Eraser (77:501): points left from the eraser, arc 77:502. -->
+      <!-- Size wedges — only one open at a time. Pen (Figma 67:267): hangs down from the pencil box; the oval
+           (Ellipse 25, 84:656) marks the size. Eraser (77:501): points left from the eraser, oval 84:658. -->
       <div class="size size--pen" id="size" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Pen size" aria-valuemin="0" aria-valuemax="100" hidden>
         <svg width="47" height="240" viewBox="0 -1 47 240" aria-hidden="true"><path class="size__wedge" d="M20.2279 238.127L0.54314 -1L45.7279 -1Z"/><path class="size__edge" d="M0.54314 -1L20.2279 238.127L45.7279 -1"/></svg>
-        <svg class="size__knob" id="sizeKnob" width="46" height="16" viewBox="0 0 46 16" aria-hidden="true"><path d="M2.79662 7.99117C0.974014 5.6128 0.0721116 2.72567 0.0872066 2.30016e-06L3.41051 0.0184071C3.40012 1.89509 4.21374 3.57526 5.8514 5.05892C7.55261 6.49824 9.85678 7.65045 12.7639 8.51556C15.7344 9.38101 19.087 9.82408 22.8217 9.84476C26.6198 9.8658 29.9763 9.59394 32.8914 9.02918C35.8698 8.46478 38.1856 7.51689 39.8388 6.18552C41.4921 4.85414 42.3266 2.7586 42.3387 0.56913L45.662 0.587535C45.6469 3.3132 44.715 5.85505 42.8661 8.21308C41.0175 10.5264 38.3801 12.3886 34.954 13.7995C31.5278 15.2104 27.4726 15.9029 22.7883 15.877C18.104 15.851 14.0567 15.1137 10.6464 13.6649C7.23608 12.2161 4.61948 10.3249 2.79662 7.99117Z" class="size__arc"/></svg>
+        <svg class="size__knob" id="sizeKnob" width="42" height="19" viewBox="0 0 42 19" aria-hidden="true"><ellipse class="size__ring" cx="21" cy="9.5" rx="20.5" ry="9"/></svg>
       </div>
       <div class="size size--erase" id="eraseSize" role="slider" tabindex="0" aria-label="Eraser size" aria-valuemin="0" aria-valuemax="100" hidden>
         <svg width="241" height="45" viewBox="0 0 241 45" aria-hidden="true"><path d="M0.0472412 20.9796L237.547 0.544861H240.5V43.5449H237.561Z" fill="#fefcfc"/><path d="M240.5 0.544861H237.547L0.0472412 20.9796L237.561 43.5449H240.5" fill="none" stroke="#000"/></svg>
-        <svg class="size__knob" id="eraseKnob" width="12" height="34" viewBox="0 0 15 43" preserveAspectRatio="none" aria-hidden="true" style="width:12px;height:34px"><path d="M7.33529 2.59792C9.56961 0.865974 12.2887 3.8147e-06 14.8603 3.8147e-06V3.13542C13.0897 3.13542 11.5088 3.9118 10.1176 5.46458C8.76863 7.07708 7.69363 9.25695 6.89265 12.0042C6.09167 14.8111 5.69118 17.9764 5.69118 21.5C5.69118 25.0833 5.9652 28.2486 6.51324 30.9958C7.06127 33.8028 7.96765 35.9826 9.23235 37.5354C10.4971 39.0882 12.4784 39.8646 14.5441 39.8646V43C11.9725 43 9.56961 42.134 7.33529 40.4021C5.14314 38.6701 3.37255 36.1917 2.02353 32.9667C0.67451 29.7417 0 25.9194 0 21.5C0 17.0806 0.67451 13.2583 2.02353 10.0333C3.37255 6.80833 5.14314 4.32986 7.33529 2.59792Z" fill="#000"/></svg>
+        <svg class="size__knob" id="eraseKnob" width="18" height="41" viewBox="0 0 18 41" aria-hidden="true"><ellipse cx="9" cy="20.5" rx="8.5" ry="20" fill="none" stroke="#000"/></svg>
       </div>
     </header>
 
@@ -1046,9 +1046,9 @@ window.Q_SCREENS = {
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
-  const PEN_Y0 = 212, PEN_Y1 = 8;                // arc top inside the 239px-high wedge box: thin … thick
+  const PEN_Y0 = 205, PEN_Y1 = 1;                 // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
-  const ERASE_X0 = 14, ERASE_X1 = 222;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
+  const ERASE_X0 = 14, ERASE_X1 = 221;           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
   const penWidth = () => 1 + sizeT * 14;         // px on the score
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
@@ -1062,13 +1062,13 @@ window.Q_SCREENS = {
       const on = i === colourI;
       x.classList.toggle('is-chosen', on); x.setAttribute('aria-checked', String(on));
     });
-    // the arcs keep their Figma size (pen 46 × 16, eraser 12 × 34); they ride centred on their wedge
-    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 8) / 238;        // arc centre, along the wedge
+    // the ovals keep their Figma size (pen 42 × 19, eraser 18 × 41); they ride centred on their wedge
+    const ky = PEN_Y0 + sizeT * (PEN_Y1 - PEN_Y0), kc = (ky + 9.5) / 238;      // oval centre, along the wedge
     const pmid = (0.543 + 19.685 * kc + 45.728 - 25.5 * kc) / 2;               // wedge middle at that height
-    sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 23).toFixed(1) + 'px';
-    const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 6) / 237.5;
+    sizeKnob.style.top = ky.toFixed(1) + 'px'; sizeKnob.style.left = (pmid - 21).toFixed(1) + 'px';
+    const kx = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ec = (kx + 9) / 237.5;
     const emid = 20.98 + (22.565 - 20.435) / 2 * ec;                          // wedge middle at that point
-    eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 17).toFixed(1) + 'px';
+    eraseKnob.style.left = kx.toFixed(1) + 'px'; eraseKnob.style.top = (emid - 20.5).toFixed(1) + 'px';
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
     editBtn.style.setProperty('--pen', color);
@@ -1102,7 +1102,7 @@ window.Q_SCREENS = {
   });
   // Pen size: tap or slide along the hanging wedge
   function setSizeFromY(clientY) {
-    const r = sizeEl.getBoundingClientRect(), y = (clientY - r.top) * (sizeEl.offsetHeight / r.height) - 8;
+    const r = sizeEl.getBoundingClientRect(), y = (clientY - r.top) * (sizeEl.offsetHeight / r.height) - 9.5;
     sizeT = Math.round(Math.min(1, Math.max(0, (y - PEN_Y0) / (PEN_Y1 - PEN_Y0))) * 100) / 100;
     syncTools();
   }
@@ -1110,7 +1110,7 @@ window.Q_SCREENS = {
   sizeEl.addEventListener('pointermove', (e) => { if (sizeEl.hasPointerCapture(e.pointerId)) setSizeFromY(e.clientY); });
   sizeEl.addEventListener('pointerup', savePrefs);
   function setEraseFromX(clientX) {
-    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 6;
+    const r = eraseEl.getBoundingClientRect(), x = (clientX - r.left) * (eraseEl.offsetWidth / r.width) - 9;
     eraseT = Math.round(Math.min(1, Math.max(0, (x - ERASE_X0) / (ERASE_X1 - ERASE_X0))) * 100) / 100;
     syncTools();
   }
