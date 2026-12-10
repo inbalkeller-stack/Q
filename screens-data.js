@@ -29,7 +29,7 @@ window.Q_SCREENS = {
    {
     "id": "conductor",
     "label": "conductor", "final": true, "part": "full score",
-    "svg": "<path d=\"M419 974H410V965.5L414 955.5L419 967.5V974Z\" fill=\"currentColor\"/><path d=\"M414 955.5L419 967.5V974H410V965.5L414 955.5ZM410 974L414 955.5M419 974L414 955.5M414 953V836\" stroke=\"currentColor\"/>",
+    "svg": "<path d=\"M419 974H410V965.5L414 955.5L419 967.5V974Z\" fill=\"currentColor\"/><path d=\"M414 955.5L419 967.5V974H410V965.5L414 955.5ZM410 974L414 955.5M419 974L414 955.5\" stroke=\"currentColor\"/><path d=\"M414 948.5V838.5\" stroke-width=\"2\" stroke=\"currentColor\"/>",
     "name": [
      416.4,
      1013

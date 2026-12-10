@@ -128,8 +128,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   left: 503px; top: 31px; width: 217px; height: 34px;
   border: 1px solid #000;
 }
-.bar-no {                      /* the bar number, Brygada 23 / 0.92, centred on x 592 as in Figma */
-  position: absolute; left: 88px; transform: translateX(-50%);
+.bar-no {                      /* the bar number, Brygada 23 / 0.92, in the middle of its tab */
+  flex: 1;
   font-size: 23.05px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
@@ -177,7 +177,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
-.size--erase { left: 558px; top: 65px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
+.size--erase { left: 552.5px; top: 64px; width: 239px; height: 46px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
 .size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }

@@ -212,8 +212,8 @@
       opacity: pr - pl > pw + 10 ? '1' : '0' });
     Object.assign(sizeKnob.style, { top: (py + 0.5).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
       width: pw.toFixed(1) + 'px', height: ph.toFixed(1) + 'px' });
-    const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = ex / 237.5;
-    const et = 20.98 - 20.435 * ef, eb = 20.98 + 22.565 * ef;
+    const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = (ex - 0.5) / 237;
+    const et = 23 - 22.5 * ef, eb = 23 + 22.5 * ef;
     const ew = 4.1 + eraseT * 5.9, eh = 4.9 + eraseT * 7.1;               // Figma: 4 × 5 at the tip … 10 × 12 by the eraser
     Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px',
       opacity: eb - et > eh + 10 ? '1' : '0' });

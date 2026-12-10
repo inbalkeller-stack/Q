@@ -143,8 +143,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   left: 503px; top: 31px; width: 217px; height: 34px;
   border: 1px solid #000;
 }
-.bar-no {                      /* the bar number, Brygada 23 / 0.92, centred on x 592 as in Figma */
-  position: absolute; left: 88px; transform: translateX(-50%);
+.bar-no {                      /* the bar number, Brygada 23 / 0.92, in the middle of its tab */
+  flex: 1;
   font-size: 23.05px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
@@ -192,7 +192,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 .edit.is-pen { background: var(--pen, #000); transition: background-color .2s; }   /* its black outline stays; the wedge covers the line only where they meet */
 .edit.is-pen.is-black .pencil img { filter: invert(1); }
-.size--erase { left: 558px; top: 65px; width: 241px; height: 45px; z-index: 4; }   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
+.size--erase { left: 552.5px; top: 64px; width: 239px; height: 46px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
 .size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
@@ -468,7 +468,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'c8679dcb';
+    window.Q_BUILD = 'db5e8672';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -548,7 +548,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
         <i class="size__line" id="sizeLine"></i><i class="size__dot" id="sizeKnob"></i>
       </div>
       <div class="size size--erase" id="eraseSize" role="slider" tabindex="0" aria-label="Eraser size" aria-valuemin="0" aria-valuemax="100" hidden>
-        <svg width="241" height="45" viewBox="0 0 241 45" aria-hidden="true"><path d="M0.0472412 20.9796L237.547 0.544861H240.5V43.5449H237.561Z" fill="#fefcfc"/><path d="M240.5 0.544861H237.547L0.0472412 20.9796L237.561 43.5449H240.5" fill="none" stroke="#000"/></svg>
+        <svg width="239" height="46" viewBox="0 0 239 46" aria-hidden="true"><path d="M0.5 23L237.5 0.5H239V45.5H237.5Z" fill="#fefcfc"/><path d="M237.5 0.5L0.5 23L237.5 45.5" fill="none" stroke="#000"/></svg>
         <i class="size__line size__line--v" id="eraseLine"></i><i class="size__dot" id="eraseKnob"></i>
       </div>
     </header>
@@ -675,7 +675,7 @@ window.Q_SCREENS = {
    {
     "id": "conductor",
     "label": "conductor", "final": true, "part": "full score",
-    "svg": "<path d=\"M419 974H410V965.5L414 955.5L419 967.5V974Z\" fill=\"currentColor\"/><path d=\"M414 955.5L419 967.5V974H410V965.5L414 955.5ZM410 974L414 955.5M419 974L414 955.5M414 953V836\" stroke=\"currentColor\"/>",
+    "svg": "<path d=\"M419 974H410V965.5L414 955.5L419 967.5V974Z\" fill=\"currentColor\"/><path d=\"M414 955.5L419 967.5V974H410V965.5L414 955.5ZM410 974L414 955.5M419 974L414 955.5\" stroke=\"currentColor\"/><path d=\"M414 948.5V838.5\" stroke-width=\"2\" stroke=\"currentColor\"/>",
     "name": [
      416.4,
      1013
@@ -1076,8 +1076,8 @@ window.Q_SCREENS = {
       opacity: pr - pl > pw + 10 ? '1' : '0' });
     Object.assign(sizeKnob.style, { top: (py + 0.5).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
       width: pw.toFixed(1) + 'px', height: ph.toFixed(1) + 'px' });
-    const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = ex / 237.5;
-    const et = 20.98 - 20.435 * ef, eb = 20.98 + 22.565 * ef;
+    const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = (ex - 0.5) / 237;
+    const et = 23 - 22.5 * ef, eb = 23 + 22.5 * ef;
     const ew = 4.1 + eraseT * 5.9, eh = 4.9 + eraseT * 7.1;               // Figma: 4 × 5 at the tip … 10 × 12 by the eraser
     Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px',
       opacity: eb - et > eh + 10 ? '1' : '0' });
