@@ -93,15 +93,24 @@
   scrim.onclick = () => openDrawer(false);
 
   /* ---------- Close bar: hide / show the top bar ---------- */
+  // The tabs slide out to the left one after another (the black tab stays as the "open" tab);
+  // opening slides them back in from the left.
+  const topbar = $('topbar');
+  let barTimer = 0;
   $('closeBarBtn').onclick = () => {
-    document.body.classList.add('bar-hidden');
+    clearTimeout(barTimer);
     $('showBarBtn').hidden = false;
-    fit();
+    topbar.classList.add('is-out');
+    barTimer = setTimeout(() => { document.body.classList.add('bar-hidden'); fit(); }, 420);
   };
   $('showBarBtn').onclick = () => {
+    clearTimeout(barTimer);
     document.body.classList.remove('bar-hidden');
-    $('showBarBtn').hidden = true;
     fit();
+    void topbar.offsetWidth;
+    topbar.classList.add('is-entering');
+    topbar.classList.remove('is-out');
+    barTimer = setTimeout(() => { $('showBarBtn').hidden = true; topbar.classList.remove('is-entering'); }, 560);
   };
 
   /* ---------- Annotation (pencil) ----------
@@ -225,8 +234,9 @@
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
     // one wedge at a time: the pen's (under the pencil) or the eraser's (beside the eraser)
-    sizeEl.hidden = !(editing && brush === 'pen');
-    eraseEl.hidden = !(editing && brush === 'erase');
+    // the wedges glide open (pen: downwards, eraser: to the left) and fold away again
+    sizeEl.classList.toggle('is-open', editing && brush === 'pen');
+    eraseEl.classList.toggle('is-open', editing && brush === 'erase');
     editBtn.classList.toggle('is-pen', editing && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
     if (!editing) mark.classList.remove('is-on');
@@ -241,9 +251,27 @@
     if (on) brush = 'pen';
     editBtn.setAttribute('aria-pressed', String(on));
     document.body.classList.toggle('is-editing', on);
-    tools.hidden = !on;
+    openTools(on);
     savePrefs(); syncTools();
   };
+  // The tool column rolls down under the pencil box, cell after cell, and rolls back up when closed
+  let toolsTimer = 0;
+  function openTools(on) {
+    clearTimeout(toolsTimer);
+    const cells = [...tools.querySelectorAll('.cell')].sort((p, q) => p.offsetTop - q.offsetTop || 0);
+    if (on) {
+      tools.hidden = false;
+      tools.classList.remove('is-out');
+      cells.forEach((c, i) => c.style.setProperty('--i', String(i)));
+      void tools.offsetWidth;
+      tools.classList.add('is-in');
+    } else {
+      tools.classList.remove('is-in');
+      cells.forEach((c, i) => c.style.setProperty('--i', String(cells.length - 1 - i)));
+      tools.classList.add('is-out');
+      toolsTimer = setTimeout(() => { tools.hidden = true; tools.classList.remove('is-out'); }, 330);
+    }
+  }
   tools.querySelectorAll('[data-brush]').forEach((b) => {
     b.onclick = () => { brush = brush === 'erase' ? 'pen' : 'erase'; savePrefs(); syncTools(); };   // eraser on / off
   });

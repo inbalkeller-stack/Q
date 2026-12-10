@@ -146,6 +146,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
    1px lines shared by neighbours. */
 .tools { left: 790px; top: 64px; width: 45px; height: 431px; pointer-events: none; }
 .tools[hidden] { display: none; }
+/* opening: the cells roll down one after another; closing: they roll back up */
+.tools.is-in .cell { animation: cellIn .34s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 28ms); }
+.tools.is-out .cell { animation: cellOut .22s cubic-bezier(.5,0,.8,.4) both; animation-delay: calc(var(--i, 0) * 18ms); }
+@keyframes cellIn  { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cellOut { from { transform: none; opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
 .tools .cell {
   position: absolute; pointer-events: auto; left: 0; width: 45px; height: 46px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
@@ -163,7 +168,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* Size wedges (only one at a time). Pen: Figma 67:267, hanging from the pencil box at x 718.
    Eraser: Figma 77:501, pointing left from the eraser at y 241. The grey arc slides along. */
 .size { position: absolute; cursor: pointer; touch-action: none; }
-.size[hidden] { display: none; }
+.size { pointer-events: none; visibility: hidden;
+  transition: clip-path .34s cubic-bezier(.5,0,.75,.4), visibility 0s linear .34s; }
+.size.is-open { pointer-events: auto; visibility: visible; clip-path: inset(-30px -30px -30px -30px);
+  transition: clip-path .55s cubic-bezier(.33,.7,.25,1), visibility 0s; }
+.size--pen:not(.is-open) { clip-path: inset(0 0 100% 0); }        /* folded up into the pencil box */
+.size--erase:not(.is-open) { clip-path: inset(0 0 0 100%); }      /* folded into the eraser */
 .size > svg:first-child { display: block; }
 .size--pen { left: 719px; top: 64px; width: 72px; height: 257px; z-index: 4; }   /* Figma: the full pencil box width, 719 → 790 */
 .size--pen > svg:first-child { margin-top: 0; }
@@ -261,7 +271,20 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 
 /* Hidden-bar state */
-.bar-hidden .topbar { display: none; }
+.bar-hidden .topbar { visibility: hidden; }
+/* the tabs slide out to the left, the rightmost last; back in, the leftmost first */
+.topbar > .library, .topbar > .title-box, .topbar > .part-box, .topbar > .bars-box, .topbar > .edit,
+.topbar > .tools {
+  transition: transform .42s cubic-bezier(.3,.7,.2,1), opacity .3s ease;
+}
+.topbar > .library { transition-delay: 0s; }
+.topbar > .title-box, .topbar > .part-box { transition-delay: .04s; }
+.topbar > .bars-box { transition-delay: .08s; }
+.topbar > .edit, .topbar > .tools { transition-delay: .12s; }
+.topbar.is-out > .library, .topbar.is-out > .title-box, .topbar.is-out > .part-box, .topbar.is-out > .bars-box,
+.topbar.is-out > .edit, .topbar.is-out > .tools { transform: translateX(-834px); opacity: 0; }
+.topbar.is-out > .size, .topbar.is-entering > .size { visibility: hidden; transition: none; }   /* the wedge waits for its tab */
+.topbar.is-out > .close-bar { visibility: hidden; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
   position: absolute; top: 0; left: 0; z-index: 11;
   width: 59px; height: 65px; background: #000;

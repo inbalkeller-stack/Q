@@ -161,6 +161,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
    1px lines shared by neighbours. */
 .tools { left: 790px; top: 64px; width: 45px; height: 431px; pointer-events: none; }
 .tools[hidden] { display: none; }
+/* opening: the cells roll down one after another; closing: they roll back up */
+.tools.is-in .cell { animation: cellIn .34s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 28ms); }
+.tools.is-out .cell { animation: cellOut .22s cubic-bezier(.5,0,.8,.4) both; animation-delay: calc(var(--i, 0) * 18ms); }
+@keyframes cellIn  { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cellOut { from { transform: none; opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
 .tools .cell {
   position: absolute; pointer-events: auto; left: 0; width: 45px; height: 46px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
@@ -178,7 +183,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* Size wedges (only one at a time). Pen: Figma 67:267, hanging from the pencil box at x 718.
    Eraser: Figma 77:501, pointing left from the eraser at y 241. The grey arc slides along. */
 .size { position: absolute; cursor: pointer; touch-action: none; }
-.size[hidden] { display: none; }
+.size { pointer-events: none; visibility: hidden;
+  transition: clip-path .34s cubic-bezier(.5,0,.75,.4), visibility 0s linear .34s; }
+.size.is-open { pointer-events: auto; visibility: visible; clip-path: inset(-30px -30px -30px -30px);
+  transition: clip-path .55s cubic-bezier(.33,.7,.25,1), visibility 0s; }
+.size--pen:not(.is-open) { clip-path: inset(0 0 100% 0); }        /* folded up into the pencil box */
+.size--erase:not(.is-open) { clip-path: inset(0 0 0 100%); }      /* folded into the eraser */
 .size > svg:first-child { display: block; }
 .size--pen { left: 719px; top: 64px; width: 72px; height: 257px; z-index: 4; }   /* Figma: the full pencil box width, 719 → 790 */
 .size--pen > svg:first-child { margin-top: 0; }
@@ -276,7 +286,20 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 
 /* Hidden-bar state */
-.bar-hidden .topbar { display: none; }
+.bar-hidden .topbar { visibility: hidden; }
+/* the tabs slide out to the left, the rightmost last; back in, the leftmost first */
+.topbar > .library, .topbar > .title-box, .topbar > .part-box, .topbar > .bars-box, .topbar > .edit,
+.topbar > .tools {
+  transition: transform .42s cubic-bezier(.3,.7,.2,1), opacity .3s ease;
+}
+.topbar > .library { transition-delay: 0s; }
+.topbar > .title-box, .topbar > .part-box { transition-delay: .04s; }
+.topbar > .bars-box { transition-delay: .08s; }
+.topbar > .edit, .topbar > .tools { transition-delay: .12s; }
+.topbar.is-out > .library, .topbar.is-out > .title-box, .topbar.is-out > .part-box, .topbar.is-out > .bars-box,
+.topbar.is-out > .edit, .topbar.is-out > .tools { transform: translateX(-834px); opacity: 0; }
+.topbar.is-out > .size, .topbar.is-entering > .size { visibility: hidden; transition: none; }   /* the wedge waits for its tab */
+.topbar.is-out > .close-bar { visibility: hidden; }
 .show-bar {               /* same black tab as the close bar, pinned to the top */
   position: absolute; top: 0; left: 0; z-index: 11;
   width: 59px; height: 65px; background: #000;
@@ -468,7 +491,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'db5e8672';
+    window.Q_BUILD = '36f65d6d';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -543,11 +566,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       <!-- Size wedges — only one open at a time. Pen (Figma 67:267): hangs from the whole pencil box (719 → 790)
            to a point at y 320. Eraser (77:501): points left from the eraser. On each, a line across the wedge with a
            dot (Figma Vector 89 + Ellipse 26 / Vector 90 + Ellipse 27) marks the size; the dot grows towards the tip. -->
-      <div class="size size--pen" id="size" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Pen size" aria-valuemin="0" aria-valuemax="100" hidden>
+      <div class="size size--pen" id="size" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Pen size" aria-valuemin="0" aria-valuemax="100">
         <svg width="72" height="257" viewBox="0 -1 72 257" aria-hidden="true"><path class="size__wedge" d="M34.973 255.25L0.572 -1L70.973 -1Z"/><path class="size__edge" d="M0.572 -1L34.973 255.25L70.973 -1"/></svg>
         <i class="size__line" id="sizeLine"></i><i class="size__dot" id="sizeKnob"></i>
       </div>
-      <div class="size size--erase" id="eraseSize" role="slider" tabindex="0" aria-label="Eraser size" aria-valuemin="0" aria-valuemax="100" hidden>
+      <div class="size size--erase" id="eraseSize" role="slider" tabindex="0" aria-label="Eraser size" aria-valuemin="0" aria-valuemax="100">
         <svg width="239" height="46" viewBox="0 0 239 46" aria-hidden="true"><path d="M0.5 23L237.5 0.5H239V45.5H237.5Z" fill="#fefcfc"/><path d="M237.5 0.5L0.5 23L237.5 45.5" fill="none" stroke="#000"/></svg>
         <i class="size__line size__line--v" id="eraseLine"></i><i class="size__dot" id="eraseKnob"></i>
       </div>
@@ -957,15 +980,24 @@ window.Q_SCREENS = {
   scrim.onclick = () => openDrawer(false);
 
   /* ---------- Close bar: hide / show the top bar ---------- */
+  // The tabs slide out to the left one after another (the black tab stays as the "open" tab);
+  // opening slides them back in from the left.
+  const topbar = $('topbar');
+  let barTimer = 0;
   $('closeBarBtn').onclick = () => {
-    document.body.classList.add('bar-hidden');
+    clearTimeout(barTimer);
     $('showBarBtn').hidden = false;
-    fit();
+    topbar.classList.add('is-out');
+    barTimer = setTimeout(() => { document.body.classList.add('bar-hidden'); fit(); }, 420);
   };
   $('showBarBtn').onclick = () => {
+    clearTimeout(barTimer);
     document.body.classList.remove('bar-hidden');
-    $('showBarBtn').hidden = true;
     fit();
+    void topbar.offsetWidth;
+    topbar.classList.add('is-entering');
+    topbar.classList.remove('is-out');
+    barTimer = setTimeout(() => { $('showBarBtn').hidden = true; topbar.classList.remove('is-entering'); }, 560);
   };
 
   /* ---------- Annotation (pencil) ----------
@@ -1089,8 +1121,9 @@ window.Q_SCREENS = {
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
     // one wedge at a time: the pen's (under the pencil) or the eraser's (beside the eraser)
-    sizeEl.hidden = !(editing && brush === 'pen');
-    eraseEl.hidden = !(editing && brush === 'erase');
+    // the wedges glide open (pen: downwards, eraser: to the left) and fold away again
+    sizeEl.classList.toggle('is-open', editing && brush === 'pen');
+    eraseEl.classList.toggle('is-open', editing && brush === 'erase');
     editBtn.classList.toggle('is-pen', editing && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
     if (!editing) mark.classList.remove('is-on');
@@ -1105,9 +1138,27 @@ window.Q_SCREENS = {
     if (on) brush = 'pen';
     editBtn.setAttribute('aria-pressed', String(on));
     document.body.classList.toggle('is-editing', on);
-    tools.hidden = !on;
+    openTools(on);
     savePrefs(); syncTools();
   };
+  // The tool column rolls down under the pencil box, cell after cell, and rolls back up when closed
+  let toolsTimer = 0;
+  function openTools(on) {
+    clearTimeout(toolsTimer);
+    const cells = [...tools.querySelectorAll('.cell')].sort((p, q) => p.offsetTop - q.offsetTop || 0);
+    if (on) {
+      tools.hidden = false;
+      tools.classList.remove('is-out');
+      cells.forEach((c, i) => c.style.setProperty('--i', String(i)));
+      void tools.offsetWidth;
+      tools.classList.add('is-in');
+    } else {
+      tools.classList.remove('is-in');
+      cells.forEach((c, i) => c.style.setProperty('--i', String(cells.length - 1 - i)));
+      tools.classList.add('is-out');
+      toolsTimer = setTimeout(() => { tools.hidden = true; tools.classList.remove('is-out'); }, 330);
+    }
+  }
   tools.querySelectorAll('[data-brush]').forEach((b) => {
     b.onclick = () => { brush = brush === 'erase' ? 'pen' : 'erase'; savePrefs(); syncTools(); };   // eraser on / off
   });
