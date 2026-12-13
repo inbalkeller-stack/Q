@@ -119,7 +119,7 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v9';
+  const PREFS = 'q.pen.prefs.v10';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
@@ -127,7 +127,7 @@
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
-  let brush = 'pen', colourI = 5, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
+  let brush = 'pen', colourI = 4, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -191,21 +191,21 @@
   }
 
   /* Colours (Figma Rectangles 8–12): five swatches under the pencil box. Tap one to draw in it. */
-  const SWATCHES = ['#e5a9ff', '#1d7164', '#60fef6', '#fefc60', '#ff0400', '#000000'];
+  const SWATCHES = ['#aad7ff', '#fcfa96', '#ffdbc7', '#ff0400', '#000000'];   // Figma 112:1361
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
   const PEN_Y0 = 242, PEN_Y1 = 12;   // dot centre inside the wedge box: near the tip (thin) … top (thick, Figma y 76)               // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
   const ERASE_X0 = 25, ERASE_X1 = 214;  // dot centre: near the tip (small, Figma x 583) … by the eraser (big)           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
-  const penWidth = () => 1 + sizeT * 14;         // px on the score
+  const penWidth = () => 5.2;                    // one stroke for all: 1 mm on the iPad screen
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
     tools.querySelectorAll('[data-brush]').forEach((x) => {
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    color = SWATCHES[colourI] || SWATCHES[5];
+    color = SWATCHES[colourI] || SWATCHES[4];
     sizeEl.style.setProperty('--pen', color);
     tools.querySelectorAll('[data-colour]').forEach((x, i) => {
       const on = i === colourI;
@@ -222,7 +222,7 @@
     Object.assign(sizeKnob.style, { top: (py + 0.5).toFixed(1) + 'px', left: ((pl + pr) / 2).toFixed(1) + 'px',
       width: pw.toFixed(1) + 'px', height: ph.toFixed(1) + 'px' });
     const ex = ERASE_X0 + eraseT * (ERASE_X1 - ERASE_X0), ef = (ex - 0.5) / 237;
-    const et = 23 - 22.5 * ef, eb = 23 + 22.5 * ef;
+    const et = 22.5 - 22 * ef, eb = 22.5 + 22 * ef;
     const ew = 4.1 + eraseT * 5.9, eh = 4.9 + eraseT * 7.1;               // Figma: 4 × 5 at the tip … 10 × 12 by the eraser
     Object.assign($('eraseLine').style, { left: ex.toFixed(1) + 'px', top: et.toFixed(1) + 'px', height: (eb - et).toFixed(1) + 'px',
       opacity: eb - et > eh + 10 ? '1' : '0' });
@@ -230,12 +230,15 @@
       width: ew.toFixed(1) + 'px', height: eh.toFixed(1) + 'px' });
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
+    // the pencil box always shows the colour in use; its pencil turns white on a dark colour
+    const rgb = color.match(/[0-9a-f]{2}/gi).map((v) => parseInt(v, 16));
+    editBtn.classList.toggle('is-dark', 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 140);
     editBtn.style.setProperty('--pen', color);
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
     // one wedge at a time: the pen's (under the pencil) or the eraser's (beside the eraser)
     // the wedges glide open (pen: downwards, eraser: to the left) and fold away again
-    sizeEl.classList.toggle('is-open', editing && brush === 'pen');
+    sizeEl.classList.toggle('is-open', false);       // no stroke-size choice any more
     eraseEl.classList.toggle('is-open', editing && brush === 'erase');
     editBtn.classList.toggle('is-pen', editing && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
@@ -355,7 +358,7 @@
   function pt(e) {
     const p = local(canvas, e.clientX, e.clientY);
     const pr = e.pressure || 0.5;
-    const w = penWidth() * (0.75 + pr * 0.5);
+    const w = penWidth();                          // always the same width
     return [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(w * 10) / 10];
   }
 
@@ -950,6 +953,11 @@
     }
   }
   setPart();
+  // the arrow at the top left: back to choosing the instrument
+  $('barBackBtn').addEventListener('click', () => {
+    store.del(REMEMBER);
+    showChoose();
+  });
   $('changeInstrument').addEventListener('click', () => {
     openDrawer(false);
     store.del(REMEMBER);
