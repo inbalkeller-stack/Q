@@ -488,7 +488,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer__tools path { fill: #000; }
 .drawer__tools button:active, .drawer__tools button[aria-expanded="true"] { background: #000; }
 .drawer__tools button:active path, .drawer__tools button[aria-expanded="true"] path { fill: #fff; }
-.drawer__list li.drawer__label { padding: 12px 20px 10px; font-size: 17.766px; letter-spacing: .7106px; color: #8a8686; }
+.drawer__list li.drawer__label { border-top: 0; padding: 12px 20px 10px; font-size: 17.766px; letter-spacing: .7106px; color: #8a8686; }
 
 /* ---------- Metronome / tuner ---------- */
 .metro { position: absolute; z-index: 30; left: 210px; top: calc(960px - var(--lift, 0px)); width: 371px; height: 184px; touch-action: none;

@@ -383,12 +383,12 @@
   window.addEventListener('pointerup', hideMark);
   window.addEventListener('blur', hideMark);
 
-  let erasing = false;
+  let erasing = false, eraseLast = null;
   canvas.addEventListener('pointerdown', (e) => {
     if (!document.body.classList.contains('is-editing')) return;
     if (brush === 'erase') {
       erasing = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {};
-      const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y);
+      const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y); eraseLast = p;
       return;
     }
     const opacity = opac;
@@ -402,7 +402,12 @@
     segment(lctx, last, [last[0] + 0.01, last[1]], last[2]);
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (erasing) { const p = local(canvas, e.clientX, e.clientY); eraseAt(p.x, p.y); return; }
+    if (erasing) {                                   // a fast swipe still wipes everything along its way
+      const p = local(canvas, e.clientX, e.clientY), q = eraseLast || p;
+      const n = Math.max(1, Math.ceil(Math.hypot(p.x - q.x, p.y - q.y) / Math.max(1, eraseR() * 0.6)));
+      for (let k = 1; k <= n; k++) eraseAt(q.x + (p.x - q.x) * k / n, q.y + (p.y - q.y) * k / n);
+      eraseLast = p; return;
+    }
     if (!drawing) return;
     const p = pt(e);
     segment(lctx, last, p, p[2]);
@@ -410,7 +415,7 @@
     last = p;
   });
   const end = () => {
-    erasing = false;
+    erasing = false; eraseLast = null;
     if (!drawing) return;
     drawing = false;
     live.style.opacity = 1;
@@ -894,12 +899,12 @@
   function libraryInstrument(o) {
     const icon = document.querySelector('.drawer__icon');
     if (icon) {
-      icon.innerHTML = '<g>' + o.svg + '</g>';
+      if (!icon._oboe) icon._oboe = icon.innerHTML;          // the Library header's own oboe (Figma 111:1253)
+      icon.innerHTML = o.id === 'oboe' ? icon._oboe : '<g>' + o.svg + '</g>';
       const g = icon.firstChild;
       if (o.id === 'oboe') {                                   // the Figma reference icon, exactly
         icon.setAttribute('width', 13); icon.setAttribute('height', 45); icon.setAttribute('viewBox', '0 0 13 45');
         icon.style.left = ''; icon.style.top = '';
-        g.setAttribute('transform', 'scale(0.56522 0.40965) translate(-549.5 -918.56)');
       } else {
         icon.setAttribute('viewBox', '0 0 1 1');
         let b; try { b = g.getBBox(); } catch (e) { return; }
