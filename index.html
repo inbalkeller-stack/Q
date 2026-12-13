@@ -411,6 +411,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   transform-origin: 0 0; transform: translate(98.34px, 223.97px) scale(0.73355);
 }
 .qvideo[hidden], .qmark[hidden] { display: none; }
+.qload { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); overflow: visible; transform-origin: 417px 600px; }
+.qload .ld-q { transform-box: view-box; transform-origin: 0 0; }
+.qload .ld-i { transform-box: fill-box; transform-origin: center; opacity: 0; }
 .screen--load { overflow: hidden; }
 /* the blow-out: the dot Q flies to the edges while the screen underneath shows through */
 .qblow { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); pointer-events: none; z-index: 4; }
@@ -496,7 +499,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'fe14792d';
+    window.Q_BUILD = '779ac1dc';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -644,11 +647,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   <!-- Start-up screens: loading (Q) → choose your wind → player. Same 834 × 1194 frame and scale. -->
   <div class="screens" id="screens">
     <section class="screen screen--load" id="loadScreen" aria-label="Loading">
-      <!-- Q_dots_to_serif (fast cut): dots → serif Q. Figma layer: x -40, y 150, 942 × 718 -->
-      <video class="qvideo" id="qVideo" width="942" height="716" src="assets/q-intro.mp4?v=2fc557a7" poster="assets/q-intro-poster.jpg?v=7733ba79"
-             muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
-      <!-- backup if the video can't play: the Q of dots, oval by oval -->
-      <svg class="qmark" id="qMark" width="834" height="1194" viewBox="0 0 834 1194" aria-hidden="true" hidden></svg>
+      <!-- Loading (Figma "load app1" storyboard): a small Q; instruments arrive in it one after another and the
+           Q grows to hold them, until all are in and it fills the grid. -->
+      <svg class="qload" id="qLoad" width="834" height="1194" viewBox="0 0 834 1194" fill="none" aria-hidden="true"><defs><clipPath id="ldc1"><rect width="94" height="195" fill="white" transform="translate(351 410.406) rotate(-34.6214)"/></clipPath><clipPath id="ldc2"><rect width="86" height="149" fill="white" transform="translate(245 524)"/></clipPath><clipPath id="ldc3"><rect width="76" height="52" fill="white" transform="translate(169 532)"/></clipPath><clipPath id="ldc4"><rect width="145.98" height="138.962" fill="white" transform="translate(181 673)"/></clipPath></defs><g class="ld-q"><path d="M735.8 968.957C728.397 975.572 718.895 982.056 707.293 988.355C695.717 994.655 684.036 996.913 672.303 995.075C657.105 992.687 644.61 983.316 634.819 966.936C625.002 950.531 616.209 930.082 608.387 905.54C600.564 880.97 592.427 854.984 584.001 827.501C575.575 800.044 565.023 773.612 552.397 748.307C539.719 723.003 523.838 701.427 504.729 683.577C485.593 665.728 461.182 654.493 431.52 649.847C408.762 646.277 389.18 648.167 372.853 655.517C356.5 662.867 341.197 673.55 326.996 687.567L351.224 715.732C358.626 709.118 368.128 702.66 379.731 696.334C391.306 690.034 402.987 687.777 414.721 689.614C429.893 692.003 442.387 701.374 452.204 717.754C461.995 734.133 470.815 754.607 478.637 779.15C486.459 803.693 494.597 829.732 503.023 857.189C511.449 884.645 521.974 911.052 534.653 936.382C547.279 961.686 563.186 983.263 582.321 1001.11C601.431 1018.94 625.842 1030.2 655.504 1034.84C678.262 1038.41 697.817 1036.52 714.197 1029.17C730.524 1021.82 745.801 1011.14 760.028 997.123L735.8 968.931V968.957Z" fill="black"/><path d="M422.594 861.441L123.249 845.272V253.958L702.619 269.55L676.843 835.796" stroke-width="52.4982" stroke-miterlimit="10" stroke="#231F20"/></g><g class="ld-i" data-k="tuba"><g><g><path d="M202.196 347.316H266.818L253.984 357.479L242.575 396.808L234.507 393.717L222.555 391.064L215.476 359.69" fill="black"/><path d="M251.11 400.154L250.677 410.475L244.861 406.533L245.438 397.429L250.248 389.545" fill="black"/><path d="M262.31 384.887L273.437 385.747L279.109 390.978H274.154L269.059 391.55L263.528 391.194" fill="black"/><path d="M232.216 469.356L243.701 477H264.582L278.329 467.269" fill="black"/><path d="M273.711 454.665L275.912 401.632L283.393 400.01V454.665" fill="black"/><path d="M223.485 403.023L226.98 453.561H240.133L242.575 412.305" fill="black"/></g><path d="M213.931 393.653L207.567 387.489L205.87 395.55L213.931 393.653Z" fill="black"/><path d="M215.275 394.206L223 397.229" stroke-width="3.35878" stroke="black"/></g></g><g class="ld-i" data-k="oboe"><g><path d="M371.637 464H378.502L375.07 481.663H372.865" fill="black"/><path d="M371.637 496.096L366 499.818C366 499.818 367.713 506.537 368.819 506.287C369.924 506.038 378.502 506.293 378.502 506.293C378.502 506.293 382.102 502.739 382.593 500.87C382.093 499.870 377.28 496.096 377.28 496.096H371.643H371.637Z" fill="black"/><path d="M371.637 494.465H376.454V490.613H371.045" fill="black"/><path d="M375.158 483.37H373.093V489.442H375.158V483.37Z" fill="black"/><path d="M367.774 510.37H379.093L378.752 544.37L367.093 544.006" fill="black"/></g></g><g class="ld-i" data-k="trombone"><g clip-path="url(#ldc1)"><g><path d="M454.289 483.966L485.419 462.474L471.177 460.966L425.214 404.256L421.478 406.836L458.197 468.117" fill="black"/><path d="M401.664 389.85L406.892 389.681L413.779 395.01L417.32 392.565L409.753 386.165L400.184 385.299L390.208 392.186L388.068 401.136L390.337 407.517L398.103 418.764L401.239 416.598L393.71 404.833L391.363 400.402L393.817 394.32" fill="black"/><path d="M417.55 428.352L425.756 433.007L425.035 423.185" fill="black"/><path d="M427.15 438.985L430.783 436.477L452.609 471.975L449.262 474.285" fill="black"/><path d="M459.976 489.802L463.919 487.08L485.32 520.988L481.615 523.546" fill="black"/><path d="M483.602 526.423L487.307 523.865L489.685 531.274L485.546 535.524L478.963 538.444L476.035 534.203L478.71 532.356L480.132 535.085L486.043 529.959" fill="black"/><path d="M428.722 464.898L436.951 459.216L435.247 456.747L427.018 462.429" fill="black"/></g></g></g><g class="ld-i" data-k="clarinet"><g><g><path d="M330.091 349.396L331.262 326.758L332.721 323.662L337.35 321.995L339.733 327.651L340.899 349.396" fill="black"/><path d="M330.091 353.859H340.898L342.945 372.922H328.926" fill="black"/><path d="M330.091 378.579H342.946V413.131H330.091" fill="black"/><path d="M326.029 342.219H329.279L328.926 344.802H325.879" fill="black"/><path d="M326.323 339.09H329.279L330.091 336.327L326.323 336.371" fill="black"/></g></g></g><g class="ld-i" data-k="bassoon"><g clip-path="url(#ldc2)"><g><path d="M260.292 626.209H270.261L276.907 632.899L317.205 532.115L299.344 524.589" fill="black"/><path d="M258.631 632.899H266.939L275.246 636.663L260.293 668.866L246.17 664.684" fill="black"/><path d="M324.21 649.672L323.456 651.929L331 656.444L332.509 649.672" fill="black"/><path d="M280.456 648.919L284.982 636.879L295.544 630.106L301.579 632.364L303.088 643.651L321.193 649.672" stroke-width="3.5" stroke="black"/></g></g></g><g class="ld-i" data-k="triangle"><g clip-path="url(#ldc3)"><path d="M200.958 532L204.1 534.289L173.789 578.315L239.853 580.03L210.111 533.142L214.4 532L245 580.03L241.853 584L169 581.995" fill="black"/></g></g><g class="ld-i" data-k="sax"><g><g><path d="M553 341.575L560.611 348.265L564.402 342.847" fill="black"/><path d="M568.432 342.847L564.402 345.558V350.623L570.088 355.335L572.458 349.091H577.194" fill="black"/><path d="M580.135 352.43L597.903 364.449L607.854 373.877V388.956L597.193 387.543L597.903 374.111L591.032 367.748L578.714 359.031" fill="black"/><path d="M561.984 351.849L558.335 351.33L558.883 353.394" fill="black"/><path d="M566.177 354.756H562.438L563.807 356.386" fill="black"/><path d="M597.329 390.697L590.583 426.734L605.54 430.237L606.566 393.178" fill="black"/><path d="M577.033 350.48L574.398 351.029L573.666 355.83L575.685 357.614L576.789 352.43L578.505 351.825" fill="black"/></g></g></g><g class="ld-i" data-k="horn"><g><g><path d="M573.536 516.927L548 561.366L570.359 555.42L597.883 563.277L595.342 551.595L579.673 537.791" fill="black"/><path d="M644.877 520.558L647.663 526.563L648.567 535.149L648.009 544.716L642.442 555.048L635.691 561.052L631.165 558.821L639.101 552.674L642.859 547.718L644.044 542.271L644.389 533.124L643.069 528.014L639.517 519.162L636.944 516.228L637.289 512.668" fill="black"/><path d="M637.507 501.946L634.511 495.119L642 496" fill="black"/><path d="M598 531L595.5 524.5V519L604.5 517.5L607 524.5M602 554L603.5 560.5L608 563H615.5L624.5 561V554L614.5 550.5" stroke-width="3" stroke="black"/></g><path d="M636.9 504L636 511.5" stroke-width="2" stroke="black"/></g></g><g class="ld-i" data-k="trumpet"><g clip-path="url(#ldc4)"><g><path d="M299.056 687.807L318.243 712.434L302.307 712.297L281.671 726.029L277.353 720.486L296.848 704.019" fill="black"/><path d="M250.892 740.393L255.41 736.882L276.354 763.764L271.835 767.275" fill="black"/><path d="M245.14 744.863L249.659 741.352L270.602 768.233L266.084 771.745" fill="black"/><path d="M239.386 749.334L243.905 745.823L264.849 772.705L260.33 776.216" fill="black"/><path d="M261.761 739.506L274.004 729.992L271.623 726.936L259.051 736.028" fill="black"/><path d="M187.988 784.691L195.491 794.321L198.914 784.01" fill="black"/><path d="M200.312 780.535L202.145 782.888L239.086 754.181L237.252 751.827" fill="black"/></g><path d="M220.989 770.449L234.19 785.591H248.166" stroke-width="4.34833" stroke="black"/></g></g></svg>
     </section>
 
     <section class="screen screen--choose" id="chooseScreen" aria-labelledby="chooseTitle" hidden>
@@ -1615,16 +1616,6 @@ window.Q_SCREENS = {
     return e;
   };
 
-  // Loading: the Q, oval by oval (top row, around, then the tail) — quick, with a short hold at the end
-  const Q_STEP = 18, Q_POP = 160, Q_HOLD = 700;   // build ≈ 0.5 s, then the full logo holds
-  const qMark = $('qMark');
-  D.q.forEach(([cx, cy, rx, ry, rot], i) => {
-    const wrap = document.createElementNS(SVGNS, 'g');          // animated wrapper; the oval keeps its tilt
-    wrap.appendChild(ellipse(cx.toFixed(1), cy.toFixed(1), rx.toFixed(1), ry.toFixed(1), rot));
-    wrap.style.animationDelay = (i * Q_STEP) + 'ms';
-    qMark.appendChild(wrap);
-  });
-
   /* Start-up questions: Where do you belong? → Choose your wind (woods / brass) → Choose your wand
      (the instrument) → player. One screen; the arrow shifts it to the next step. */
   const STEPS = D.steps;
@@ -1857,104 +1848,76 @@ window.Q_SCREENS = {
   });
 
   // Run the loading screen, then go on (tap to skip)
-  let loadDone = false;
-  function afterLoad(ovals) {
+  /* Loading (Figma storyboard "load app1", six frames): the Q starts small; instruments come into it one
+     after another and it grows to hold them, until all of them are in and it fills the grid. Between frames
+     every piece glides to its new place ("smart animate"). */
+  const qLoad = $('qLoad');
+  const LOAD_FRAMES = [0, 700, 1400, 2100, 2800, 3500], LOAD_END = 4100;     // ms
+  const Q_AT = [[299.4, 374.4, 0.3157], [214.05, 297.5, 0.4736], [159.9, 217.9, 0.5991],
+    [37.1, 38.0, 0.8854], [37.1, 38.0, 0.8854], [0, 0, 1]];                  // translate x, y, scale per frame
+  const FINAL = { tuba: [179, 323], oboe: [366, 464], trombone: [351, 357], clarinet: [320, 316], bassoon: [245, 524],
+    triangle: [169, 532], sax: [544, 333], horn: [548, 486], trumpet: [181, 673] };
+  const AT = [ {},                                                            // where each instrument sits, per frame
+    { triangle: [331, 482] },
+    { bassoon: [313, 420], triangle: [417, 484] },
+    { trombone: [286, 341], sax: [518, 546], oboe: [523, 324], triangle: [214, 671], bassoon: [214, 468] },
+    { trombone: [286, 341], sax: [518, 546], oboe: [523, 324], triangle: [214, 671], bassoon: [214, 468], tuba: [164, 291], clarinet: [459, 505] },
+    FINAL ];
+  const GLIDE = 'cubic-bezier(.45,0,.2,1)';
+  function playLoader() {
+    if (!qLoad.animate) return;
+    const off = (t) => t / LOAD_END;
+    const q = qLoad.querySelector('.ld-q');
+    const qk = [{ offset: 0, opacity: 0, transform: `translate(${Q_AT[0][0]}px,${Q_AT[0][1]}px) scale(${Q_AT[0][2] * 0.85})`, easing: 'ease-out' }];
+    Q_AT.forEach(([x, y, s], f) => qk.push({ offset: off(LOAD_FRAMES[f] + (f ? 0 : 300)), opacity: 1, transform: `translate(${x}px,${y}px) scale(${s})`, easing: GLIDE }));
+    qk.push({ offset: 1, opacity: 1, transform: 'translate(0px,0px) scale(1)' });
+    q.animate(qk, { duration: LOAD_END, fill: 'forwards' });
+    qLoad.querySelectorAll('.ld-i').forEach((g) => {
+      const k = g.dataset.k, fin = FINAL[k];
+      const first = AT.findIndex((fr) => fr[k]);
+      const pos = (f) => { const p = AT[f][k] || AT[first][k]; return [p[0] - fin[0], p[1] - fin[1]]; };
+      const kf = [];
+      const p0 = pos(first);
+      kf.push({ offset: 0, opacity: 0, transform: `translate(${p0[0]}px,${p0[1]}px) scale(.4)` });
+      const appear = Math.max(0, LOAD_FRAMES[first] - 450);                  // it pops in on the way to its frame
+      if (appear > 0) kf.push({ offset: off(appear), opacity: 0, transform: `translate(${p0[0]}px,${p0[1]}px) scale(.4)`, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
+      for (let f = first; f < AT.length; f++) {
+        const p = pos(f);
+        kf.push({ offset: off(LOAD_FRAMES[f]), opacity: 1, transform: `translate(${p[0]}px,${p[1]}px) scale(1)`, easing: GLIDE });
+      }
+      kf.push({ offset: 1, opacity: 1, transform: 'translate(0px,0px) scale(1)' });
+      g.animate(kf, { duration: LOAD_END, fill: 'forwards' });
+    });
+  }
+  let loadDone = false, loaderDone = false;
+  function afterLoad() {
     if (loadDone) return; loadDone = true;
-    const remembered = store.get(REMEMBER) === '1' && !!FINALS[store.get(PICK)];
-    blowAway(ovals || D.qEnd, remembered);
-  }
-  // The dot Q blows softly out towards every edge, revealing the next screen underneath.
-  function blowAway(ovals, toPlayer) {
-    const svg = document.createElementNS(SVGNS, 'svg');
-    svg.setAttribute('class', 'qblow'); svg.setAttribute('width', '834'); svg.setAttribute('height', '1194');
-    svg.setAttribute('viewBox', '0 0 834 1194');
-    let cx = 0, cy = 0;
-    ovals.forEach((o) => { cx += o[0]; cy += o[1]; });
-    cx /= ovals.length; cy /= ovals.length;
-    const groups = ovals.map(([x, y, rx, ry, rot]) => {
-      const g = document.createElementNS(SVGNS, 'g');
-      g.appendChild(ellipse(x, y, rx, ry, rot));
-      svg.appendChild(g);
-      return [g, x, y];
-    });
-    loadScreen.appendChild(svg);
-    qVideo.hidden = true; qMark.setAttribute('hidden', '');
-    // the next screen goes underneath, the loading screen turns see-through around the dots
+    const toPlayer = store.get(REMEMBER) === '1' && !!FINALS[store.get(PICK)];
+    // the next screen goes underneath; the finished Q fades away over it
     if (toPlayer) { chooseScreen.hidden = true; screensEl.classList.add('is-revealing'); }
-    else showChoose(450);                                             // underneath now; its instruments rise as the dots part
+    else showChoose(450);
     loadScreen.classList.add('is-blowing');
-    let longest = 0;
-    groups.forEach(([g, x, y]) => {
-      let dx = x - cx, dy = y - cy;
-      const len = Math.hypot(dx, dy) || 1;
-      const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.5;     // a little drift off the straight line
-      const dist = 900 + Math.random() * 350;                         // well past every edge
-      dx = Math.cos(a) * dist; dy = Math.sin(a) * dist;
-      const delay = (1 - len / 260) * 160 + Math.random() * 220;      // the outer dots leave a touch earlier
-      const duration = 2300 + Math.random() * 700;
-      longest = Math.max(longest, delay + duration);
-      const spin = (Math.random() - 0.5) * 90;
-      g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center';
-      if (g.animate) {
-        g.animate([
-          { transform: 'translate(0,0) rotate(0deg) scale(1)', opacity: 1 },
-          { offset: 0.3, transform: 'translate(' + dx * 0.07 + 'px,' + dy * 0.07 + 'px) rotate(' + spin * 0.15 + 'deg) scale(1.05)', opacity: 1 },
-          { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + spin + 'deg) scale(1.5)', opacity: 0.85 },
-        ], { duration, delay: Math.max(0, delay), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-      } else g.style.opacity = 0;
-    });
+    if (qLoad.animate) qLoad.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.06)' }],
+      { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+    else qLoad.style.opacity = 0;
     setTimeout(() => {
-      loadScreen.hidden = true; svg.remove(); loadScreen.classList.remove('is-blowing');
+      loadScreen.hidden = true; loadScreen.classList.remove('is-blowing');
       if (toPlayer) { screensEl.classList.remove('is-revealing'); openPlayer(); }
-    }, longest + 50);
+    }, 950);
   }
-
-  // start once the page (and its font) is ready, so the animation is seen from its first oval
-  // Loading: play the Q_dots_to_serif video (fast cut, ends on the serif Q) and move on when it ends.
-  // If it can't play (e.g. the browser blocks it), fall back to the Q of dots built from ovals.
-  const qVideo = $('qVideo');
-  function startDots() {
-    if (qMark.classList.contains('is-playing')) return;
-    try { qVideo.pause(); } catch (e) {}
-    qVideo.hidden = true; qMark.removeAttribute('hidden');   // (SVG: use the attribute)
-    const last = qMark.lastElementChild;
-    let held = false;
-    const hold = () => { if (held) return; held = true; qMark.classList.add('is-complete'); setTimeout(() => afterLoad(D.q.map((o) => o.slice(0, 5))), Q_HOLD); };
-    last.addEventListener('animationend', hold, { once: true });
-    setTimeout(hold, (D.q.length - 1) * Q_STEP + Q_POP + 2500);
-    requestAnimationFrame(() => qMark.classList.add('is-playing'));
-  }
-  // The intro video is a seamless loop: dots → serif Q → back to dots.
-  // While the page loads it keeps looping; once it's ready, the current pass plays to its end
-  // (the dot Q) and the dots blow away.
+  // wait for the page (and its fonts); when both it and the animation are done, move on
   let pageReady = false;
-  const markReady = () => { pageReady = true; };
-  // wait for the fonts, including Brygada 1918 for the (still hidden) choose screen
+  const tryEnd = () => { if (pageReady && loaderDone) setTimeout(afterLoad, 350); };
+  const markReady = () => { pageReady = true; tryEnd(); };
   const fontsReady = document.fonts && document.fonts.ready
     ? Promise.all([document.fonts.ready, document.fonts.load('20px "Brygada 1918"').catch(() => {})])
     : Promise.resolve();
   if (document.readyState === 'complete') fontsReady.then(markReady);
   else window.addEventListener('load', () => fontsReady.then(markReady), { once: true });
   setTimeout(markReady, 12000);                     // a stalled network must not keep the loading screen forever
-  qVideo.loop = true;
-  qVideo.addEventListener('error', startDots);
-  let videoStarted = false;
-  qVideo.addEventListener('playing', () => { videoStarted = true; });
-  setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 6000);
-  qVideo.addEventListener('ended', () => { if (!qVideo.loop) afterLoad(); });
-  (function watch() {
-    if (loadDone) return;
-    if (pageReady && videoStarted && qVideo.loop) {
-      qVideo.loop = false;                               // finish this pass, then 'ended'
-      const left = (qVideo.duration || 5) - qVideo.currentTime;
-      setTimeout(() => afterLoad(), (left + 1.2) * 1000); // safety if 'ended' never comes
-    }
-    requestAnimationFrame(watch);
-  })();
-  const p = qVideo.play();
-  if (p && p.catch) p.catch(startDots);
-  setTimeout(() => { if (!videoStarted && !loadDone) startDots(); }, 2500);   // never stuck on a blank screen
-  loadScreen.addEventListener('click', () => { if (!qVideo.hidden) { try { qVideo.pause(); } catch (e) {} afterLoad(); } else { qMark.classList.add('is-complete'); afterLoad(D.q.map((o) => o.slice(0, 5))); } });
+  playLoader();
+  setTimeout(() => { loaderDone = true; tryEnd(); }, LOAD_END);
+  loadScreen.addEventListener('click', afterLoad);  // tap to skip
 
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);
