@@ -480,3 +480,41 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__change:active { background: #000; color: #fff; }
+/* metronome / tuner · search: two icon squares side by side (Figma 111:1268) */
+.drawer__tools { display: flex; border-bottom: 1px solid #000; }
+.drawer__tools button { flex: 1; height: 71px; padding: 0; display: block; }
+.drawer__tools button + button { border-left: 1px solid #000; }
+.drawer__tools svg { display: block; width: 100%; height: 71px; }
+.drawer__tools path { fill: #000; }
+.drawer__tools button:active, .drawer__tools button[aria-expanded="true"] { background: #000; }
+.drawer__tools button:active path, .drawer__tools button[aria-expanded="true"] path { fill: #fff; }
+.drawer__list li.drawer__label { padding: 12px 20px 10px; font-size: 17.766px; letter-spacing: .7106px; color: #8a8686; }
+
+/* ---------- Metronome / tuner ---------- */
+.metro { position: absolute; z-index: 30; left: 210px; top: calc(930px - var(--lift, 0px)); width: 371px; height: 227px;
+  background: #fff; transform-origin: 50% 100%; transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+.metro[hidden] { display: block; visibility: hidden; opacity: 0; transform: translateY(20px); pointer-events: none; }
+.metro__face { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.m-c { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .25s; }
+.m-div { stroke: #000; stroke-width: 1; }
+.m-t { font-size: 23.05px; letter-spacing: .92px; text-anchor: middle; fill: #000; transition: fill .25s; font-variant-numeric: lining-nums; }
+.m-g { fill: #000; transition: fill .25s; } .m-s { stroke: #000; fill: none; transition: stroke .25s; }
+.metro[data-mode="metro"] .m-c.m-left, .metro[data-mode="tuner"] .m-c.m-right { fill: #000; }
+.metro[data-mode="metro"] .m-t.m-left, .metro[data-mode="tuner"] .m-t.m-right,
+.metro[data-mode="metro"] .m-g.m-left, .metro[data-mode="tuner"] .m-g.m-right { fill: #fff; }
+.metro[data-mode="metro"] .m-s.m-left { stroke: #fff; }
+.metro[data-mode="metro"] .m-c.m-left, .metro[data-mode="tuner"] .m-c.m-right { stroke: #fff; }
+.m-play path:first-child, .m-stop path { fill: #000; }
+.metro.is-running .m-play path:first-child { fill: #f00; } .metro.is-running .m-play path:last-child { stroke: #f00; }
+.m-base { stroke: #000; stroke-width: 2.6; fill: none; transition: stroke .12s; }
+.m-base.is-red { stroke: #f00; }
+.m-needle { fill: #000; transition: fill .15s; }
+.m-needle.is-red { fill: #f00; }
+.m-fan line, .m-trail line { stroke: #000; stroke-width: 1; }
+.m-note { font-size: 23.05px; text-anchor: middle; fill: #000; }
+.metro[data-mode="metro"] .m-note { display: none; }
+.m-hit { position: absolute; padding: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
+.m-hit:active { background: rgba(127,127,127,.18); }
+.metro__x { position: absolute; left: 375px; top: 0; width: 43px; height: 48px; background: #000; padding: 0; }
+.metro__x svg { display: block; } .metro__x path { fill: #fff; }
+

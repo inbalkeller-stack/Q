@@ -495,11 +495,49 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   font-size: 17.766px; letter-spacing: 0.7106px;
 }
 .drawer__change:active { background: #000; color: #fff; }
+/* metronome / tuner · search: two icon squares side by side (Figma 111:1268) */
+.drawer__tools { display: flex; border-bottom: 1px solid #000; }
+.drawer__tools button { flex: 1; height: 71px; padding: 0; display: block; }
+.drawer__tools button + button { border-left: 1px solid #000; }
+.drawer__tools svg { display: block; width: 100%; height: 71px; }
+.drawer__tools path { fill: #000; }
+.drawer__tools button:active, .drawer__tools button[aria-expanded="true"] { background: #000; }
+.drawer__tools button:active path, .drawer__tools button[aria-expanded="true"] path { fill: #fff; }
+.drawer__list li.drawer__label { padding: 12px 20px 10px; font-size: 17.766px; letter-spacing: .7106px; color: #8a8686; }
+
+/* ---------- Metronome / tuner ---------- */
+.metro { position: absolute; z-index: 30; left: 210px; top: calc(930px - var(--lift, 0px)); width: 371px; height: 227px;
+  background: #fff; transform-origin: 50% 100%; transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
+.metro[hidden] { display: block; visibility: hidden; opacity: 0; transform: translateY(20px); pointer-events: none; }
+.metro__face { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
+.m-c { fill: #fff; stroke: #000; stroke-width: 1; transition: fill .25s; }
+.m-div { stroke: #000; stroke-width: 1; }
+.m-t { font-size: 23.05px; letter-spacing: .92px; text-anchor: middle; fill: #000; transition: fill .25s; font-variant-numeric: lining-nums; }
+.m-g { fill: #000; transition: fill .25s; } .m-s { stroke: #000; fill: none; transition: stroke .25s; }
+.metro[data-mode="metro"] .m-c.m-left, .metro[data-mode="tuner"] .m-c.m-right { fill: #000; }
+.metro[data-mode="metro"] .m-t.m-left, .metro[data-mode="tuner"] .m-t.m-right,
+.metro[data-mode="metro"] .m-g.m-left, .metro[data-mode="tuner"] .m-g.m-right { fill: #fff; }
+.metro[data-mode="metro"] .m-s.m-left { stroke: #fff; }
+.metro[data-mode="metro"] .m-c.m-left, .metro[data-mode="tuner"] .m-c.m-right { stroke: #fff; }
+.m-play path:first-child, .m-stop path { fill: #000; }
+.metro.is-running .m-play path:first-child { fill: #f00; } .metro.is-running .m-play path:last-child { stroke: #f00; }
+.m-base { stroke: #000; stroke-width: 2.6; fill: none; transition: stroke .12s; }
+.m-base.is-red { stroke: #f00; }
+.m-needle { fill: #000; transition: fill .15s; }
+.m-needle.is-red { fill: #f00; }
+.m-fan line, .m-trail line { stroke: #000; stroke-width: 1; }
+.m-note { font-size: 23.05px; text-anchor: middle; fill: #000; }
+.metro[data-mode="metro"] .m-note { display: none; }
+.m-hit { position: absolute; padding: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
+.m-hit:active { background: rgba(127,127,127,.18); }
+.metro__x { position: absolute; left: 375px; top: 0; width: 43px; height: 48px; background: #000; padding: 0; }
+.metro__x svg { display: block; } .metro__x path { fill: #fff; }
+
 
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '11886dd1';
+    window.Q_BUILD = 'dd0ed31c';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -584,6 +622,51 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
       </div>
     </header>
 
+    <!-- Metronome / tuner (Figma "metronom" 104:302, "tuner" 97:805, "tuner tuned" 104:275): 371 × 227.
+         The side in use is black: bpm on the left (metronome), hertz on the right (tuner). -->
+    <div class="metro" id="metro" data-mode="metro" hidden>
+      <svg class="metro__face" width="371" height="227" viewBox="0 0 371 227" aria-hidden="true">
+        <g class="m-cells">
+          <rect class="m-c m-left" x="0.5" y="0.5" width="77" height="51"/><rect class="m-c m-left" x="77.5" y="0.5" width="75" height="51"/>
+          <rect class="m-c m-left" x="152.5" y="0.5" width="44" height="25.5"/><rect class="m-c m-left" x="152.5" y="26" width="44" height="25.5"/>
+          <rect class="m-c m-right" x="196.5" y="0.5" width="101" height="51"/><rect class="m-c m-right" x="297.5" y="0.5" width="73" height="51"/>
+          <rect class="m-c m-left" x="0.5" y="51.5" width="77" height="66"/><rect class="m-c m-left" x="0.5" y="117.5" width="77" height="66"/>
+          <rect class="m-c m-right" x="297.5" y="51.5" width="73" height="66"/><rect class="m-c m-right" x="297.5" y="117.5" width="73" height="66"/>
+          <rect class="m-c" x="77.5" y="51.5" width="220" height="132"/>
+          <rect class="m-c" x="0.5" y="183.5" width="370" height="43"/><path class="m-div" d="M182.5 184V227"/>
+        </g>
+        <text class="m-t m-left" x="38.5" y="33.5">bpm</text><text class="m-t m-left" id="mBpm" x="114.5" y="33.5">92</text>
+        <text class="m-t m-right" id="mHz" x="246.5" y="33.5">442</text><text class="m-t m-right" x="334" y="33.5">hrz</text>
+        <path class="m-g m-left" d="M171.985 14.2938H168.435V11.1185H171.985L172.18 10.92V7.54626L173.545 7.54626C173.649 9.13392 173.177 10.8674 174.478 11.7935C175.804 12.7461 176.834 12.6921 179.565 12.798V14.1872L173.545 14.2938V19.4537H172.18V14.4923L171.985 14.2938Z"/>
+        <path class="m-s m-left" d="M163 38.5H185" stroke-width="3.44"/>
+        <path class="m-g m-left" d="M47.0747 106H61V103.649H56.8841L41.6555 61H36.5107L20.8018 103.649H16V106H32.7378V103.649H27.936L27.593 103.313L40.5579 67.7164H40.9009L53.2485 103.313L52.9055 103.649H47.0747V106Z"/>
+        <path class="m-g m-left" d="M47.0747 128H61V130.351H56.8841L41.6555 173H36.5107L20.8018 130.351H16V128H32.7378V130.351H27.936L27.593 130.687L40.5579 166.284H40.9009L53.2485 130.687L52.9055 130.351H47.0747V128Z" transform="translate(0 1)"/>
+        <path class="m-g m-right" d="M47.0747 106H61V103.649H56.8841L41.6555 61H36.5107L20.8018 103.649H16V106H32.7378V103.649H27.936L27.593 103.313L40.5579 67.7164H40.9009L53.2485 103.313L52.9055 103.649H47.0747V106Z" transform="translate(296 0)"/>
+        <path class="m-g m-right" d="M47.0747 128H61V130.351H56.8841L41.6555 173H36.5107L20.8018 130.351H16V128H32.7378V130.351H27.936L27.593 130.687L40.5579 166.284H40.9009L53.2485 130.687L52.9055 130.351H47.0747V128Z" transform="translate(297 1)"/>
+        <g class="m-play"><path d="M96.7102 202.702V195.203H95.4444V197.419L72.4783 205.62V208.39L95.4444 216.849V219.435H96.7102V210.422H95.4444V213.007L95.2635 213.192L76.095 206.211V206.026L95.2635 199.377L95.4444 199.562V202.702H96.7102Z" transform="translate(9 0)"/><path d="M105.072 199.667V212.101" stroke-width="2.23188" fill="none" stroke="#000"/></g>
+        <g class="m-stop" transform="translate(3 0)"><path d="M258.867 196.611H256.676L256.539 196.748V212.905L256.676 213.042H258.867V214H251.747V213.042H253.938L254.075 212.905V196.748L253.938 196.611H251.747V195.653H258.867V196.611Z"/><path d="M268.115 196.611H265.924L265.787 196.748V212.905L265.924 213.042H268.115V214H260.995V213.042H263.186L263.323 212.905V196.748L263.186 196.611H260.995V195.653H268.115V196.611Z"/></g>
+        <!-- the dial: a 180° fan around the pivot (180, 141) -->
+        <g class="m-dial">
+          <g id="mTrail"></g>
+          <g id="mFan"></g>
+          <path class="m-base" id="mBaseL" d="M134 141.8H180"/><path class="m-base" id="mBaseR" d="M180 141.8H227"/>
+          <path class="m-needle" id="mNeedle" d="M177.6 141.2V94.2L172 93.9V91.4C175.5 91.4 179.4 91.2 183.1 91L183.5 91.4V141.2Z"/>
+          <text class="m-note" id="mNote" x="180.5" y="166">a</text>
+        </g>
+      </svg>
+      <button class="m-hit" data-m="mode-metro" style="left:0;top:0;width:152px;height:51px" aria-label="Metronome"></button>
+      <button class="m-hit" data-m="bpm+" style="left:152px;top:0;width:44px;height:26px" aria-label="Faster"></button>
+      <button class="m-hit" data-m="bpm-" style="left:152px;top:26px;width:44px;height:26px" aria-label="Slower"></button>
+      <button class="m-hit" data-m="mode-tuner" style="left:196px;top:0;width:175px;height:51px" aria-label="Tuner"></button>
+      <button class="m-hit" data-m="bpm+" style="left:0;top:51px;width:77px;height:66px" aria-label="Faster"></button>
+      <button class="m-hit" data-m="bpm-" style="left:0;top:117px;width:77px;height:66px" aria-label="Slower"></button>
+      <button class="m-hit" data-m="hz+" style="left:297px;top:51px;width:74px;height:66px" aria-label="Higher A"></button>
+      <button class="m-hit" data-m="hz-" style="left:297px;top:117px;width:74px;height:66px" aria-label="Lower A"></button>
+      <button class="m-hit" data-m="play" style="left:0;top:183px;width:182px;height:44px" aria-label="Start"></button>
+      <button class="m-hit" data-m="stop" style="left:182px;top:183px;width:189px;height:44px" aria-label="Stop"></button>
+      <button class="metro__x" id="metroX" aria-label="Close"><svg width="43" height="48" viewBox="0 0 43 48" aria-hidden="true"><path transform="translate(-10.5 -8.5)" d="M36.8146 38.3485H38.1175V39H33.371V38.3485H34.674L34.7671 38.2555L27.9731 27.1803H26.6701V26.5288H31.4352V27.1803H30.1322L30.0392 27.2734L36.8146 38.3485ZM32.1053 32.448L35.4185 27.2734L35.3255 27.1803H33.7433V26.5288H37.5777V27.1803H36.4609L33.0546 32.448H32.1053ZM32.1984 32.448L28.457 38.2555L28.5501 38.3485H30.3184V39H26.2978V38.3485H27.4146L31.2491 32.448H32.1984Z"/></svg></button>
+    </div>
+
     <!-- Timeline: appears while paused (after a double tap) -->
     <div class="seek" id="seek" hidden>
       <button class="seek__step" id="seekBack" aria-label="Back 5 seconds">
@@ -610,8 +693,12 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
         <button id="drawerClose" aria-label="Close library"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0.5 0.5L15.5 15.5M15.5 0.5L0.5 15.5"/></svg></button>
       </div>
       <button class="drawer__change" id="changeInstrument">Change Instrument</button>
-      <button class="drawer__change" id="searchPiece" aria-expanded="false">Search piece</button>
       <button class="drawer__change" id="transpose">Transpose</button>
+      <!-- Figma "library bar" 111:1253: metronome / tuner · search, as icons side by side -->
+      <div class="drawer__tools">
+        <button id="metroBtn" aria-label="Metronome and tuner"><svg width="160" height="71" viewBox="0 0 160 71" aria-hidden="true"><path d="M72.5146 33.6105V34.6567H74.6983L74.8438 34.8062V46.1657L74.6983 46.3152H72.5146V47.3614C73.0193 47.3614 73.5143 47.3614 73.9995 47.3614C74.5042 47.3814 75.0088 47.4013 75.5135 47.4212C76.0181 47.4412 76.5228 47.4711 77.0275 47.5109L77.173 47.3614V34.8062L77.3186 34.6567H79.5022V33.6105H72.5146ZM75.6008 48.8C75.1738 48.8 74.7953 48.9594 74.4653 49.2783C74.1548 49.6171 73.9995 50.0057 73.9995 50.4441C73.9995 50.9025 74.1548 51.2911 74.4653 51.61C74.7953 51.9288 75.1738 52.0882 75.6008 52.0882C76.0473 52.0882 76.4258 51.9288 76.7363 51.61C77.0469 51.2911 77.2021 50.9025 77.2021 50.4441C77.2021 50.0057 77.0469 49.6171 76.7363 49.2783C76.4258 48.9594 76.0473 48.8 75.6008 48.8Z"/><path d="M79.7397 47.5856H88.5856V46.0923H85.971L76.2973 19H73.0291L63.0503 46.0923H60V47.5856H70.6324V46.0923H67.5821L67.3643 45.879L75.6 23.2665H75.8179L83.6615 45.879L83.4436 46.0923H79.7397V47.5856Z"/></svg></button>
+        <button id="searchPiece" aria-expanded="false" aria-label="Search piece"><svg width="160" height="71" viewBox="160 0 160 71" aria-hidden="true"><path d="M230.948 23.4644C232.377 22.6621 233.878 22.2586 235.451 22.2538C237.024 22.249 238.529 22.6616 239.965 23.4916C241.401 24.3216 242.598 25.5891 243.555 27.2939C244.513 28.9988 244.972 30.6803 244.934 32.3385C244.896 33.9967 244.465 35.4963 243.642 36.8374C242.819 38.1784 241.694 39.25 240.265 40.0524C238.86 40.8417 237.359 41.2453 235.763 41.263C234.19 41.2677 232.685 40.8551 231.249 40.0251C229.813 39.1951 228.616 37.9277 227.659 36.2228C226.701 34.5179 226.241 32.8364 226.28 31.1782C226.318 29.52 226.749 28.0204 227.572 26.6794C228.417 25.3254 229.543 24.2538 230.948 23.4644ZM239.759 38.7458C240.911 38.0987 241.653 37.2881 241.984 36.3138C242.326 35.3035 242.349 34.1844 242.053 32.9564C241.758 31.7284 241.222 30.4232 240.445 29.0409C239.682 27.6816 238.783 26.595 237.75 25.7811C236.704 24.9441 235.633 24.4397 234.536 24.2677C233.45 24.0597 232.423 24.2275 231.455 24.771C230.326 25.4051 229.584 26.2157 229.23 27.2029C228.875 28.1902 228.852 29.3093 229.161 30.5603C229.456 31.7884 229.992 33.0935 230.769 34.4759C231.532 35.8351 232.437 36.9333 233.483 37.7702C234.516 38.5841 235.576 39.0951 236.662 39.303C237.759 39.475 238.791 39.2893 239.759 38.7458Z"/><path d="M239.695 39.635L247.987 48.9697C248.048 49.0384 248.109 49.1051 248.17 49.1697L250.516 47.0418L242.066 37.5292L239.695 39.635Z"/></svg></button>
+      </div>
       <!-- pieces stack up from the bottom of the screen (easy to reach); the first one is the lowest -->
       <ul class="drawer__list" id="pieceList">
         <!-- Figma "library bar" 39:2442: "Search piece" opens this in place of the current piece -->
@@ -639,6 +726,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
           <span>Le Tombeau de Couperin</span>
           <small>oboe |</small>
         </li>
+        <li class="drawer__label" aria-hidden="true">My sheets</li>
       </ul>
     </aside>
     <div class="scrim" id="scrim" hidden></div>
@@ -1918,6 +2006,132 @@ window.Q_SCREENS = {
   playLoader();
   setTimeout(() => { loaderDone = true; tryEnd(); }, LOAD_END);
   loadScreen.addEventListener('click', afterLoad);  // tap to skip
+
+  /* ---------- Metronome / tuner (from the library) ---------- */
+  const metro = $('metro');
+  const M = { mode: 'metro', bpm: 92, hz: 442, running: false };
+  const PIV = [180, 141.8], R = 47;                       // dial pivot and radius (Figma)
+  const NS = SVGNS;
+  const needle = $('mNeedle'), baseL = $('mBaseL'), baseR = $('mBaseR'), fan = $('mFan'), trail = $('mTrail');
+  const ray = (deg, r = R) => { const a = deg * Math.PI / 180; return [PIV[0] + Math.cos(a) * r, PIV[1] - Math.sin(a) * r]; };
+  const line = (deg, cls, op) => {
+    const l = document.createElementNS(NS, 'line'), [x, y] = ray(deg);
+    l.setAttribute('x1', PIV[0]); l.setAttribute('y1', PIV[1]); l.setAttribute('x2', x.toFixed(1)); l.setAttribute('y2', y.toFixed(1));
+    if (op != null) l.style.opacity = op; return l;
+  };
+  // the fixed fan: metronome — strokes on the left (Figma), tuner — both sides
+  const FAN_L = [170, 155, 138, 124, 112, 104], FAN_R = FAN_L.map((d) => 180 - d);
+  function drawFan() {
+    fan.textContent = ''; fan.setAttribute('class', 'm-fan');
+    if (M.running && M.mode === 'metro') return;          // while beating, the trail draws the strokes
+    (M.mode === 'tuner' ? FAN_L.concat(FAN_R) : FAN_L).forEach((d) => fan.appendChild(line(d)));
+  }
+  const setNeedle = (deg) => needle.setAttribute('transform', `rotate(${(90 - deg).toFixed(2)} ${PIV[0]} ${PIV[1]})`);
+  function syncMetro() {
+    metro.dataset.mode = M.mode;
+    $('mBpm').textContent = M.bpm; $('mHz').textContent = M.hz;
+    metro.classList.toggle('is-running', M.running);
+    drawFan();
+    if (!M.running) {
+      trail.textContent = ''; setNeedle(90);
+      [baseL, baseR, needle].forEach((e) => e.classList.remove('is-red'));
+      $('mNote').textContent = 'a';
+    }
+  }
+  // Metronome: the needle swings the full 180°, from one red side to the other, once per beat,
+  // drawing a fading fan of strokes behind it; a soft click on every beat.
+  let actx = null, raf = 0, t0 = 0, lastBeat = -1, trailPts = [];
+  function click(accent) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = accent ? 1500 : 1000; g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.35, actx.currentTime + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.06);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.07);
+    } catch (e) {}
+  }
+  function beatLoop(now) {
+    if (!M.running || M.mode !== 'metro') return;
+    const beat = 60000 / M.bpm, t = (now - t0) / beat, n = Math.floor(t), f = t - n;
+    const ease = 0.5 - Math.cos(f * Math.PI) / 2;                 // slows at each side, like a pendulum
+    const deg = n % 2 === 0 ? 180 - ease * 180 : ease * 180;      // left → right, then back
+    setNeedle(deg);
+    if (n !== lastBeat) { lastBeat = n; click(n % 4 === 0); }
+    // red sides: the side the needle has just reached glows red for a moment
+    baseL.classList.toggle('is-red', deg > 160); baseR.classList.toggle('is-red', deg < 20);
+    trailPts.push([now, deg]); trailPts = trailPts.filter((p) => now - p[0] < beat * 0.55);
+    trail.textContent = ''; trail.setAttribute('class', 'm-trail');
+    for (let i = 0; i < trailPts.length; i += 3) trail.appendChild(line(trailPts[i][1], '', (1 - (now - trailPts[i][0]) / (beat * 0.55)).toFixed(2)));
+    raf = requestAnimationFrame(beatLoop);
+  }
+  // Tuner: listens through the microphone, finds the pitch and shows how far it is from the nearest note
+  // (A = the hertz shown). The needle leans left (flat) or right (sharp); in tune it and the line turn red.
+  const NOTES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
+  let mic = null, analyser = null, buf = null, shown = 90;
+  function pitch() {
+    analyser.getFloatTimeDomainData(buf);
+    let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    if (Math.sqrt(rms / buf.length) < 0.012) return 0;
+    const sr = actx.sampleRate, minL = Math.floor(sr / 1500), maxL = Math.floor(sr / 50);
+    let best = 0, bestL = 0;
+    for (let L = minL; L < maxL; L++) {
+      let s = 0; for (let i = 0; i < buf.length - L; i++) s += buf[i] * buf[i + L];
+      if (s > best) { best = s; bestL = L; }
+    }
+    return bestL ? sr / bestL : 0;
+  }
+  function tuneLoop() {
+    if (!M.running || M.mode !== 'tuner') return;
+    const f = analyser ? pitch() : 0;
+    let target = 90;
+    if (f) {
+      const n = 12 * Math.log2(f / M.hz), near = Math.round(n), cents = (n - near) * 100;
+      $('mNote').textContent = NOTES[((near + 9) % 12 + 12) % 12];
+      target = 90 - Math.max(-50, Math.min(50, cents)) * 1.7;          // ±50 cents → ±85°
+      const inTune = Math.abs(cents) < 5;
+      [needle, baseL, baseR].forEach((e) => e.classList.toggle('is-red', inTune));
+    }
+    shown += (target - shown) * 0.18; setNeedle(shown);
+    raf = requestAnimationFrame(tuneLoop);
+  }
+  async function start() {
+    stop(); M.running = true; syncMetro();
+    if (M.mode === 'metro') { t0 = performance.now(); lastBeat = -1; trailPts = []; raf = requestAnimationFrame(beatLoop); return; }
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') await actx.resume();
+      mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+      analyser = actx.createAnalyser(); analyser.fftSize = 2048; buf = new Float32Array(analyser.fftSize);
+      actx.createMediaStreamSource(mic).connect(analyser);
+    } catch (e) { analyser = null; }
+    shown = 90; raf = requestAnimationFrame(tuneLoop);
+  }
+  function stop() {
+    M.running = false; cancelAnimationFrame(raf);
+    if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; analyser = null; }
+    syncMetro();
+  }
+  let repeat = 0;
+  function act(m) {
+    if (m === 'mode-metro' || m === 'mode-tuner') { const want = m.slice(5); if (M.mode !== want) { stop(); M.mode = want; syncMetro(); } return; }
+    if (m === 'bpm+' || m === 'bpm-') { if (M.mode !== 'metro') { stop(); M.mode = 'metro'; } M.bpm = Math.max(30, Math.min(240, M.bpm + (m === 'bpm+' ? 1 : -1))); syncMetro(); if (M.running) {} return; }
+    if (m === 'hz+' || m === 'hz-') { if (M.mode !== 'tuner') { stop(); M.mode = 'tuner'; } M.hz = Math.max(430, Math.min(450, M.hz + (m === 'hz+' ? 1 : -1))); syncMetro(); return; }
+    if (m === 'play') start();
+    if (m === 'stop') stop();
+  }
+  metro.querySelectorAll('.m-hit').forEach((b) => {
+    const m = b.dataset.m, holdable = /[+-]$/.test(m);
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); act(m);
+      if (holdable) { clearInterval(repeat); const t = setTimeout(() => { repeat = setInterval(() => act(m), 90); }, 450); b.dataset.t = t; }
+    });
+    const end = () => { clearInterval(repeat); clearTimeout(+b.dataset.t || 0); };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, end));
+  });
+  $('metroX').addEventListener('click', () => { stop(); metro.hidden = true; });
+  $('metroBtn').addEventListener('click', () => { openDrawer(false); metro.hidden = false; syncMetro(); });
+  syncMetro();
 
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);

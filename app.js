@@ -1026,6 +1026,132 @@
   setTimeout(() => { loaderDone = true; tryEnd(); }, LOAD_END);
   loadScreen.addEventListener('click', afterLoad);  // tap to skip
 
+  /* ---------- Metronome / tuner (from the library) ---------- */
+  const metro = $('metro');
+  const M = { mode: 'metro', bpm: 92, hz: 442, running: false };
+  const PIV = [180, 141.8], R = 47;                       // dial pivot and radius (Figma)
+  const NS = SVGNS;
+  const needle = $('mNeedle'), baseL = $('mBaseL'), baseR = $('mBaseR'), fan = $('mFan'), trail = $('mTrail');
+  const ray = (deg, r = R) => { const a = deg * Math.PI / 180; return [PIV[0] + Math.cos(a) * r, PIV[1] - Math.sin(a) * r]; };
+  const line = (deg, cls, op) => {
+    const l = document.createElementNS(NS, 'line'), [x, y] = ray(deg);
+    l.setAttribute('x1', PIV[0]); l.setAttribute('y1', PIV[1]); l.setAttribute('x2', x.toFixed(1)); l.setAttribute('y2', y.toFixed(1));
+    if (op != null) l.style.opacity = op; return l;
+  };
+  // the fixed fan: metronome — strokes on the left (Figma), tuner — both sides
+  const FAN_L = [170, 155, 138, 124, 112, 104], FAN_R = FAN_L.map((d) => 180 - d);
+  function drawFan() {
+    fan.textContent = ''; fan.setAttribute('class', 'm-fan');
+    if (M.running && M.mode === 'metro') return;          // while beating, the trail draws the strokes
+    (M.mode === 'tuner' ? FAN_L.concat(FAN_R) : FAN_L).forEach((d) => fan.appendChild(line(d)));
+  }
+  const setNeedle = (deg) => needle.setAttribute('transform', `rotate(${(90 - deg).toFixed(2)} ${PIV[0]} ${PIV[1]})`);
+  function syncMetro() {
+    metro.dataset.mode = M.mode;
+    $('mBpm').textContent = M.bpm; $('mHz').textContent = M.hz;
+    metro.classList.toggle('is-running', M.running);
+    drawFan();
+    if (!M.running) {
+      trail.textContent = ''; setNeedle(90);
+      [baseL, baseR, needle].forEach((e) => e.classList.remove('is-red'));
+      $('mNote').textContent = 'a';
+    }
+  }
+  // Metronome: the needle swings the full 180°, from one red side to the other, once per beat,
+  // drawing a fading fan of strokes behind it; a soft click on every beat.
+  let actx = null, raf = 0, t0 = 0, lastBeat = -1, trailPts = [];
+  function click(accent) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.frequency.value = accent ? 1500 : 1000; g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.35, actx.currentTime + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.06);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.07);
+    } catch (e) {}
+  }
+  function beatLoop(now) {
+    if (!M.running || M.mode !== 'metro') return;
+    const beat = 60000 / M.bpm, t = (now - t0) / beat, n = Math.floor(t), f = t - n;
+    const ease = 0.5 - Math.cos(f * Math.PI) / 2;                 // slows at each side, like a pendulum
+    const deg = n % 2 === 0 ? 180 - ease * 180 : ease * 180;      // left → right, then back
+    setNeedle(deg);
+    if (n !== lastBeat) { lastBeat = n; click(n % 4 === 0); }
+    // red sides: the side the needle has just reached glows red for a moment
+    baseL.classList.toggle('is-red', deg > 160); baseR.classList.toggle('is-red', deg < 20);
+    trailPts.push([now, deg]); trailPts = trailPts.filter((p) => now - p[0] < beat * 0.55);
+    trail.textContent = ''; trail.setAttribute('class', 'm-trail');
+    for (let i = 0; i < trailPts.length; i += 3) trail.appendChild(line(trailPts[i][1], '', (1 - (now - trailPts[i][0]) / (beat * 0.55)).toFixed(2)));
+    raf = requestAnimationFrame(beatLoop);
+  }
+  // Tuner: listens through the microphone, finds the pitch and shows how far it is from the nearest note
+  // (A = the hertz shown). The needle leans left (flat) or right (sharp); in tune it and the line turn red.
+  const NOTES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
+  let mic = null, analyser = null, buf = null, shown = 90;
+  function pitch() {
+    analyser.getFloatTimeDomainData(buf);
+    let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    if (Math.sqrt(rms / buf.length) < 0.012) return 0;
+    const sr = actx.sampleRate, minL = Math.floor(sr / 1500), maxL = Math.floor(sr / 50);
+    let best = 0, bestL = 0;
+    for (let L = minL; L < maxL; L++) {
+      let s = 0; for (let i = 0; i < buf.length - L; i++) s += buf[i] * buf[i + L];
+      if (s > best) { best = s; bestL = L; }
+    }
+    return bestL ? sr / bestL : 0;
+  }
+  function tuneLoop() {
+    if (!M.running || M.mode !== 'tuner') return;
+    const f = analyser ? pitch() : 0;
+    let target = 90;
+    if (f) {
+      const n = 12 * Math.log2(f / M.hz), near = Math.round(n), cents = (n - near) * 100;
+      $('mNote').textContent = NOTES[((near + 9) % 12 + 12) % 12];
+      target = 90 - Math.max(-50, Math.min(50, cents)) * 1.7;          // ±50 cents → ±85°
+      const inTune = Math.abs(cents) < 5;
+      [needle, baseL, baseR].forEach((e) => e.classList.toggle('is-red', inTune));
+    }
+    shown += (target - shown) * 0.18; setNeedle(shown);
+    raf = requestAnimationFrame(tuneLoop);
+  }
+  async function start() {
+    stop(); M.running = true; syncMetro();
+    if (M.mode === 'metro') { t0 = performance.now(); lastBeat = -1; trailPts = []; raf = requestAnimationFrame(beatLoop); return; }
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') await actx.resume();
+      mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
+      analyser = actx.createAnalyser(); analyser.fftSize = 2048; buf = new Float32Array(analyser.fftSize);
+      actx.createMediaStreamSource(mic).connect(analyser);
+    } catch (e) { analyser = null; }
+    shown = 90; raf = requestAnimationFrame(tuneLoop);
+  }
+  function stop() {
+    M.running = false; cancelAnimationFrame(raf);
+    if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; analyser = null; }
+    syncMetro();
+  }
+  let repeat = 0;
+  function act(m) {
+    if (m === 'mode-metro' || m === 'mode-tuner') { const want = m.slice(5); if (M.mode !== want) { stop(); M.mode = want; syncMetro(); } return; }
+    if (m === 'bpm+' || m === 'bpm-') { if (M.mode !== 'metro') { stop(); M.mode = 'metro'; } M.bpm = Math.max(30, Math.min(240, M.bpm + (m === 'bpm+' ? 1 : -1))); syncMetro(); if (M.running) {} return; }
+    if (m === 'hz+' || m === 'hz-') { if (M.mode !== 'tuner') { stop(); M.mode = 'tuner'; } M.hz = Math.max(430, Math.min(450, M.hz + (m === 'hz+' ? 1 : -1))); syncMetro(); return; }
+    if (m === 'play') start();
+    if (m === 'stop') stop();
+  }
+  metro.querySelectorAll('.m-hit').forEach((b) => {
+    const m = b.dataset.m, holdable = /[+-]$/.test(m);
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); act(m);
+      if (holdable) { clearInterval(repeat); const t = setTimeout(() => { repeat = setInterval(() => act(m), 90); }, 450); b.dataset.t = t; }
+    });
+    const end = () => { clearInterval(repeat); clearTimeout(+b.dataset.t || 0); };
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, end));
+  });
+  $('metroX').addEventListener('click', () => { stop(); metro.hidden = true; });
+  $('metroBtn').addEventListener('click', () => { openDrawer(false); metro.hidden = false; syncMetro(); });
+  syncMetro();
+
   /* ---------- Init ---------- */
   score.addEventListener('loadedmetadata', fit);
   fit();
