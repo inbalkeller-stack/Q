@@ -1039,7 +1039,7 @@
     if (op != null) l.style.opacity = op; return l;
   };
   // the fixed fan: metronome — strokes on the left (Figma), tuner — both sides
-  const FAN_L = [170, 155, 138, 124, 112, 104], FAN_R = FAN_L.map((d) => 180 - d);
+  const FAN_L = [172, 163, 153, 143, 133, 124, 115, 106, 98], FAN_R = FAN_L.map((d) => 180 - d);
   function drawFan() {
     fan.textContent = ''; fan.setAttribute('class', 'm-fan');
     if (M.running && M.mode === 'metro') return;          // while beating, the trail draws the strokes
@@ -1115,7 +1115,7 @@
     raf = requestAnimationFrame(tuneLoop);
   }
   async function start() {
-    stop(); M.running = true; syncMetro();
+    stop(); if (M.mode === 'tuner') toneOff(); M.running = true; syncMetro();
     if (M.mode === 'metro') { t0 = performance.now(); lastBeat = -1; trailPts = []; raf = requestAnimationFrame(beatLoop); return; }
     try {
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -1127,28 +1127,72 @@
     shown = 90; raf = requestAnimationFrame(tuneLoop);
   }
   function stop() {
-    M.running = false; cancelAnimationFrame(raf);
+    M.running = false; cancelAnimationFrame(raf); if (M.mode !== 'tuner') toneOff();
     if (mic) { mic.getTracks().forEach((t) => t.stop()); mic = null; analyser = null; }
     syncMetro();
   }
   let repeat = 0;
   function act(m) {
     if (m === 'mode-metro' || m === 'mode-tuner') { const want = m.slice(5); if (M.mode !== want) { stop(); M.mode = want; syncMetro(); } return; }
-    if (m === 'bpm+' || m === 'bpm-') { if (M.mode !== 'metro') { stop(); M.mode = 'metro'; } M.bpm = Math.max(30, Math.min(240, M.bpm + (m === 'bpm+' ? 1 : -1))); syncMetro(); if (M.running) {} return; }
-    if (m === 'hz+' || m === 'hz-') { if (M.mode !== 'tuner') { stop(); M.mode = 'tuner'; } M.hz = Math.max(430, Math.min(450, M.hz + (m === 'hz+' ? 1 : -1))); syncMetro(); return; }
+    if (m === 'bpm+' || m === 'bpm-') { if (M.mode !== 'metro') { stop(); M.mode = 'metro'; } M.bpm = Math.max(30, Math.min(240, M.bpm + (m === 'bpm+' ? 1 : -1))); syncMetro(); return; }
+    if (m === 'hz+' || m === 'hz-') { if (M.mode !== 'tuner') { stop(); M.mode = 'tuner'; } M.hz = Math.max(430, Math.min(450, M.hz + (m === 'hz+' ? 1 : -1))); syncMetro(); if (tone) toneOn(); return; }
     if (m === 'play') start();
     if (m === 'stop') stop();
+    if (m === 'dial' && M.mode === 'tuner') { if (tone) toneOff(); else toneOn(); }
   }
-  metro.querySelectorAll('.m-hit').forEach((b) => {
-    const m = b.dataset.m, holdable = /[+-]$/.test(m);
-    b.addEventListener('pointerdown', (e) => {
-      e.preventDefault(); act(m);
-      if (holdable) { clearInterval(repeat); const t = setTimeout(() => { repeat = setInterval(() => act(m), 90); }, 450); b.dataset.t = t; }
-    });
-    const end = () => { clearInterval(repeat); clearTimeout(+b.dataset.t || 0); };
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => b.addEventListener(ev, end));
+  // Reference A: tap the dial in the tuner to sound the A (at the hertz shown); tap again to stop it
+  let tone = null;
+  function toneOn() {
+    toneOff();
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = M.hz;
+      g.gain.setValueAtTime(0.0001, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.25, actx.currentTime + 0.08);
+      o.connect(g).connect(actx.destination); o.start(); tone = { o, g };
+      metro.classList.add('is-sounding');
+    } catch (e) {}
+  }
+  function toneOff() {
+    if (!tone) return;
+    try { tone.g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.08); tone.o.stop(actx.currentTime + 0.1); } catch (e) {}
+    tone = null; metro.classList.remove('is-sounding');
+  }
+  // Drag the panel anywhere over the sheet; a tap (no drag) presses the button under the finger
+  let drag = null;
+  metro.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.metro__x')) return;
+    e.preventDefault();
+    const hit = e.target.closest('.m-hit');
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, l: metro.offsetLeft, t: metro.offsetTop, moved: false, hit };
+    try { metro.setPointerCapture(e.pointerId); } catch (err) {}
+    const m = hit && hit.dataset.m;
+    if (m && /[+-]$/.test(m)) {                       // + / − and the arrows act at once, and repeat while held
+      act(m); drag.done = true;
+      clearInterval(repeat); drag.hold = setTimeout(() => { if (drag && !drag.moved) repeat = setInterval(() => act(m), 90); }, 450);
+    }
   });
-  $('metroX').addEventListener('click', () => { stop(); metro.hidden = true; });
+  metro.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const z = metro.getBoundingClientRect().width / metro.offsetWidth || 1;
+    const dx = (e.clientX - drag.x) / z, dy = (e.clientY - drag.y) / z;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    if (!drag.moved) { drag.moved = true; clearTimeout(drag.hold); clearInterval(repeat); metro.classList.add('is-dragging'); }
+    const lift = parseFloat(getComputedStyle(metro).getPropertyValue('--lift')) || 0;
+    const W = 834, H = 1194 - lift, maxL = W - 418, maxT = H - 184;   // stays on the visible sheet
+    metro.style.left = Math.max(0, Math.min(maxL, drag.l + dx)) + 'px';
+    metro.style.top = Math.max(0, Math.min(maxT, drag.t + dy)) + 'px';
+  });
+  const endDrag = (e) => {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    clearTimeout(drag.hold); clearInterval(repeat);
+    if (!drag.moved && !drag.done && drag.hit && e && e.type === 'pointerup') act(drag.hit.dataset.m);
+    metro.classList.remove('is-dragging'); drag = null;
+  };
+  metro.addEventListener('pointerup', endDrag);
+  metro.addEventListener('pointercancel', endDrag);
+  $('metroX').addEventListener('click', () => { stop(); toneOff(); metro.hidden = true; });
   $('metroBtn').addEventListener('click', () => { openDrawer(false); metro.hidden = false; syncMetro(); });
   syncMetro();
 

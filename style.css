@@ -491,7 +491,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .drawer__list li.drawer__label { padding: 12px 20px 10px; font-size: 17.766px; letter-spacing: .7106px; color: #8a8686; }
 
 /* ---------- Metronome / tuner ---------- */
-.metro { position: absolute; z-index: 30; left: 210px; top: calc(930px - var(--lift, 0px)); width: 371px; height: 227px;
+.metro { position: absolute; z-index: 30; left: 210px; top: calc(960px - var(--lift, 0px)); width: 371px; height: 184px; touch-action: none;
   background: #fff; transform-origin: 50% 100%; transition: opacity .3s ease, transform .35s cubic-bezier(.2,.8,.2,1); }
 .metro[hidden] { display: block; visibility: hidden; opacity: 0; transform: translateY(20px); pointer-events: none; }
 .metro__face { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
@@ -504,8 +504,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .metro[data-mode="metro"] .m-g.m-left, .metro[data-mode="tuner"] .m-g.m-right { fill: #fff; }
 .metro[data-mode="metro"] .m-s.m-left { stroke: #fff; }
 .metro[data-mode="metro"] .m-c.m-left, .metro[data-mode="tuner"] .m-c.m-right { stroke: #fff; }
-.m-play path:first-child, .m-stop path { fill: #000; }
 .metro.is-running .m-play path:first-child { fill: #f00; } .metro.is-running .m-play path:last-child { stroke: #f00; }
+.metro.is-dragging { transition: none; } .metro.is-dragging .m-hit:active { background: transparent; }
+.m-hit--dial:active { background: transparent; }
 .m-base { stroke: #000; stroke-width: 2.6; fill: none; transition: stroke .12s; }
 .m-base.is-red { stroke: #f00; }
 .m-needle { fill: #000; transition: fill .15s; }
