@@ -1087,22 +1087,36 @@
   // Tuner: listens through the microphone, finds the pitch and shows how far it is from the nearest note
   // (A = the hertz shown). The needle leans left (flat) or right (sharp); in tune it and the line turn red.
   const NOTES = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
-  let mic = null, analyser = null, buf = null, shown = 90;
+  let mic = null, analyser = null, buf = null, shown = 90, tick = 0, lastF = 0;
+  // Pitch from the microphone: normalised autocorrelation, first strong peak after the first dip, refined
+  // between samples — steady for a singing voice as well as an instrument (about 60 – 1500 Hz).
   function pitch() {
     analyser.getFloatTimeDomainData(buf);
-    let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
-    if (Math.sqrt(rms / buf.length) < 0.012) return 0;
-    const sr = actx.sampleRate, minL = Math.floor(sr / 1500), maxL = Math.floor(sr / 50);
-    let best = 0, bestL = 0;
-    for (let L = minL; L < maxL; L++) {
-      let s = 0; for (let i = 0; i < buf.length - L; i++) s += buf[i] * buf[i + L];
-      if (s > best) { best = s; bestL = L; }
+    const N = buf.length;
+    let rms = 0; for (let i = 0; i < N; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / N);
+    if (rms < 0.004) return 0;                                    // quiet: nothing to show
+    const sr = actx.sampleRate, minL = Math.floor(sr / 1500), maxL = Math.min(Math.floor(sr / 60), N >> 1);
+    const W = N - maxL, c = new Float32Array(maxL + 1);
+    let e0 = 0; for (let i = 0; i < W; i++) e0 += buf[i] * buf[i];
+    for (let L = 0; L <= maxL; L++) {
+      let s = 0, e1 = 0;
+      for (let i = 0; i < W; i++) { s += buf[i] * buf[i + L]; e1 += buf[i + L] * buf[i + L]; }
+      c[L] = s / (Math.sqrt(e0 * e1) || 1);
     }
-    return bestL ? sr / bestL : 0;
+    let L = minL; while (L < maxL && c[L] > 0.2) L++;              // past the first dip
+    let best = -1, bestL = 0;
+    for (; L < maxL; L++) { if (c[L] > best) { best = c[L]; bestL = L; } else if (best > 0.85 && c[L] < best - 0.1) break; }
+    if (best < 0.6 || !bestL) return 0;                           // not a clear tone
+    const a0 = c[bestL - 1], b0 = c[bestL], d0 = c[bestL + 1] || b0;
+    const shift = (a0 - d0) / (2 * (a0 - 2 * b0 + d0) || 1);
+    return sr / (bestL + (Math.abs(shift) < 1 ? shift : 0));
   }
   function tuneLoop() {
     if (!M.running || M.mode !== 'tuner') return;
-    const f = analyser ? pitch() : 0;
+    tick = (tick + 1) % 3;                                         // listen ~20 times a second
+    if (tick === 0) lastF = analyser ? pitch() : 0;
+    const f = lastF;
     let target = 90;
     if (f) {
       const n = 12 * Math.log2(f / M.hz), near = Math.round(n), cents = (n - near) * 100;
@@ -1111,7 +1125,8 @@
       const inTune = Math.abs(cents) < 5;
       [needle, baseL, baseR].forEach((e) => e.classList.toggle('is-red', inTune));
     }
-    shown += (target - shown) * 0.18; setNeedle(shown);
+    if (!f) target = shown + (90 - shown) * 0.04;                    // silence: drift gently back to the middle
+    shown += (target - shown) * 0.2; setNeedle(shown);
     raf = requestAnimationFrame(tuneLoop);
   }
   async function start() {
@@ -1121,9 +1136,9 @@
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === 'suspended') await actx.resume();
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false } });
-      analyser = actx.createAnalyser(); analyser.fftSize = 2048; buf = new Float32Array(analyser.fftSize);
+      analyser = actx.createAnalyser(); analyser.fftSize = 4096; buf = new Float32Array(analyser.fftSize);
       actx.createMediaStreamSource(mic).connect(analyser);
-    } catch (e) { analyser = null; }
+    } catch (e) { analyser = null; $('mNote').textContent = 'no mic'; }
     shown = 90; raf = requestAnimationFrame(tuneLoop);
   }
   function stop() {
