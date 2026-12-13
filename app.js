@@ -198,7 +198,7 @@
   const PEN_Y0 = 242, PEN_Y1 = 12;   // dot centre inside the wedge box: near the tip (thin) … top (thick, Figma y 76)               // arc top inside the 239px-high wedge box: thin … thick
   // Eraser wedge points left from the eraser: the grey arc slides right (big) and left (small).
   const ERASE_X0 = 25, ERASE_X1 = 214;  // dot centre: near the tip (small, Figma x 583) … by the eraser (big)           // Figma: the arc at x 733 → 0.8           // arc left inside the 239px-wide wedge box: small … big
-  const penWidth = () => 5.2;                    // one stroke for all: 1 mm on the iPad screen
+  const penWidth = () => 1.4;                    // one stroke for all: 1.4
   function syncTools() {
     const editing = document.body.classList.contains('is-editing');
     tools.querySelectorAll('[data-brush]').forEach((x) => {
@@ -276,7 +276,7 @@
     }
   }
   tools.querySelectorAll('[data-brush]').forEach((b) => {
-    b.onclick = () => { brush = brush === 'erase' ? 'pen' : 'erase'; savePrefs(); syncTools(); };   // eraser on / off
+    b.onclick = () => { brush = 'erase'; savePrefs(); syncTools(); };   // always the eraser (the pencil or a colour goes back to the pen)
   });
   tools.querySelectorAll('[data-colour]').forEach((b, i) => {
     b.onclick = () => { colourI = i; brush = 'pen'; savePrefs(); syncTools(); };   // a colour means drawing again
@@ -307,7 +307,7 @@
 
   /* Eraser: wipes away exactly the ink under it — an oval the size chosen on its wedge.
      A line it crosses is cut in two; only the part under the oval goes. */
-  const eraseR = () => 6 + eraseT * 24;            // half height of the oval (6 … 30px); it is 1.5× as wide
+  const eraseR = () => 2 + eraseT * 18;            // half height of the oval (2 … 20px, close to the pen at its smallest); 1.5× as wide
   function eraseAt(x, y) {
     const RY = eraseR(), RX = RY * 1.5;
     let hit = false;
@@ -368,7 +368,7 @@
     const p = local(canvas, e.clientX, e.clientY);
     const erase = brush === 'erase';
     // an open black oval (reference), 1.5× as wide as tall: the eraser's exact area, or the pen's stroke size
-    const hgt = erase ? 2 * eraseR() : Math.max(10, penWidth() + 6);
+    const hgt = erase ? 2 * eraseR() : Math.max(8, penWidth() + 6);
     mark.className = 'touch ' + (erase ? 'is-erase' : 'is-pen') + (on ? ' is-on' : '');
     mark.style.width = (hgt * 1.5).toFixed(1) + 'px'; mark.style.height = hgt.toFixed(1) + 'px';
     mark.style.left = (canvas.offsetLeft + p.x) + 'px';
