@@ -288,8 +288,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .topbar.is-out > .edit, .topbar.is-out > .tools { transform: translateX(-834px); opacity: 0; }
 .topbar.is-out > .size, .topbar.is-entering > .size { visibility: hidden; transition: none; }   /* the wedge waits for its tab */
 .topbar.is-out > .close-bar { visibility: hidden; }
-.show-bar {               /* the X turns into a V lying on its side, in the same white tab */
-  position: absolute; top: 0; left: 63px; z-index: 11;
+.show-bar {               /* with the bar closed: a V lying on its side, in a white tab at the top left corner */
+  position: absolute; top: 0; left: 0; z-index: 11;
   width: 64px; height: 65px; background: #fff; border: 1px solid #000;
 }
 .show-bar path { fill: #000; }
