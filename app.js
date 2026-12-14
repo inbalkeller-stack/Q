@@ -977,7 +977,7 @@
         { duration: LOAD_END, fill: 'forwards' });
     });
   }
-  const SPREAD = 900, STAR = 450, STARS_OUT = SPREAD + STAR;            // ms: the exit (see afterLoad)
+  const SPREAD = 1300, STAR = 500, STARS_OUT = SPREAD + STAR;            // ms: the exit (see afterLoad)
   let loadDone = false, loaderDone = false;
   function afterLoad() {
     if (loadDone) return; loadDone = true;
@@ -989,8 +989,7 @@
       loadScreen.classList.add('is-blowing');
     };
     if (qLoad.animate) setTimeout(reveal, STARS_OUT); else reveal();
-    // every instrument goes out like a star — shrinking into itself — one after another;
-    // the Q logo is the last to leave
+    // the instruments fade out one after another, each in its own place; the Q logo fades out last
     let out = 950;
     if (qLoad.animate) {
       const stars = [...qLoad.querySelectorAll('.ld-i')];
@@ -1000,13 +999,8 @@
         g.getAnimations().forEach((an) => an.cancel());
         g.style.opacity = shown ? 1 : 0;
         if (!shown) return;
-        // a twinkle in place: it flickers, swells a little, then shrinks into itself
-        g.animate([
-          { opacity: 1, transform: 'scale(1)' },
-          { offset: 0.25, opacity: 0.2, transform: 'scale(1.12)' },
-          { offset: 0.5, opacity: 1, transform: 'scale(1.18)', easing: 'cubic-bezier(.5,0,.75,0)' },
-          { opacity: 0, transform: 'scale(0)' }],
-          { duration: STAR, delay: (i / order.length) * SPREAD, fill: 'forwards' });
+        g.animate([{ opacity: 1 }, { opacity: 0 }],                    // a soft fade, right where it is
+          { duration: STAR, delay: (i / order.length) * SPREAD, easing: 'ease-in-out', fill: 'forwards' });
       });
       const q = qLoad.querySelector('.ld-q');
       q.getAnimations().forEach((an) => an.cancel());
