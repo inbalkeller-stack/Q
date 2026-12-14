@@ -977,18 +977,18 @@
         { duration: LOAD_END, fill: 'forwards' });
     });
   }
-  const SPREAD = 1300, STAR = 500, STARS_OUT = SPREAD + STAR;            // ms: the exit (see afterLoad)
+  const SPREAD = 1300, STAR = 500, STARS_OUT = SPREAD + STAR, Q_OUT = 900;            // ms: the exit (see afterLoad)
   let loadDone = false, loaderDone = false;
   function afterLoad() {
     if (loadDone) return; loadDone = true;
     const toPlayer = store.get(REMEMBER) === '1' && !!FINALS[store.get(PICK)];
-    // once the instruments are gone, the next screen goes underneath and the Q leaves over it
+    // only once the Q is completely gone does the next screen come in
     const reveal = () => {
       if (toPlayer) { chooseScreen.hidden = true; screensEl.classList.add('is-revealing'); }
       else showChoose(qLoad.animate ? 120 : 450);
       loadScreen.classList.add('is-blowing');
     };
-    if (qLoad.animate) setTimeout(reveal, STARS_OUT); else reveal();
+    if (qLoad.animate) setTimeout(reveal, STARS_OUT + Q_OUT + 150); else reveal();
     // the instruments fade out one after another, each in its own place; the Q logo fades out last
     let out = 950;
     if (qLoad.animate) {
@@ -1005,12 +1005,12 @@
       const q = qLoad.querySelector('.ld-q');
       q.getAnimations().forEach((an) => an.cancel());
       q.style.opacity = 1;
-      q.animate([                                                     // the Q, last, drops a little, then fades away
+      q.animate([                                                     // the Q, last, rises a little, then fades away
         { opacity: 1, transform: 'translateY(0)', easing: 'cubic-bezier(.4,0,.2,1)' },
-        { offset: 0.4, opacity: 1, transform: 'translateY(28px)', easing: 'ease-in' },
-        { opacity: 0, transform: 'translateY(40px)' }],
-        { duration: 900, delay: SPREAD + STAR, fill: 'forwards' });
-      out = SPREAD + STAR + 900 + 60;
+        { offset: 0.4, opacity: 1, transform: 'translateY(-28px)', easing: 'ease-in' },
+        { opacity: 0, transform: 'translateY(-40px)' }],
+        { duration: Q_OUT, delay: STARS_OUT, fill: 'forwards' });
+      out = STARS_OUT + Q_OUT + 220;
       loadScreen.style.transition = 'background-color 500ms ease';
     } else qLoad.style.opacity = 0;
     setTimeout(() => {
