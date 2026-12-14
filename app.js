@@ -977,21 +977,44 @@
         { duration: LOAD_END, fill: 'forwards' });
     });
   }
+  const SPREAD = 700, STAR = 320, STARS_OUT = SPREAD + STAR;            // ms: the exit (see afterLoad)
   let loadDone = false, loaderDone = false;
   function afterLoad() {
     if (loadDone) return; loadDone = true;
     const toPlayer = store.get(REMEMBER) === '1' && !!FINALS[store.get(PICK)];
-    // the next screen goes underneath; the finished Q fades away over it
-    if (toPlayer) { chooseScreen.hidden = true; screensEl.classList.add('is-revealing'); }
-    else showChoose(450);
-    loadScreen.classList.add('is-blowing');
-    if (qLoad.animate) qLoad.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.06)' }],
-      { duration: 900, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-    else qLoad.style.opacity = 0;
+    // once the instruments are gone, the next screen goes underneath and the Q leaves over it
+    const reveal = () => {
+      if (toPlayer) { chooseScreen.hidden = true; screensEl.classList.add('is-revealing'); }
+      else showChoose(qLoad.animate ? 120 : 450);
+      loadScreen.classList.add('is-blowing');
+    };
+    if (qLoad.animate) setTimeout(reveal, STARS_OUT); else reveal();
+    // every instrument goes out like a star — shrinking into itself — one after another;
+    // the Q logo is the last to leave
+    let out = 950;
+    if (qLoad.animate) {
+      const stars = [...qLoad.querySelectorAll('.ld-i')];
+      const order = stars.map((g, i) => [((i * 37) % stars.length) / stars.length, g]).sort((x, y) => x[0] - y[0]);
+      order.forEach(([, g], i) => {
+        const shown = +getComputedStyle(g).opacity > 0.5;          // (tapped early: only those already out)
+        g.getAnimations().forEach((an) => an.cancel());
+        g.style.opacity = shown ? 1 : 0;
+        if (!shown) return;
+        g.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0)' }],
+          { duration: STAR, delay: (i / order.length) * SPREAD, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+      });
+      const q = qLoad.querySelector('.ld-q');
+      q.getAnimations().forEach((an) => an.cancel());
+      q.style.opacity = 1;
+      q.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0)' }],
+        { duration: 420, delay: SPREAD + STAR, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+      out = SPREAD + STAR + 420 + 60;
+      loadScreen.style.transition = 'background-color 500ms ease';
+    } else qLoad.style.opacity = 0;
     setTimeout(() => {
-      loadScreen.hidden = true; loadScreen.classList.remove('is-blowing');
+      loadScreen.hidden = true; loadScreen.classList.remove('is-blowing'); loadScreen.style.transition = '';
       if (toPlayer) { screensEl.classList.remove('is-revealing'); openPlayer(); }
-    }, 950);
+    }, out);
   }
   // wait for the page (and its fonts); when both it and the animation are done, move on
   let pageReady = false;
