@@ -397,8 +397,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .qvideo[hidden], .qmark[hidden] { display: none; }
 .qload { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); overflow: visible; transform-origin: 417px 600px; }
-.qload .ld-q { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.qload .ld-i { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.qload .ld-q { opacity: 0; }
+.qload .ld-i { opacity: 0; transform-box: view-box; }
 .screen--load { overflow: hidden; }
 /* the blow-out: the dot Q flies to the edges while the screen underneath shows through */
 .qblow { position: absolute; left: 0; top: calc(var(--lift, 0px) / -2); pointer-events: none; z-index: 4; }

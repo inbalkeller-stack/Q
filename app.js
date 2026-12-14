@@ -977,7 +977,7 @@
         { duration: LOAD_END, fill: 'forwards' });
     });
   }
-  const SPREAD = 700, STAR = 320, STARS_OUT = SPREAD + STAR;            // ms: the exit (see afterLoad)
+  const SPREAD = 900, STAR = 450, STARS_OUT = SPREAD + STAR;            // ms: the exit (see afterLoad)
   let loadDone = false, loaderDone = false;
   function afterLoad() {
     if (loadDone) return; loadDone = true;
@@ -1000,15 +1000,20 @@
         g.getAnimations().forEach((an) => an.cancel());
         g.style.opacity = shown ? 1 : 0;
         if (!shown) return;
-        g.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0)' }],
-          { duration: STAR, delay: (i / order.length) * SPREAD, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
+        // a twinkle in place: it flickers, swells a little, then shrinks into itself
+        g.animate([
+          { opacity: 1, transform: 'scale(1)' },
+          { offset: 0.25, opacity: 0.2, transform: 'scale(1.12)' },
+          { offset: 0.5, opacity: 1, transform: 'scale(1.18)', easing: 'cubic-bezier(.5,0,.75,0)' },
+          { opacity: 0, transform: 'scale(0)' }],
+          { duration: STAR, delay: (i / order.length) * SPREAD, fill: 'forwards' });
       });
       const q = qLoad.querySelector('.ld-q');
       q.getAnimations().forEach((an) => an.cancel());
       q.style.opacity = 1;
-      q.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0)' }],
-        { duration: 420, delay: SPREAD + STAR, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' });
-      out = SPREAD + STAR + 420 + 60;
+      q.animate([{ opacity: 1 }, { opacity: 0 }],                      // the Q, last, simply fades out
+        { duration: 600, delay: SPREAD + STAR, easing: 'ease-in-out', fill: 'forwards' });
+      out = SPREAD + STAR + 600 + 60;
       loadScreen.style.transition = 'background-color 500ms ease';
     } else qLoad.style.opacity = 0;
     setTimeout(() => {
