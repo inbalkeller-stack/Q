@@ -1005,9 +1005,12 @@
       const q = qLoad.querySelector('.ld-q');
       q.getAnimations().forEach((an) => an.cancel());
       q.style.opacity = 1;
-      q.animate([{ opacity: 1 }, { opacity: 0 }],                      // the Q, last, simply fades out
-        { duration: 600, delay: SPREAD + STAR, easing: 'ease-in-out', fill: 'forwards' });
-      out = SPREAD + STAR + 600 + 60;
+      q.animate([                                                     // the Q, last, drops a little, then fades away
+        { opacity: 1, transform: 'translateY(0)', easing: 'cubic-bezier(.4,0,.2,1)' },
+        { offset: 0.4, opacity: 1, transform: 'translateY(28px)', easing: 'ease-in' },
+        { opacity: 0, transform: 'translateY(40px)' }],
+        { duration: 900, delay: SPREAD + STAR, fill: 'forwards' });
+      out = SPREAD + STAR + 900 + 60;
       loadScreen.style.transition = 'background-color 500ms ease';
     } else qLoad.style.opacity = 0;
     setTimeout(() => {
