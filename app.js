@@ -960,44 +960,28 @@
   });
 
   // Run the loading screen, then go on (tap to skip)
-  /* Loading (Figma storyboard "load app1", six frames): the Q starts small; instruments come into it one
-     after another and it grows to hold them, until all of them are in and it fills the grid. Between frames
-     every piece glides to its new place ("smart animate"). */
+  /* Loading (Figma storyboard "load app1", eight frames, 132:3697 … 133:3860): the Q logo stays in the middle
+     and, frame after frame, a different instrument shows up next to it — one at a time, always somewhere on
+     the upper half around the logo (180°). Each one cuts in quickly, then gives way to the next. */
   const qLoad = $('qLoad');
-  const LOAD_FRAMES = [0, 700, 1400, 2100, 2800, 3500], LOAD_END = 4100;     // ms
-  const Q_AT = [[299.4, 374.4, 0.3157], [214.05, 297.5, 0.4736], [159.9, 217.9, 0.5991],
-    [37.1, 38.0, 0.8854], [37.1, 38.0, 0.8854], [0, 0, 1]];                  // translate x, y, scale per frame
-  const FINAL = { tuba: [179, 323], oboe: [366, 464], trombone: [351, 357], clarinet: [320, 316], bassoon: [245, 524],
-    triangle: [169, 532], sax: [544, 333], horn: [548, 486], trumpet: [181, 673] };
-  const AT = [ {},                                                            // where each instrument sits, per frame
-    { triangle: [331, 482] },
-    { bassoon: [313, 420], triangle: [417, 484] },
-    { trombone: [286, 341], sax: [518, 546], oboe: [523, 324], triangle: [214, 671], bassoon: [214, 468] },
-    { trombone: [286, 341], sax: [518, 546], oboe: [523, 324], triangle: [214, 671], bassoon: [214, 468], tuba: [164, 291], clarinet: [459, 505] },
-    FINAL ];
-  const GLIDE = 'cubic-bezier(.45,0,.2,1)';
+  const LOAD_STEP = 420, LOAD_ICONS = qLoad.querySelectorAll('.ld-i').length;   // ms per frame
+  const LOAD_END = 250 + LOAD_ICONS * LOAD_STEP + 200;
   function playLoader() {
     if (!qLoad.animate) return;
-    const off = (t) => t / LOAD_END;
-    const q = qLoad.querySelector('.ld-q');
-    const qk = [{ offset: 0, opacity: 0, transform: `translate(${Q_AT[0][0]}px,${Q_AT[0][1]}px) scale(${Q_AT[0][2] * 0.85})`, easing: 'ease-out' }];
-    Q_AT.forEach(([x, y, s], f) => qk.push({ offset: off(LOAD_FRAMES[f] + (f ? 0 : 300)), opacity: 1, transform: `translate(${x}px,${y}px) scale(${s})`, easing: GLIDE }));
-    qk.push({ offset: 1, opacity: 1, transform: 'translate(0px,0px) scale(1)' });
-    q.animate(qk, { duration: LOAD_END, fill: 'forwards' });
-    qLoad.querySelectorAll('.ld-i').forEach((g) => {
-      const k = g.dataset.k, fin = FINAL[k];
-      const first = AT.findIndex((fr) => fr[k]);
-      const pos = (f) => { const p = AT[f][k] || AT[first][k]; return [p[0] - fin[0], p[1] - fin[1]]; };
-      const kf = [];
-      const p0 = pos(first);
-      kf.push({ offset: 0, opacity: 0, transform: `translate(${p0[0]}px,${p0[1]}px) scale(.4)` });
-      const appear = Math.max(0, LOAD_FRAMES[first] - 450);                  // it pops in on the way to its frame
-      if (appear > 0) kf.push({ offset: off(appear), opacity: 0, transform: `translate(${p0[0]}px,${p0[1]}px) scale(.4)`, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
-      for (let f = first; f < AT.length; f++) {
-        const p = pos(f);
-        kf.push({ offset: off(LOAD_FRAMES[f]), opacity: 1, transform: `translate(${p[0]}px,${p[1]}px) scale(1)`, easing: GLIDE });
+    qLoad.querySelector('.ld-q').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'forwards' });
+    qLoad.querySelectorAll('.ld-i').forEach((g, i) => {
+      const start = 250 + i * LOAD_STEP, last = i === LOAD_ICONS - 1;
+      const off = (t) => t / LOAD_END;
+      const kf = [
+        { offset: 0, opacity: 0, transform: 'scale(.6)' },
+        { offset: off(start), opacity: 0, transform: 'scale(.6)', easing: 'cubic-bezier(.2,.9,.3,1.3)' },
+        { offset: off(start + 140), opacity: 1, transform: 'scale(1)' },
+      ];
+      if (!last) {
+        kf.push({ offset: off(start + LOAD_STEP - 1), opacity: 1, transform: 'scale(1)' });
+        kf.push({ offset: off(start + LOAD_STEP), opacity: 0, transform: 'scale(1)' });
       }
-      kf.push({ offset: 1, opacity: 1, transform: 'translate(0px,0px) scale(1)' });
+      kf.push({ offset: 1, opacity: last ? 1 : 0, transform: 'scale(1)' });
       g.animate(kf, { duration: LOAD_END, fill: 'forwards' });
     });
   }
