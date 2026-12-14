@@ -960,29 +960,21 @@
   });
 
   // Run the loading screen, then go on (tap to skip)
-  /* Loading (Figma storyboard "load app1", eight frames, 132:3697 … 133:3860): the Q logo stays in the middle
-     and, frame after frame, a different instrument shows up next to it — one at a time, always somewhere on
-     the upper half around the logo (180°). Each one cuts in quickly, then gives way to the next. */
+  /* Loading (Figma storyboard "load app1", 133:3878 → 135:3951 → 135:4061 → 135:4245 → 135:4464): the Q logo
+     sits in the middle and the pattern of instruments reveals itself around it, one icon after another, each
+     one appearing instantly — first the ring closest to the logo, then outwards, until the whole page is full.
+     The icons are in index.html in the order they appear. */
   const qLoad = $('qLoad');
-  const LOAD_STEP = 420, LOAD_ICONS = qLoad.querySelectorAll('.ld-i').length;   // ms per frame
-  const LOAD_END = 250 + LOAD_ICONS * LOAD_STEP + 200;
+  const LOAD_ICONS = qLoad.querySelectorAll('.ld-i').length;
+  const LOAD_FIRST = 300, LOAD_STEP = 60, LOAD_HOLD = 500;                      // ms
+  const LOAD_END = LOAD_FIRST + LOAD_ICONS * LOAD_STEP + LOAD_HOLD;
   function playLoader() {
     if (!qLoad.animate) return;
     qLoad.querySelector('.ld-q').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'forwards' });
     qLoad.querySelectorAll('.ld-i').forEach((g, i) => {
-      const start = 250 + i * LOAD_STEP, last = i === LOAD_ICONS - 1;
-      const off = (t) => t / LOAD_END;
-      const kf = [
-        { offset: 0, opacity: 0, transform: 'scale(.6)' },
-        { offset: off(start), opacity: 0, transform: 'scale(.6)', easing: 'cubic-bezier(.2,.9,.3,1.3)' },
-        { offset: off(start + 140), opacity: 1, transform: 'scale(1)' },
-      ];
-      if (!last) {
-        kf.push({ offset: off(start + LOAD_STEP - 1), opacity: 1, transform: 'scale(1)' });
-        kf.push({ offset: off(start + LOAD_STEP), opacity: 0, transform: 'scale(1)' });
-      }
-      kf.push({ offset: 1, opacity: last ? 1 : 0, transform: 'scale(1)' });
-      g.animate(kf, { duration: LOAD_END, fill: 'forwards' });
+      const at = (LOAD_FIRST + i * LOAD_STEP) / LOAD_END;
+      g.animate([{ opacity: 0 }, { offset: at, opacity: 0 }, { offset: at, opacity: 1 }, { opacity: 1 }],
+        { duration: LOAD_END, fill: 'forwards' });
     });
   }
   let loadDone = false, loaderDone = false;
