@@ -738,6 +738,13 @@
   const history = [];                                      // the steps behind the current one (for back)
   const backBtn = $('backBtn');
 
+  /* The same instrument can be on the page twice (e.g. in a question and as the Library's icon); its clip
+     paths must not share ids, or the second copy points at the first one's and draws nothing. */
+  let idRun = 0;
+  const ownIds = (svg) => {
+    const k = '-' + (++idRun);
+    return svg.replace(/id="([^"]+)"/g, (m, id) => `id="${id}${k}"`).replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${id}${k})`);
+  };
   function buildStep(name) {
     const st = STEPS[name];
     const g0 = document.createElementNS(SVGNS, 'g');
@@ -750,7 +757,7 @@
       if (!it.off) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'radio'); g.setAttribute('aria-checked', 'false'); }
       const art = document.createElementNS(SVGNS, 'g');
       art.setAttribute('class', 'art');
-      art.innerHTML = it.svg;                                   // the Figma vectors, in place
+      art.innerHTML = ownIds(it.svg);                                   // the Figma vectors, in place
       g.appendChild(art);
       const label = document.createElementNS(SVGNS, 'text');
       label.setAttribute('class', 'name');
@@ -900,7 +907,7 @@
     const icon = document.querySelector('.drawer__icon');
     if (icon) {
       if (!icon._oboe) icon._oboe = icon.innerHTML;          // the Library header's own oboe (Figma 111:1253)
-      icon.innerHTML = o.id === 'oboe' ? icon._oboe : '<g>' + o.svg + '</g>';
+      icon.innerHTML = o.id === 'oboe' ? icon._oboe : '<g>' + ownIds(o.svg) + '</g>';
       const g = icon.firstChild;
       if (o.id === 'oboe') {                                   // the Figma reference icon, exactly
         icon.setAttribute('width', 13); icon.setAttribute('height', 45); icon.setAttribute('viewBox', '0 0 13 45');
