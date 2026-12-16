@@ -163,6 +163,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .tools .cell svg { position: absolute; left: -1px; top: -1px; display: block; }
 .tools .swatch { height: 36px; background: var(--sw); cursor: pointer; }
 .cell--erase   { top: 0; height: 45px; }              /* Figma: right under the pencil box */
+.cell--erase.is-active { background: #000 !important; color: #fff; }   /* eraser on: black button, white eraser */
 .cell--glasses { top: 219px; height: 44px !important; }
 .cell--L       { top: 262px; height: 44px !important; }
 .cell--R       { top: 305px; height: 45px !important; }

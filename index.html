@@ -178,6 +178,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .tools .cell svg { position: absolute; left: -1px; top: -1px; display: block; }
 .tools .swatch { height: 36px; background: var(--sw); cursor: pointer; }
 .cell--erase   { top: 0; height: 45px; }              /* Figma: right under the pencil box */
+.cell--erase.is-active { background: #000 !important; color: #fff; }   /* eraser on: black button, white eraser */
 .cell--glasses { top: 219px; height: 44px !important; }
 .cell--L       { top: 262px; height: 44px !important; }
 .cell--R       { top: 305px; height: 45px !important; }
@@ -539,7 +540,7 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'b91155b9';
+    window.Q_BUILD = 'fe48b847';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
