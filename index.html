@@ -154,7 +154,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 
 .edit {                        /* pencil box 720 → 835 × 65 — it is also the pen, in the colour in use */
-  left: 720px; top: 0; width: 115px; height: 65px; background: var(--pen, #000) !important; transition: background-color .25s;
+  left: 720px; top: 0; width: 115px; height: 65px; background: #fff !important; transition: background-color .25s;
   border: 1px solid #000; background: #fff;
 }
 .pencil { position: absolute; left: -1px; top: -1px; width: 115px; height: 65px; }
@@ -204,8 +204,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen.is-black .size__line { border-color: #fff; }           /* white on the black wedge (Figma) */
 .size--pen.is-black .size__dot { background: #fff; }
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
-.edit.is-dark .pencil img { filter: invert(1); }                 /* white pencil on a dark colour */
-.size--erase { left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
+body.is-editing .edit { background: var(--pen, #000) !important; }  /* while editing it shows the colour in use; closed: white */
+body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pencil on a dark colour */
+.size--erase { display: none; left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
 .size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
@@ -538,7 +539,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'f9062c84';
+    window.Q_BUILD = 'b91155b9';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1274,7 +1275,7 @@ window.Q_SCREENS = {
     // one wedge at a time: the pen's (under the pencil) or the eraser's (beside the eraser)
     // the wedges glide open (pen: downwards, eraser: to the left) and fold away again
     sizeEl.classList.toggle('is-open', false);       // no stroke-size choice any more
-    eraseEl.classList.toggle('is-open', editing && brush === 'erase');
+    eraseEl.classList.toggle('is-open', false);      // no eraser-size choice either
     editBtn.classList.toggle('is-pen', editing && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
     if (!editing) mark.classList.remove('is-on');
@@ -1342,7 +1343,7 @@ window.Q_SCREENS = {
 
   /* Eraser: wipes away exactly the ink under it — an oval the size chosen on its wedge.
      A line it crosses is cut in two; only the part under the oval goes. */
-  const eraseR = () => 2 + eraseT * 18;            // half height of the oval (2 … 20px, close to the pen at its smallest); 1.5× as wide
+  const eraseR = () => 7;                        // the eraser has one size (no size choice): an oval 21 × 14
   function eraseAt(x, y) {
     const RY = eraseR(), RX = RY * 1.5;
     let hit = false;

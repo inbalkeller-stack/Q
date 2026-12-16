@@ -239,7 +239,7 @@
     // one wedge at a time: the pen's (under the pencil) or the eraser's (beside the eraser)
     // the wedges glide open (pen: downwards, eraser: to the left) and fold away again
     sizeEl.classList.toggle('is-open', false);       // no stroke-size choice any more
-    eraseEl.classList.toggle('is-open', editing && brush === 'erase');
+    eraseEl.classList.toggle('is-open', false);      // no eraser-size choice either
     editBtn.classList.toggle('is-pen', editing && brush === 'pen');
     document.body.classList.toggle('is-erasing', brush === 'erase');
     if (!editing) mark.classList.remove('is-on');
@@ -307,7 +307,7 @@
 
   /* Eraser: wipes away exactly the ink under it — an oval the size chosen on its wedge.
      A line it crosses is cut in two; only the part under the oval goes. */
-  const eraseR = () => 2 + eraseT * 18;            // half height of the oval (2 … 20px, close to the pen at its smallest); 1.5× as wide
+  const eraseR = () => 7;                        // the eraser has one size (no size choice): an oval 21 × 14
   function eraseAt(x, y) {
     const RY = eraseR(), RX = RY * 1.5;
     let hit = false;

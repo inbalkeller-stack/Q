@@ -139,7 +139,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 
 .edit {                        /* pencil box 720 → 835 × 65 — it is also the pen, in the colour in use */
-  left: 720px; top: 0; width: 115px; height: 65px; background: var(--pen, #000) !important; transition: background-color .25s;
+  left: 720px; top: 0; width: 115px; height: 65px; background: #fff !important; transition: background-color .25s;
   border: 1px solid #000; background: #fff;
 }
 .pencil { position: absolute; left: -1px; top: -1px; width: 115px; height: 65px; }
@@ -189,8 +189,9 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen.is-black .size__line { border-color: #fff; }           /* white on the black wedge (Figma) */
 .size--pen.is-black .size__dot { background: #fff; }
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
-.edit.is-dark .pencil img { filter: invert(1); }                 /* white pencil on a dark colour */
-.size--erase { left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
+body.is-editing .edit { background: var(--pen, #000) !important; }  /* while editing it shows the colour in use; closed: white */
+body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pencil on a dark colour */
+.size--erase { display: none; left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
 .size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
 .size:focus-visible { outline: 2px solid #f00; outline-offset: 2px; }
