@@ -54,14 +54,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .score {
   position: relative;
   width: 958px;
-  margin-left: -67px;        /* Figma: x = -67 */
-  padding-top: 69px;         /* Figma: y = 69 */
+  margin-left: -62px;        /* Figma 112:1364: x = -62 */
+  padding-top: 71px;         /* Figma 112:1364: y = 71 */
 }
 .score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
 
 /* Play / pause layer over the score (double-tap anywhere) */
 .play {
-  position: absolute; left: 67px; top: 69px;
+  position: absolute; left: 62px; top: 71px;
   width: 834px; height: 1372px;
   display: flex; justify-content: center; align-items: flex-start;
   padding-top: 430px;
@@ -82,8 +82,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .is-editing .play { display: none; }
 .score__ink {
   position: absolute;
-  left: 0; top: 69px;
-  width: 958px; height: calc(100% - 69px);
+  left: 0; top: 71px;
+  width: 958px; height: calc(100% - 71px);
   pointer-events: none;
   touch-action: pan-x pan-y;   /* scroll yes, no zoom gestures */
 }
@@ -98,57 +98,44 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .topbar > * { position: absolute; }
 
-/* Figma "new player display" nav bar (23:1723 …): starts at the top-left corner, fills the width.
-   All lines are 1px; neighbouring boxes share one line. */
-/* Figma "new player display" 1:2: black close tab 0 → 59, library 59 → 124, title 124 → 721 × 32,
-   part 124 → 504 under it, bar number 504 → 719, pencil box 719 → 833 × 65. Neighbours share one 1px line. */
-/* Figma "new player display" 112:1361: back arrow 0 → 63, X 63 → 128, library 126 → 191, title 191 → 721 × 32,
-   part 191 → 504 under it, bar number 504 → 719, pencil box 720 → 835 × 65. Neighbours share one 1px line. */
-.bar-back  { left: 0;    top: 0; width: 64px; height: 65px; border: 1px solid #000; background: #fff; }
-.close-bar { left: 63px; top: 0; width: 64px; height: 65px; border: 1px solid #000; background: #fff; }
-.library   { left: 126px; top: 0; width: 65px; height: 65px; }
-.bar-back svg, .close-bar svg { position: absolute; left: -1px; top: -1px; display: block; }
-.bar-back path, .close-bar path { fill: #000; }
-.close-bar svg { left: -1px; }
-.bar-back:active, .close-bar:active { background: #000; }
-.bar-back:active path, .close-bar:active path { fill: #fff; }
+/* Figma "new player display3" 112:1361: one 35px-high bar. X 0 → 35, back arrow 35 → 70, library 70 → 105,
+   title 105 → 353, part 353 → 533, bar number 533 → 720, pencil box 720 → 835. Neighbours share one line. */
+.close-bar, .bar-back, .library, .title-box, .part-box, .bars-box, .edit { top: 0; height: 35px; background: #fff; }
+.close-bar { left: 0;   width: 35px; border: 1px solid #000; border-right: 0; }
+.bar-back  { left: 35px; width: 35px; border: 1px solid #000; }
+.library   { left: 69px; width: 36px; border: 1px solid #000; border-left: 0; }
+.close-bar span { position: absolute; left: 10.2px; top: 5.2px; font-size: 18.61px; letter-spacing: .745px; line-height: normal; }
+.bar-back svg { position: absolute; left: -1px; top: -1px; display: block; }
+.bar-back path, .library path { fill: #000; }
+.library svg { position: absolute; left: 7.3px; top: 7.5px; display: block; }
+.close-bar:active, .bar-back:active, .library:active { background: #000; color: #fff; }
+.bar-back:active path, .library:active path { fill: #fff; }
 
-.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; }
-
-.title-box {
-  z-index: 1; left: 190px; top: 0; width: 531px; height: 32px;
-  border: 1px solid #000; padding: 0 0 0 18px;
-}
-.part-box {                    /* grows for longer names */
-  z-index: 1; left: 190px; top: 31px; width: auto; min-width: 315px; height: 34px;
-  border: 1px solid #000; padding: 0 19px;   /* text starts on the same line as the piece name */
-}
-.part-box p { white-space: nowrap; }
+.title-box, .part-box, .bars-box { display: flex; align-items: center; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.title-box { z-index: 1; left: 105px; width: 248px; border-right: 1px solid #000; justify-content: center; padding-right: 10.5px; }
+.part-box  { z-index: 1; left: 353px; width: 180px; border-right: 1px solid #000; padding-left: 24px; }
 .title-box p, .part-box p {
-  font-size: 18.61px; line-height: normal; letter-spacing: 0.745px;
-  white-space: pre-wrap; word-break: break-word;
+  font-size: 18.61px; line-height: normal; letter-spacing: 0.745px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
-.bars-box {
-  left: 504px; top: 31px; width: 217px; height: 34px;
-  border: 1px solid #000;
-}
+.title-box p { white-space: pre; }
+.bars-box { left: 533px; width: 187px; }
 .bar-no {                      /* the bar number, Brygada 23 / 0.92, in the middle of its tab */
   flex: 1;
   font-size: 23.05px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {                        /* pencil box 720 → 835 × 65 — it is also the pen, in the colour in use */
-  left: 720px; top: 0; width: 115px; height: 65px; background: #fff !important; transition: background-color .25s;
-  border: 1px solid #000; background: #fff;
+.edit {                        /* pencil box 720 → 835 × 35 — white when closed; while editing it is the pen, in the colour in use */
+  left: 720px; width: 115px; border: 1px solid #000; background: #fff !important; color: #000; transition: background-color .25s, color .25s;
 }
-.pencil { position: absolute; left: -1px; top: -1px; width: 115px; height: 65px; }
-.pencil img { width: 115px; height: 65px; display: block; }
+.pencil { position: absolute; left: 47px; top: 4.9px; width: 16px; height: 24px; }
+.pencil svg { display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
    Figma 1:2: one 45px column at x 790 from y 65 — five colours (35 tall), eraser, glasses, L, R, fork (45).
    1px lines shared by neighbours. */
-.tools { left: 790px; top: 64px; width: 45px; height: 431px; pointer-events: none; }
+.tools { left: 800px; top: 35px; width: 35px; height: 348px; pointer-events: none; }
 .tools[hidden] { display: none; }
 /* the whole column rolls down out of the pencil box as one piece (every cell alike), and rolls back up */
 .tools.is-in  { animation: colIn .55s cubic-bezier(.33,.7,.25,1) both; }
@@ -156,18 +143,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 @keyframes colIn  { from { clip-path: inset(0 -2px 100% -2px); } to { clip-path: inset(0 -2px 0 -2px); } }
 @keyframes colOut { from { clip-path: inset(0 -2px 0 -2px); } to { clip-path: inset(0 -2px 100% -2px); } }
 .tools .cell {
-  position: absolute; pointer-events: auto; left: 0; width: 45px; height: 46px; padding: 0;
+  position: absolute; pointer-events: auto; left: 0; width: 35px; height: 35px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
   -webkit-tap-highlight-color: transparent;
 }
-.tools .cell svg { position: absolute; left: -1px; top: -1px; display: block; }
-.tools .swatch { height: 36px; background: var(--sw); cursor: pointer; }
-.cell--erase   { top: 0; height: 45px; }              /* Figma: right under the pencil box */
+.tools .cell svg { position: absolute; display: block; }
+.tools .swatch { height: 35px; background: var(--sw); border-bottom: 0; cursor: pointer; }
+.cell--erase   { top: 0; }                                      /* Figma 112:1385: right under the pencil box */
+.cell--erase svg { left: 9px; top: 10px; }
 .cell--erase.is-active { background: #000 !important; color: #fff; }   /* eraser on: black button, white eraser */
-.cell--glasses { top: 219px; height: 44px !important; }
-.cell--L       { top: 262px; height: 44px !important; }
-.cell--R       { top: 305px; height: 45px !important; }
-.cell--fork    { top: 349px; height: 45px !important; }
+.cell--glasses { top: 208px; }
+.cell--glasses svg { left: 8.5px; top: 14.3px; }
+.cell--R       { top: 243px; border-top: 0 !important; }
+.cell--L       { top: 278px; border-top: 0 !important; }
+.cell--fork    { top: 313px; border-top: 0 !important; }
+.cell--fork svg { left: 13.6px; top: 9.9px; }
+.cell--letter span { position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-size: 18.61px; letter-spacing: .745px; line-height: normal; }
 .tools [data-sticker]:active { background: #000; color: #fff; }
 
 /* Size wedges (only one at a time). Pen: Figma 67:267, hanging from the pencil box at x 718.
@@ -191,7 +182,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen.is-black .size__dot { background: #fff; }
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 body.is-editing .edit { background: var(--pen, #000) !important; }  /* while editing it shows the colour in use; closed: white */
-body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pencil on a dark colour */
+body.is-editing .edit.is-dark { color: #fff; }                      /* white pencil on a dark colour */
 .size--erase { display: none; left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
 .size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
@@ -208,8 +199,8 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
-  position: absolute; left: 0; top: 69px;
-  width: 958px; height: calc(100% - 69px);
+  position: absolute; left: 0; top: 71px;
+  width: 958px; height: calc(100% - 71px);
   pointer-events: none;
   z-index: 1;
 }
@@ -292,7 +283,7 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
 .topbar.is-out > .close-bar { visibility: hidden; }
 .show-bar {               /* with the bar closed: a V lying on its side, in a white tab at the top left corner */
   position: absolute; top: 0; left: 0; z-index: 11;
-  width: 64px; height: 65px; background: #fff; border: 1px solid #000;
+  width: 35px; height: 35px; background: #fff; border: 1px solid #000;
 }
 .show-bar path { fill: #000; }
 .show-bar:active { background: #000; } .show-bar:active path { fill: #fff; }

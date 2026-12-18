@@ -69,14 +69,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .score {
   position: relative;
   width: 958px;
-  margin-left: -67px;        /* Figma: x = -67 */
-  padding-top: 69px;         /* Figma: y = 69 */
+  margin-left: -62px;        /* Figma 112:1364: x = -62 */
+  padding-top: 71px;         /* Figma 112:1364: y = 71 */
 }
 .score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
 
 /* Play / pause layer over the score (double-tap anywhere) */
 .play {
-  position: absolute; left: 67px; top: 69px;
+  position: absolute; left: 62px; top: 71px;
   width: 834px; height: 1372px;
   display: flex; justify-content: center; align-items: flex-start;
   padding-top: 430px;
@@ -97,8 +97,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .is-editing .play { display: none; }
 .score__ink {
   position: absolute;
-  left: 0; top: 69px;
-  width: 958px; height: calc(100% - 69px);
+  left: 0; top: 71px;
+  width: 958px; height: calc(100% - 71px);
   pointer-events: none;
   touch-action: pan-x pan-y;   /* scroll yes, no zoom gestures */
 }
@@ -113,57 +113,44 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 }
 .topbar > * { position: absolute; }
 
-/* Figma "new player display" nav bar (23:1723 …): starts at the top-left corner, fills the width.
-   All lines are 1px; neighbouring boxes share one line. */
-/* Figma "new player display" 1:2: black close tab 0 → 59, library 59 → 124, title 124 → 721 × 32,
-   part 124 → 504 under it, bar number 504 → 719, pencil box 719 → 833 × 65. Neighbours share one 1px line. */
-/* Figma "new player display" 112:1361: back arrow 0 → 63, X 63 → 128, library 126 → 191, title 191 → 721 × 32,
-   part 191 → 504 under it, bar number 504 → 719, pencil box 720 → 835 × 65. Neighbours share one 1px line. */
-.bar-back  { left: 0;    top: 0; width: 64px; height: 65px; border: 1px solid #000; background: #fff; }
-.close-bar { left: 63px; top: 0; width: 64px; height: 65px; border: 1px solid #000; background: #fff; }
-.library   { left: 126px; top: 0; width: 65px; height: 65px; }
-.bar-back svg, .close-bar svg { position: absolute; left: -1px; top: -1px; display: block; }
-.bar-back path, .close-bar path { fill: #000; }
-.close-bar svg { left: -1px; }
-.bar-back:active, .close-bar:active { background: #000; }
-.bar-back:active path, .close-bar:active path { fill: #fff; }
+/* Figma "new player display3" 112:1361: one 35px-high bar. X 0 → 35, back arrow 35 → 70, library 70 → 105,
+   title 105 → 353, part 353 → 533, bar number 533 → 720, pencil box 720 → 835. Neighbours share one line. */
+.close-bar, .bar-back, .library, .title-box, .part-box, .bars-box, .edit { top: 0; height: 35px; background: #fff; }
+.close-bar { left: 0;   width: 35px; border: 1px solid #000; border-right: 0; }
+.bar-back  { left: 35px; width: 35px; border: 1px solid #000; }
+.library   { left: 69px; width: 36px; border: 1px solid #000; border-left: 0; }
+.close-bar span { position: absolute; left: 10.2px; top: 5.2px; font-size: 18.61px; letter-spacing: .745px; line-height: normal; }
+.bar-back svg { position: absolute; left: -1px; top: -1px; display: block; }
+.bar-back path, .library path { fill: #000; }
+.library svg { position: absolute; left: 7.3px; top: 7.5px; display: block; }
+.close-bar:active, .bar-back:active, .library:active { background: #000; color: #fff; }
+.bar-back:active path, .library:active path { fill: #fff; }
 
-.title-box, .part-box, .bars-box { background: #fff; display: flex; align-items: center; }
-
-.title-box {
-  z-index: 1; left: 190px; top: 0; width: 531px; height: 32px;
-  border: 1px solid #000; padding: 0 0 0 18px;
-}
-.part-box {                    /* grows for longer names */
-  z-index: 1; left: 190px; top: 31px; width: auto; min-width: 315px; height: 34px;
-  border: 1px solid #000; padding: 0 19px;   /* text starts on the same line as the piece name */
-}
-.part-box p { white-space: nowrap; }
+.title-box, .part-box, .bars-box { display: flex; align-items: center; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.title-box { z-index: 1; left: 105px; width: 248px; border-right: 1px solid #000; justify-content: center; padding-right: 10.5px; }
+.part-box  { z-index: 1; left: 353px; width: 180px; border-right: 1px solid #000; padding-left: 24px; }
 .title-box p, .part-box p {
-  font-size: 18.61px; line-height: normal; letter-spacing: 0.745px;
-  white-space: pre-wrap; word-break: break-word;
+  font-size: 18.61px; line-height: normal; letter-spacing: 0.745px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
 }
-.bars-box {
-  left: 504px; top: 31px; width: 217px; height: 34px;
-  border: 1px solid #000;
-}
+.title-box p { white-space: pre; }
+.bars-box { left: 533px; width: 187px; }
 .bar-no {                      /* the bar number, Brygada 23 / 0.92, in the middle of its tab */
   flex: 1;
   font-size: 23.05px; letter-spacing: 0.92px; line-height: normal; text-align: center;
   font-variant-numeric: lining-nums; white-space: nowrap;
 }
 
-.edit {                        /* pencil box 720 → 835 × 65 — it is also the pen, in the colour in use */
-  left: 720px; top: 0; width: 115px; height: 65px; background: #fff !important; transition: background-color .25s;
-  border: 1px solid #000; background: #fff;
+.edit {                        /* pencil box 720 → 835 × 35 — white when closed; while editing it is the pen, in the colour in use */
+  left: 720px; width: 115px; border: 1px solid #000; background: #fff !important; color: #000; transition: background-color .25s, color .25s;
 }
-.pencil { position: absolute; left: -1px; top: -1px; width: 115px; height: 65px; }
-.pencil img { width: 115px; height: 65px; display: block; }
+.pencil { position: absolute; left: 47px; top: 4.9px; width: 16px; height: 24px; }
+.pencil svg { display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
    Figma 1:2: one 45px column at x 790 from y 65 — five colours (35 tall), eraser, glasses, L, R, fork (45).
    1px lines shared by neighbours. */
-.tools { left: 790px; top: 64px; width: 45px; height: 431px; pointer-events: none; }
+.tools { left: 800px; top: 35px; width: 35px; height: 348px; pointer-events: none; }
 .tools[hidden] { display: none; }
 /* the whole column rolls down out of the pencil box as one piece (every cell alike), and rolls back up */
 .tools.is-in  { animation: colIn .55s cubic-bezier(.33,.7,.25,1) both; }
@@ -171,18 +158,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 @keyframes colIn  { from { clip-path: inset(0 -2px 100% -2px); } to { clip-path: inset(0 -2px 0 -2px); } }
 @keyframes colOut { from { clip-path: inset(0 -2px 0 -2px); } to { clip-path: inset(0 -2px 100% -2px); } }
 .tools .cell {
-  position: absolute; pointer-events: auto; left: 0; width: 45px; height: 46px; padding: 0;
+  position: absolute; pointer-events: auto; left: 0; width: 35px; height: 35px; padding: 0;
   border: 1px solid #000; background: #fff; color: #000;
   -webkit-tap-highlight-color: transparent;
 }
-.tools .cell svg { position: absolute; left: -1px; top: -1px; display: block; }
-.tools .swatch { height: 36px; background: var(--sw); cursor: pointer; }
-.cell--erase   { top: 0; height: 45px; }              /* Figma: right under the pencil box */
+.tools .cell svg { position: absolute; display: block; }
+.tools .swatch { height: 35px; background: var(--sw); border-bottom: 0; cursor: pointer; }
+.cell--erase   { top: 0; }                                      /* Figma 112:1385: right under the pencil box */
+.cell--erase svg { left: 9px; top: 10px; }
 .cell--erase.is-active { background: #000 !important; color: #fff; }   /* eraser on: black button, white eraser */
-.cell--glasses { top: 219px; height: 44px !important; }
-.cell--L       { top: 262px; height: 44px !important; }
-.cell--R       { top: 305px; height: 45px !important; }
-.cell--fork    { top: 349px; height: 45px !important; }
+.cell--glasses { top: 208px; }
+.cell--glasses svg { left: 8.5px; top: 14.3px; }
+.cell--R       { top: 243px; border-top: 0 !important; }
+.cell--L       { top: 278px; border-top: 0 !important; }
+.cell--fork    { top: 313px; border-top: 0 !important; }
+.cell--fork svg { left: 13.6px; top: 9.9px; }
+.cell--letter span { position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-size: 18.61px; letter-spacing: .745px; line-height: normal; }
 .tools [data-sticker]:active { background: #000; color: #fff; }
 
 /* Size wedges (only one at a time). Pen: Figma 67:267, hanging from the pencil box at x 718.
@@ -206,7 +197,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen.is-black .size__dot { background: #fff; }
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
 body.is-editing .edit { background: var(--pen, #000) !important; }  /* while editing it shows the colour in use; closed: white */
-body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pencil on a dark colour */
+body.is-editing .edit.is-dark { color: #fff; }                      /* white pencil on a dark colour */
 .size--erase { display: none; left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
 .size__line, .size__dot { transition: opacity .15s, top .18s cubic-bezier(.3,.7,.3,1), left .18s cubic-bezier(.3,.7,.3,1), width .18s cubic-bezier(.3,.7,.3,1), height .18s cubic-bezier(.3,.7,.3,1); }
@@ -223,8 +214,8 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
-  position: absolute; left: 0; top: 69px;
-  width: 958px; height: calc(100% - 69px);
+  position: absolute; left: 0; top: 71px;
+  width: 958px; height: calc(100% - 71px);
   pointer-events: none;
   z-index: 1;
 }
@@ -307,7 +298,7 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
 .topbar.is-out > .close-bar { visibility: hidden; }
 .show-bar {               /* with the bar closed: a V lying on its side, in a white tab at the top left corner */
   position: absolute; top: 0; left: 0; z-index: 11;
-  width: 64px; height: 65px; background: #fff; border: 1px solid #000;
+  width: 35px; height: 35px; background: #fff; border: 1px solid #000;
 }
 .show-bar path { fill: #000; }
 .show-bar:active { background: #000; } .show-bar:active path { fill: #fff; }
@@ -540,7 +531,7 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'fe48b847';
+    window.Q_BUILD = '8652d363';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -582,12 +573,12 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
 
     <!-- Top bar -->
     <header class="topbar" id="topbar">
-      <!-- Figma "new player display" 112:1361: back to choosing the instrument · X (closes this bar) · library -->
-      <button class="bar-back" id="barBackBtn" aria-label="Back to choosing your instrument"><svg width="64" height="65" viewBox="0 0 64 65" aria-hidden="true"><path d="M45.0001 29.3999C45.0001 28.7696 44.8708 28.2848 44.6122 27.9454C44.3536 27.5899 44.0547 27.3475 43.7153 27.2182C43.3921 27.0727 43.1173 27 42.8911 27C42.5032 27 42.18 27.1212 41.9214 27.3636C41.679 27.5899 41.5578 27.8727 41.5578 28.2121C41.5578 28.5514 41.6709 28.8342 41.8972 29.0605C42.1396 29.3029 42.4305 29.4241 42.7699 29.4241C43.0931 29.4241 43.3517 29.3029 43.5456 29.0605C43.7557 28.8342 43.8688 28.5676 43.885 28.2605C43.9981 28.3737 44.087 28.511 44.1516 28.6726C44.2324 28.8342 44.2728 29.0363 44.2728 29.2787C44.2728 29.5534 44.2163 29.7877 44.1031 29.9817C44.0062 30.1918 43.8446 30.3614 43.6183 30.4907C43.3921 30.62 43.0931 30.717 42.7214 30.7816C42.3659 30.8463 41.9376 30.8786 41.4366 30.8786L28.5161 30.8786L28.3949 30.7574L27.415 29.1211C27.415 29.5413 27.415 29.6211 27.5464 30.1756C27.5303 30.5958 27.5141 31.0159 27.498 31.4361C27.4818 31.8563 27.4576 32.2765 27.4252 32.6967L27.915 33.1211L40.2488 32.8179C41.0892 32.8179 41.873 32.6967 42.6002 32.4543C43.3274 32.228 43.9092 31.8644 44.3455 31.3634C44.7819 30.8624 45.0001 30.2079 45.0001 29.3999Z"/><path d="M27.915 33.1211H21.415L27.415 29.1211L27.915 33.1211Z"/><path d="M28 34.5L21.5 33L28.5 32L28 34.5Z"/></svg></button>
-      <button class="close-bar" id="closeBarBtn" aria-label="Close the top bar"><svg width="65" height="65" viewBox="0 0 65 65" aria-hidden="true"><path d="M36.8146 38.3485H38.1175V39H33.371V38.3485H34.674L34.7671 38.2555L27.9731 27.1803H26.6701V26.5288H31.4352V27.1803H30.1322L30.0392 27.2734L36.8146 38.3485ZM32.1053 32.448L35.4185 27.2734L35.3255 27.1803H33.7433V26.5288H37.5777V27.1803H36.4609L33.0546 32.448H32.1053ZM32.1984 32.448L28.457 38.2555L28.5501 38.3485H30.3184V39H26.2978V38.3485H27.4146L31.2491 32.448H32.1984Z"/></svg></button>
-      <button class="library" id="libraryBtn" aria-label="Open library">
-        <img src="assets/library.svg?v=1d61a0de" alt="" width="65" height="65">
-      </button>
+      <!-- Figma "new player display3" 112:1361: one 35px-high bar — X (closes this bar) 0 → 35 · back to choosing
+           the instrument 35 → 70 · library 70 → 105 · title 105 → 353 · part 353 → 533 · bar number 533 → 720 ·
+           pencil box 720 → 835. Neighbours share one line. -->
+      <button class="close-bar" id="closeBarBtn" aria-label="Close the top bar"><span>X</span></button>
+      <button class="bar-back" id="barBackBtn" aria-label="Back to choosing your instrument"><svg width="35" height="35" viewBox="0 0 35 35" aria-hidden="true"><path d="M29 16.244C29 15.7169 28.8919 15.3114 28.6757 15.0275C28.4594 14.7302 28.2093 14.5274 27.9255 14.4193C27.6552 14.2976 27.4254 14.2368 27.2362 14.2368C26.9118 14.2368 26.6414 14.3382 26.4252 14.5409C26.2224 14.7302 26.1211 14.9667 26.1211 15.2505C26.1211 15.5344 26.2157 15.7709 26.4049 15.9601C26.6077 16.1629 26.8509 16.2643 27.1348 16.2643C27.4051 16.2643 27.6214 16.1629 27.7836 15.9601C27.9593 15.7709 28.0539 15.5479 28.0674 15.2911C28.162 15.3857 28.2364 15.5006 28.2904 15.6358C28.358 15.7709 28.3918 15.9399 28.3918 16.1426C28.3918 16.3724 28.3445 16.5684 28.2499 16.7306C28.1688 16.9063 28.0336 17.0482 27.8444 17.1563C27.6552 17.2645 27.4051 17.3456 27.0942 17.3996C26.7969 17.4537 26.4387 17.4807 26.0197 17.4807L15.2134 17.4807L15.2 18.0005L15.2 18.8368V19.255L25.0262 19.1027C25.7291 19.1027 26.3846 19.0013 26.9929 18.7986C27.6011 18.6094 28.0877 18.3052 28.4526 17.8862C28.8176 17.4672 29 16.9198 29 16.244Z"/><path d="M16.4305 19.9512V23.1115H15.8857V22.1774L6.00005 18.7213L6.00005 17.5537L15.8857 13.9887V12.8989H16.4305V16.6975H15.8857V15.6077L15.8078 15.5299L7.55684 18.4722V18.5501L15.8078 21.3523L15.8857 21.2745V19.9512H16.4305Z"/></svg></button>
+      <button class="library" id="libraryBtn" aria-label="Open library"><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M19.4996 3.28909V2.29616L19.4376 2.2341L0.496487 2.17204L0.434429 2.2341V3.22704H2.09808e-05V0H0.434429V0.992934L0.496487 1.05499L19.4376 1.11705L19.4996 1.05499V0.062058H19.934V3.28909H19.4996Z"/><path d="M19.4996 10.4783V9.48537L19.4376 9.42331L0.496487 9.36125L0.434429 9.42331V10.4162H2.09808e-05V7.18921H0.434429V8.18214L0.496487 8.2442L19.4376 8.30626L19.4996 8.2442V7.25127H19.934V10.4783H19.4996Z"/><path d="M19.4996 17.6673V16.6743L19.4376 16.6123L0.496487 16.5502L0.434429 16.6123V17.6052H2.09808e-05V14.3782H0.434429V15.3711L0.496487 15.4332L19.4376 15.4952L19.4996 15.4332V14.4402H19.934V17.6673H19.4996Z"/></svg></button>
 
       <div class="title-box"><p>Dvorak, 8&nbsp; symphony</p></div>
       <div class="part-box"><p>oboe ||</p></div>
@@ -597,19 +588,19 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
       </div>
 
       <button class="edit" id="editBtn" aria-label="Annotate" aria-pressed="false">
-        <span class="pencil"><img src="assets/pencil.svg?v=15ebd588" alt="" width="115" height="65"></span>
+        <span class="pencil"><svg width="16" height="24" viewBox="0 0 16 24" fill="none" aria-hidden="true"><path d="M3.66384 20.1534L4.0339 14.8934L3.34691 14.5738L3.50673 14.2303L5.7738 15.2851L5.61397 15.6286L4.97606 15.3318L4.90415 15.358L4.58474 19.1492L4.63381 19.1721L7.33806 16.4905L7.31182 16.4186L6.62483 16.0989L6.78465 15.7554L8.57083 16.5865L8.411 16.93L7.82215 16.656L4.32098 20.101L3.66384 20.1534ZM1.21014 21.7576C0.968055 21.645 0.80267 21.5044 0.713981 21.3358C0.631834 21.1702 0.596555 21.0065 0.608143 20.8448C0.616686 20.6896 0.642268 20.5662 0.684888 20.4746C0.757951 20.3175 0.864636 20.208 1.00494 20.1459C1.14875 20.0935 1.28935 20.0992 1.42675 20.1631C1.56415 20.227 1.65733 20.3261 1.70631 20.4603C1.75879 20.6041 1.75306 20.7447 1.68913 20.8821C1.6252 21.0195 1.5259 21.1047 1.39123 21.1375C1.25351 21.1769 1.11923 21.1662 0.988371 21.1053C0.916401 21.0718 0.856835 21.0202 0.809673 20.9505C0.759467 20.8873 0.728435 20.8172 0.716577 20.74C0.704719 20.6629 0.717055 20.585 0.753587 20.5065L1.04801 20.6435C1.01757 20.709 0.995644 20.7903 0.98224 20.8875C0.972333 20.9943 0.991416 21.0987 1.03949 21.2007C1.0941 21.3057 1.19665 21.3932 1.34713 21.4632C1.5565 21.5606 1.78711 21.5525 2.03896 21.4389C2.29082 21.3253 2.55546 21.1499 2.83289 20.9129C3.11033 20.6759 3.38731 20.4227 3.66384 20.1534L4.32098 20.101C4.04095 20.3607 3.76877 20.6121 3.50442 20.8552C3.23702 21.1049 2.97504 21.3173 2.71846 21.4924C2.46842 21.6706 2.21505 21.7875 1.95833 21.8431C1.70816 21.9018 1.45876 21.8733 1.21014 21.7576Z" fill="currentColor"/><path d="M4.42582 15.0037L10.69 0.469238L14.1735 2.09007L7.49947 16.4338" stroke-width="0.700137" stroke="currentColor"/></svg></span>
       </button>
 
-      <!-- Edit panel (Figma "new player display" 1:2 / 77:452): a 45px column at x 790 under the pencil box —
-           five colours, eraser, glasses, L, R, fork. The pen is the pencil box itself. -->
+      <!-- Edit panel (Figma "new player display3" 112:1361): one 35px column at x 800 under the pencil box —
+           eraser, five colours, glasses, R, L, fork. The pen is the pencil box itself. -->
       <div class="tools" id="tools" hidden>
-        <div class="swatches" role="radiogroup" aria-label="Colour"><button class="cell swatch" data-colour="#aad7ff" role="radio" aria-label="light blue" style="--sw:#aad7ff;top:44px"></button><button class="cell swatch" data-colour="#fcfa96" role="radio" aria-label="yellow" style="--sw:#fcfa96;top:79px"></button><button class="cell swatch" data-colour="#ffdbc7" role="radio" aria-label="peach" style="--sw:#ffdbc7;top:114px"></button><button class="cell swatch" data-colour="#ff0400" role="radio" aria-label="red" style="--sw:#ff0400;top:149px"></button><button class="cell swatch" data-colour="#000000" role="radio" aria-label="black" style="--sw:#000000;top:184px"></button></div>
-        <button class="cell cell--erase" data-brush="erase" role="switch" aria-label="Eraser — wipe over a drawing to remove it"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M13.3646 33.5558L19.2109 31.5446L22.2982 31.5715L22.4691 31.5446L30.963 19.8756L30.9361 19.7048L29.3538 18.553L29.8577 17.8608L35 21.6039L34.4961 22.2961L32.9139 21.1444L32.743 21.1713L24.2491 32.8403L25.8582 32.8403L25.8582 33.5558L13.3646 33.5558ZM13.3646 26.4843L14.1623 25.4981L22.6562 13.8291L22.9504 13.3661L22.9513 13.3674L26.6932 15.5574L26.1894 16.2496L24.6071 15.0979L24.4362 15.1248L15.9423 26.7938L15.9693 26.9647L17.5515 28.1164L17.0476 28.8086L13.3646 26.4843ZM19.7218 20.7703L20.2256 20.078L27.5435 25.4047L27.0396 26.0969L19.7218 20.7703Z" fill="currentColor"/><path d="M26.9871 16.3944L29.0053 17.9081" stroke-width="1.00914" stroke="currentColor"/><path d="M17.8038 28.8041L19.8221 30.3178" stroke-width="1.00914" stroke="currentColor"/></svg></button>
+        <button class="cell cell--erase" data-brush="erase" role="switch" aria-label="Eraser — wipe over a drawing to remove it"><svg width="17" height="18" viewBox="0 0 17 18" fill="none" aria-hidden="true"><path d="M2.2533 13.7669L4.21104 13.0934L6.16878 12.4199L8.23642 12.438L8.35086 12.4199L14.0395 4.60483L14.0215 4.49039L12.9618 3.71905L13.2993 3.25545L16.7432 5.7623L16.4057 6.22591L15.3461 5.45457L15.2316 5.47259L9.54299 13.2877L10.6207 13.2877L10.6207 13.7669L2.2533 13.7669ZM2.2533 9.03087L2.78757 8.37039L8.47621 0.555294L8.67322 0.245214L8.67379 0.246089L11.1799 1.71276L10.8425 2.17637L9.78278 1.40503L9.66834 1.42305L3.9797 9.23815L3.99772 9.35259L5.0574 10.1239L4.71993 10.5875L2.2533 9.03087ZM6.51089 5.204L6.84836 4.74039L11.7494 8.30784L11.4119 8.77145L6.51089 5.204Z" fill="currentColor"/><path d="M11.3767 2.27344L12.7284 3.28722" stroke-width="0.675854" stroke="currentColor"/><path d="M5.22644 10.5847L6.57815 11.5985" stroke-width="0.675854" stroke="currentColor"/></svg></button>
+        <div class="swatches" role="radiogroup" aria-label="Colour"><button class="cell swatch" data-colour="#aad7ff" role="radio" aria-label="light blue" style="--sw:#aad7ff;top:34px"></button><button class="cell swatch" data-colour="#fcfa96" role="radio" aria-label="yellow" style="--sw:#fcfa96;top:69px"></button><button class="cell swatch" data-colour="#ffdbc7" role="radio" aria-label="peach" style="--sw:#ffdbc7;top:104px"></button><button class="cell swatch" data-colour="#ff0400" role="radio" aria-label="red" style="--sw:#ff0400;top:139px"></button><button class="cell swatch" data-colour="#000000" role="radio" aria-label="black" style="--sw:#000000;top:174px"></button></div>
         <div class="stickers" aria-label="Stickers — drag onto the score">
-          <button class="cell cell--glasses" data-sticker="glasses" aria-label="Glasses sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M21.5381 20.1468L22.0855 20.1643L22.0873 20.1717L22.0874 20.1461C22.0874 20.3777 22.0727 19.5409 22.0727 19.7726C22.0816 19.9953 22.0905 20.2225 22.0994 20.4541C22.1083 20.6858 22.1217 20.9174 22.1395 21.1491L22.0727 21.2159H20.9367C21.2485 21.3852 21.5381 21.6525 21.8054 22.0177C22.0727 22.3741 22.2063 22.8151 22.2063 23.3408C22.2063 23.8754 22.0771 24.352 21.8187 24.7708C21.5515 25.1806 21.1817 25.5058 20.7095 25.7463C20.2284 25.978 19.6671 26.0938 19.0256 26.0938C18.3841 26.0938 17.8229 25.978 17.3417 25.7463C16.8517 25.5058 16.4731 25.1806 16.2058 24.7708C15.9296 24.352 15.7915 23.8754 15.7915 23.3408C15.7915 22.7795 15.9162 22.3296 16.1657 21.991C16.4152 21.6435 16.7136 21.3852 17.0611 21.2159H12.8514L12.7846 21.2827L12.7846 22.285H12.3168C12.3168 22.0534 12.3168 21.8217 12.3168 21.5901C12.3079 21.3584 12.299 21.1313 12.2901 20.9085C12.2812 20.6769 12.2678 20.4452 12.25 20.2136L12.3168 20.1468H21.5381ZM20.0012 21.2159H17.9966C17.4264 21.4654 17.0165 21.7594 16.7671 22.0979C16.5176 22.4365 16.3929 22.7884 16.3929 23.1537C16.3929 23.6615 16.5889 24.0803 16.9809 24.4099C17.364 24.7307 17.9921 24.891 18.8653 24.891C19.7384 24.891 20.4155 24.7307 20.8966 24.4099C21.3688 24.0803 21.6049 23.6615 21.6049 23.1537C21.6049 22.7884 21.4802 22.4365 21.2307 22.0979C20.9812 21.7594 20.5714 21.4654 20.0012 21.2159Z" fill="currentColor"/><path d="M24.8664 20.105L24.3191 20.0522C24.3191 20.2839 24.3318 19.4991 24.3318 19.7308C24.3229 19.9535 24.314 20.1807 24.3051 20.4123C24.2962 20.644 24.2828 20.8756 24.265 21.1073L24.3318 21.1741H25.4678C25.156 21.3434 24.8664 21.6106 24.5991 21.9759C24.3318 22.3323 24.1982 22.7733 24.1982 23.299C24.1982 23.8336 24.3274 24.3102 24.5857 24.729C24.853 25.1388 25.2228 25.464 25.695 25.7045C26.1761 25.9362 26.7374 26.052 27.3789 26.052C28.0203 26.052 28.5816 25.9362 29.0627 25.7045C29.5528 25.464 29.9314 25.1388 30.1987 24.729C30.4749 24.3102 30.613 23.8336 30.613 23.299C30.613 22.7377 30.4882 22.2878 30.2388 21.9492C29.9893 21.6017 29.6909 21.3434 29.3434 21.1741H33.5531L33.6199 21.2409V22.2432H34.0877C34.0877 22.0116 34.0877 21.7799 34.0877 21.5483C34.0966 21.3166 34.1055 21.0894 34.1144 20.8667C34.1233 20.6351 34.1367 20.4034 34.1545 20.1718L34.0877 20.105H24.8664ZM26.4033 21.1741H28.4079C28.9781 21.4235 29.3879 21.7176 29.6374 22.0561C29.8869 22.3947 30.0116 22.7466 30.0116 23.1119C30.0116 23.6197 29.8156 24.0385 29.4236 24.3681C29.0405 24.6889 28.4123 24.8492 27.5392 24.8492C26.6661 24.8492 25.989 24.6889 25.5079 24.3681C25.0357 24.0385 24.7996 23.6197 24.7996 23.1119C24.7996 22.7466 24.9243 22.3947 25.1738 22.0561C25.4232 21.7176 25.8331 21.4235 26.4033 21.1741Z" fill="currentColor"/><path d="M24.8816 24.25H21.5738" stroke-width="0.5513" stroke="currentColor"/></svg></button>
-          <button class="cell cell--L" data-sticker="L" aria-label="L sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M25.9768 25.7048H26.5661L25.7882 28.1446L18.4339 28.1351V27.5458L18.9531 27.5554L19.0372 27.4712V17.5383L18.9531 17.4542L18.4339 17.4446V16.8554L21.9834 16.8649V17.4542H20.6366L20.5524 17.5383V27.4712L20.6366 27.5554H22.5895C23.5659 27.5554 24.6495 27.642 25.177 27.1033C25.7045 26.5646 25.7411 26.5914 25.9768 25.7048Z" fill="currentColor"/></svg></button>
-          <button class="cell cell--R" data-sticker="R" aria-label="R sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M23.2985 27.5V26.9776H24.4926L24.5672 26.903L21.4627 22.6791H23.0896L26.2687 26.9776H27.3881V27.5H23.2985ZM22.0149 17.5C22.4428 17.5 22.8756 17.5448 23.3134 17.6343C23.7513 17.7139 24.1542 17.8532 24.5224 18.0522C24.8906 18.2413 25.1841 18.5 25.403 18.8284C25.6319 19.1567 25.7463 19.5697 25.7463 20.0672C25.7463 20.5448 25.6269 20.9627 25.3881 21.3209C25.1493 21.6692 24.8408 21.9577 24.4627 22.1866C24.0846 22.4154 23.6766 22.5896 23.2388 22.709C22.811 22.8184 22.403 22.8731 22.0149 22.8731H19.5522L19.8919 22.8826V26.9776H20.2985H21.4925V27.5H17.6119V26.9776H18.806L18.8806 26.903L18.9684 18.2648L18.806 18.0224H17.6119V17.5H22.0149ZM19.8942 22.91L19.5522 22.3508H21.7164C22.204 22.3508 22.6418 22.2911 23.0299 22.1717C23.4279 22.0523 23.7413 21.8383 23.9702 21.5299C24.209 21.2115 24.3284 20.7637 24.3284 20.1866C24.3284 19.6891 24.209 19.2811 23.9702 18.9627C23.7314 18.6443 23.4129 18.4104 23.0149 18.2612C22.6169 18.102 22.1841 18.0224 21.7164 18.0224H20.2985L19.8919 18.2648L19.8942 22.91Z" fill="currentColor"/></svg></button>
-          <button class="cell cell--fork" data-sticker="fork" aria-label="Fork sign sticker"><svg width="44" height="45" viewBox="0 0 44 45" fill="none" aria-hidden="true"><path d="M25.2868 27.6735L25.8866 28.1844C25.6497 28.525 25.3387 28.8509 24.9536 29.1619C24.5834 29.4581 24.0724 29.6062 23.4208 29.6062C23.0061 29.6062 22.6136 29.5247 22.2434 29.3618C21.8731 29.1989 21.5695 28.9323 21.3326 28.5621C21.1104 28.177 20.9993 27.6735 20.9993 27.0515V20.0537L20.8883 19.9427H19V19.1651C19.8886 19.1059 20.5921 18.706 21.1104 17.9655C21.6436 17.2102 21.9398 16.055 21.999 14.5H22.7765V19.1651H25.6645V19.9427H22.8876L22.7765 20.0537V27.1847C22.7765 27.6735 22.8802 28.0363 23.0876 28.2733C23.2949 28.4954 23.5615 28.6065 23.8873 28.6065C24.1835 28.6065 24.4353 28.525 24.6426 28.3621C24.8648 28.1844 25.0795 27.9549 25.2868 27.6735Z" fill="currentColor"/><path d="M19.2315 19.9423V14.723M25.6464 19.9408V14.723" stroke-width="0.809524" stroke="currentColor"/></svg></button>
+          <button class="cell cell--glasses" data-sticker="glasses" aria-label="Glasses sticker"><svg width="18" height="5" viewBox="0 0 18 5" fill="none" aria-hidden="true"><path d="M7.22407 0.357183L7.64984 0.370804L7.65126 0.376573L7.65133 0.35664C7.65133 0.536808 7.63984 -0.114027 7.63984 0.066142C7.64677 0.239381 7.6537 0.416085 7.66063 0.596253C7.66756 0.776422 7.67795 0.956591 7.69181 1.13676L7.63984 1.18873H6.75632C6.99886 1.32039 7.22407 1.52828 7.43195 1.81239C7.63984 2.08957 7.74378 2.43259 7.74378 2.84143C7.74378 3.25721 7.64331 3.62794 7.44235 3.95363C7.23446 4.27239 6.94688 4.52531 6.57962 4.71241C6.20542 4.89258 5.76886 4.98267 5.26993 4.98267C4.771 4.98267 4.33444 4.89258 3.96024 4.71241C3.57912 4.52531 3.28461 4.27239 3.07673 3.95363C2.86191 3.62794 2.7545 3.25721 2.7545 2.84143C2.7545 2.40487 2.85151 2.05493 3.04554 1.7916C3.23957 1.52135 3.47171 1.32039 3.74196 1.18873L0.467745 1.18873L0.415773 1.2407L0.415773 2.02028H0.0519715C0.0519715 1.84011 0.0519715 1.65994 0.0519715 1.47977C0.0450421 1.2996 0.0381125 1.1229 0.0311826 0.949661C0.0242531 0.769493 0.0138589 0.589323 0 0.409155L0.0519715 0.357183L7.22407 0.357183ZM6.02872 1.18873L4.46957 1.18873C4.02608 1.38276 3.70731 1.61143 3.51329 1.87476C3.31926 2.13808 3.22225 2.4118 3.22225 2.69591C3.22225 3.0909 3.3747 3.41659 3.6796 3.67298C3.97757 3.92244 4.4661 4.04718 5.1452 4.04718C5.8243 4.04718 6.35094 3.92244 6.72514 3.67298C7.09241 3.41659 7.27604 3.0909 7.27604 2.69591C7.27604 2.4118 7.17903 2.13808 6.985 1.87476C6.79097 1.61143 6.47221 1.38276 6.02872 1.18873Z" fill="currentColor"/><path d="M9.8128 0.324713L9.38712 0.283717C9.38712 0.463886 9.39703 -0.146497 9.39703 0.0336719C9.3901 0.206911 9.38317 0.383615 9.37624 0.563783C9.36931 0.743952 9.35891 0.92412 9.34505 1.10429L9.39703 1.15626H10.2805C10.038 1.28792 9.8128 1.49581 9.60491 1.77992C9.39703 2.0571 9.29308 2.40012 9.29308 2.80896C9.29308 3.22473 9.39356 3.59547 9.59452 3.92116C9.8024 4.23992 10.09 4.49284 10.4572 4.67994C10.8314 4.86011 11.268 4.9502 11.7669 4.9502C12.2659 4.9502 12.7024 4.86011 13.0766 4.67994C13.4577 4.49284 13.7523 4.23992 13.9601 3.92116C14.175 3.59547 14.2824 3.22473 14.2824 2.80896C14.2824 2.3724 14.1854 2.02246 13.9913 1.75913C13.7973 1.48888 13.5652 1.28792 13.2949 1.15626L16.5691 1.15626L16.6211 1.20823V1.98781H16.9849C16.9849 1.80764 16.9849 1.62747 16.9849 1.4473C16.9918 1.26713 16.9988 1.09043 17.0057 0.917191C17.0126 0.737022 17.023 0.556853 17.0369 0.376685L16.9849 0.324713L9.8128 0.324713ZM11.0081 1.15626H12.5673C13.0108 1.35029 13.3296 1.57896 13.5236 1.84229C13.7176 2.10561 13.8146 2.37933 13.8146 2.66344C13.8146 3.05843 13.6622 3.38411 13.3573 3.64051C13.0593 3.88997 12.5708 4.0147 11.8917 4.0147C11.2126 4.0147 10.6859 3.88997 10.3117 3.64051C9.94446 3.38411 9.76083 3.05843 9.76083 2.66344C9.76083 2.37933 9.85784 2.10561 10.0519 1.84229C10.2459 1.57896 10.5647 1.35029 11.0081 1.15626Z" fill="currentColor"/><path d="M9.82444 3.54858L7.25171 3.54858" stroke-width="0.428789" stroke="currentColor"/></svg></button>
+          <button class="cell cell--R cell--letter" data-sticker="R" aria-label="R sticker"><span>R</span></button>
+          <button class="cell cell--L cell--letter" data-sticker="L" aria-label="L sticker"><span>L</span></button>
+          <button class="cell cell--fork" data-sticker="fork" aria-label="Fork sign sticker"><svg width="6" height="12" viewBox="0 0 6 12" fill="none" aria-hidden="true"><path d="M5.02453 10.246L5.49104 10.6434C5.30674 10.9084 5.06484 11.1618 4.76535 11.4037C4.47738 11.6341 4.07998 11.7492 3.57315 11.7492C3.25062 11.7492 2.94537 11.6859 2.6574 11.5592C2.36943 11.4325 2.13329 11.2251 1.94899 10.9372C1.7762 10.6377 1.68981 10.246 1.68981 9.76224V4.31958L1.60342 4.23318H0.134766V3.62844C0.825898 3.58237 1.37304 3.27136 1.7762 2.69542C2.19088 2.10795 2.42126 1.20948 2.46734 0H3.07208V3.62844H5.31826V4.23318H3.15847L3.07208 4.31958V9.86591C3.07208 10.246 3.15271 10.5282 3.31397 10.7125C3.47524 10.8853 3.68258 10.9717 3.93599 10.9717C4.16637 10.9717 4.36219 10.9084 4.52346 10.7817C4.69624 10.6434 4.86326 10.4649 5.02453 10.246Z" fill="currentColor"/><path d="M0.314819 4.23278V0.17334M5.30419 4.23165V0.17334" stroke-width="0.62963" stroke="currentColor"/></svg></button>
         </div>
       </div>
       <!-- Size wedges — only one open at a time. Pen (Figma 67:267): hangs from the whole pencil box (719 → 790)
@@ -683,7 +674,7 @@ body.is-editing .edit.is-dark .pencil img { filter: invert(1); }    /* white pen
       </button>
     </div>
 
-    <button class="show-bar" id="showBarBtn" aria-label="Open the top bar" hidden><svg width="65" height="65" viewBox="0 0 65 65" aria-hidden="true"><path transform="translate(3 0)" d="M33.4712 35.8094V39.6066L32.8197 39.5136V38.3967L21 32.6823V31.2491L32.8197 28.6431V27.3402L33.4712 27.4333V31.9192L32.8197 31.8261V30.5045L32.7266 30.4114L22.8614 32.552V32.6451L32.7266 37.373L32.8197 37.2799V35.7164L33.4712 35.8094Z"/></svg></button>
+    <button class="show-bar" id="showBarBtn" aria-label="Open the top bar" hidden><svg width="35" height="35" viewBox="15 15 35 35" aria-hidden="true"><path transform="translate(3 0)" d="M33.4712 35.8094V39.6066L32.8197 39.5136V38.3967L21 32.6823V31.2491L32.8197 28.6431V27.3402L33.4712 27.4333V31.9192L32.8197 31.8261V30.5045L32.7266 30.4114L22.8614 32.552V32.6451L32.7266 37.373L32.8197 37.2799V35.7164L33.4712 35.8094Z"/></svg></button>
 
     <!-- Library drawer -->
     <aside class="drawer" id="drawer" aria-hidden="true">
