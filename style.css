@@ -103,11 +103,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .close-bar, .bar-back, .library, .title-box, .part-box, .bars-box, .edit { top: 0; height: 35px; background: #fff; }
 .close-bar { left: 0;   width: 35px; border: 1px solid #000; border-right: 0; }
 .bar-back  { left: 35px; width: 35px; border: 1px solid #000; }
-.library   { left: 69px; width: 36px; border: 1px solid #000; border-left: 0; }
+.library   { left: 70px; width: 35px; border: 1px solid #000; border-left: 0; }   /* the arrow tab's right line is shared */
 .close-bar span { position: absolute; left: 10.2px; top: 5.2px; font-size: 18.61px; letter-spacing: .745px; line-height: normal; }
 .bar-back svg { position: absolute; left: -1px; top: -1px; display: block; }
 .bar-back path, .library path { fill: #000; }
-.library svg { position: absolute; left: 7.3px; top: 7.5px; display: block; }
+.library svg { position: absolute; left: 6.3px; top: 7.5px; display: block; }
 .close-bar:active, .bar-back:active, .library:active { background: #000; color: #fff; }
 .bar-back:active path, .library:active path { fill: #fff; }
 
