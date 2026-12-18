@@ -335,10 +335,10 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
   display: flex; align-items: center;
   font-size: 28px; letter-spacing: 0.3px; line-height: 1; padding-top: 2px;
 }
-.drawer__head button {                    /* an X in a 35px box — the same as the bar's X */
-  position: absolute; right: 18px; top: 50%; transform: translateY(-50%);
-  width: 35px; height: 35px; border: 0.8px solid #000; background: #fff; padding: 0;
-  font-size: 18.61px; letter-spacing: .745px; line-height: 33px; text-align: center; color: #000;
+.drawer__head button {                    /* the X is a cell of the header: one dividing line on its left */
+  position: absolute; right: 0; top: 0; bottom: 0; width: 73px;
+  border: 0; border-left: 0.8px solid #000; background: #fff; padding: 0;
+  font-size: 18.61px; letter-spacing: .745px; line-height: 1; text-align: center; color: #000;
 }
 .drawer__head button:active { background: #000; color: #fff; }
 
@@ -539,7 +539,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '5d158934';
+    window.Q_BUILD = '1be16bcb';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
