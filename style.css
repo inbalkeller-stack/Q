@@ -129,7 +129,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .edit {                        /* pencil box 720 → 835 × 35 — white when closed; while editing it is the pen, in the colour in use */
   left: 720px; width: 115px; border: 0.8px solid #000; background: #fff !important; color: #000; transition: background-color .25s, color .25s;
 }
-.pencil { position: absolute; left: 47px; top: 4.9px; width: 16px; height: 24px; }
+.pencil { position: absolute; left: -0.8px; top: -0.8px; width: 114px; height: 35px; }   /* Figma 112:1380 */
 .pencil svg { display: block; }
 
 /* ---------- Edit panel (opens under the pencil) ----------
