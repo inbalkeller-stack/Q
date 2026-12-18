@@ -66,18 +66,22 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .ui > * { pointer-events: auto; }
 
 /* ---------- Score ---------- */
-.score {
+.score {                     /* Figma "new player display3" 112:1364: x −72, y 0, 935 × 1339 — the music clears the
+                                tool column, so opening the edit bar hides none of it. Drawn at 958 and scaled
+                                (935/958), so the ink, stickers and their saved positions scale with it. */
   position: relative;
   width: 958px;
-  margin-left: -67px;        /* Figma: x = -67 */
-  padding-top: 69px;         /* Figma: y = 69 */
+  margin-left: -72px;
+  padding-top: 0;
+  transform: scale(0.975992); transform-origin: 0 0;
+  margin-bottom: -33px;      /* (1372 − 1339): no empty scroll at the end */
 }
 .score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
 
 /* Play / pause layer over the score (double-tap anywhere) */
 .play {
-  position: absolute; left: 67px; top: 69px;
-  width: 834px; height: 1372px;
+  position: absolute; left: 73.8px; top: 0;     /* the screen, in the score's (scaled) units */
+  width: 854.5px; height: 1372px;
   display: flex; justify-content: center; align-items: flex-start;
   padding-top: 430px;
   background: transparent;
@@ -97,8 +101,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .is-editing .play { display: none; }
 .score__ink {
   position: absolute;
-  left: 0; top: 69px;
-  width: 958px; height: calc(100% - 69px);
+  left: 0; top: 0;
+  width: 958px; height: 100%;
   pointer-events: none;
   touch-action: pan-x pan-y;   /* scroll yes, no zoom gestures */
 }
@@ -216,12 +220,11 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
-  position: absolute; left: 0; top: 69px;
-  width: 958px; height: calc(100% - 69px);
+  position: absolute; left: 0; top: 0;
+  width: 958px; height: 100%;
   pointer-events: none;
   z-index: 1;
 }
-.bar-hidden .score__stickers { top: 0; height: 100%; }
 .sticker {
   position: absolute;
   transform: translate(-50%, -50%) scale(var(--s, 1));
@@ -307,9 +310,6 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .show-bar svg { position: absolute; left: -1px; top: -1px; display: block; }
 
 /* With the bar closed the sheets move up to the top of the screen */
-.bar-hidden .score { padding-top: 0; }
-.bar-hidden .score__ink { top: 0; height: 100%; }
-.bar-hidden .play { top: 0; }
 .show-bar[hidden] { display: none; }
 
 /* ---------- Library drawer ---------- */
@@ -539,7 +539,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '1be16bcb';
+    window.Q_BUILD = 'd6ea2fbd';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
