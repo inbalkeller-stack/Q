@@ -1221,8 +1221,8 @@
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     if (!drag.moved) { drag.moved = true; clearTimeout(drag.hold); clearInterval(repeat); metro.classList.add('is-dragging'); }
     const lift = parseFloat(getComputedStyle(metro).getPropertyValue('--lift')) || 0;
-    const W = 834, H = 1194 - lift, maxL = W - 418, maxT = H - 184;   // stays on the visible sheet
-    metro.style.left = Math.max(0, Math.min(maxL, drag.l + dx)) + 'px';
+    const W = 834, H = 1194 - lift, maxL = W - 371, maxT = H - 184;   // stays on the visible sheet (the X sticks out 35px on the left)
+    metro.style.left = Math.max(35, Math.min(maxL + 0.8, drag.l + dx)) + 'px';
     metro.style.top = Math.max(0, Math.min(maxT, drag.t + dy)) + 'px';
   });
   const endDrag = (e) => {
@@ -1234,7 +1234,9 @@
   metro.addEventListener('pointerup', endDrag);
   metro.addEventListener('pointercancel', endDrag);
   $('metroX').addEventListener('click', () => { stop(); toneOff(); metro.hidden = true; });
-  $('metroBtn').addEventListener('click', () => { openDrawer(false); metro.hidden = false; syncMetro(); });
+  $('metroBtn').addEventListener('click', () => {          // opens at the top, beside the pencil box / eraser column
+    openDrawer(false); metro.style.left = ''; metro.style.top = ''; metro.hidden = false; syncMetro();
+  });
   syncMetro();
 
   /* ---------- Init ---------- */
