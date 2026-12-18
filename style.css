@@ -54,14 +54,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .score {
   position: relative;
   width: 958px;
-  margin-left: -62px;        /* Figma 112:1364: x = -62 */
-  padding-top: 71px;         /* Figma 112:1364: y = 71 */
+  margin-left: -67px;        /* Figma: x = -67 */
+  padding-top: 69px;         /* Figma: y = 69 */
 }
 .score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
 
 /* Play / pause layer over the score (double-tap anywhere) */
 .play {
-  position: absolute; left: 62px; top: 71px;
+  position: absolute; left: 67px; top: 69px;
   width: 834px; height: 1372px;
   display: flex; justify-content: center; align-items: flex-start;
   padding-top: 430px;
@@ -82,8 +82,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .is-editing .play { display: none; }
 .score__ink {
   position: absolute;
-  left: 0; top: 71px;
-  width: 958px; height: calc(100% - 71px);
+  left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
   pointer-events: none;
   touch-action: pan-x pan-y;   /* scroll yes, no zoom gestures */
 }
@@ -201,8 +201,8 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
-  position: absolute; left: 0; top: 71px;
-  width: 958px; height: calc(100% - 71px);
+  position: absolute; left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
   pointer-events: none;
   z-index: 1;
 }
@@ -271,7 +271,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 /* Hidden-bar state */
 .bar-hidden .topbar { visibility: hidden; }
 /* the tabs slide out to the left, the rightmost last; back in, the leftmost first */
-.topbar > .bar-back, .topbar > .library, .topbar > .title-box, .topbar > .part-box, .topbar > .bars-box, .topbar > .edit,
+.topbar > .close-bar, .topbar > .bar-back, .topbar > .library, .topbar > .title-box, .topbar > .part-box, .topbar > .bars-box, .topbar > .edit,
 .topbar > .tools {
   transition: transform .85s cubic-bezier(.45,.05,.2,1), opacity .7s ease;
 }
@@ -279,10 +279,10 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .topbar > .title-box, .topbar > .part-box { transition-delay: .08s; }
 .topbar > .bars-box { transition-delay: .16s; }
 .topbar > .edit, .topbar > .tools { transition-delay: .24s; }
-.topbar.is-out > .bar-back, .topbar.is-out > .library, .topbar.is-out > .title-box, .topbar.is-out > .part-box, .topbar.is-out > .bars-box,
+.topbar.is-out > .close-bar, .topbar.is-out > .bar-back, .topbar.is-out > .library, .topbar.is-out > .title-box, .topbar.is-out > .part-box, .topbar.is-out > .bars-box,
 .topbar.is-out > .edit, .topbar.is-out > .tools { transform: translateX(-834px); opacity: 0; }
 .topbar.is-out > .size, .topbar.is-entering > .size { visibility: hidden; transition: none; }   /* the wedge waits for its tab */
-.topbar.is-out > .close-bar { visibility: hidden; }
+.topbar.is-out > .bar-back { visibility: hidden; }   /* the arrow closes the bar; the V tab takes over */
 .show-bar {               /* with the bar closed: a V lying on its side, in a white tab at the top left corner */
   position: absolute; top: 0; left: 0; z-index: 11;
   width: 35px; height: 35px; background: #fff; border: 0.8px solid #000;

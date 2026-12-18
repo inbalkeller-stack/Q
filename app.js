@@ -93,7 +93,7 @@
   scrim.onclick = () => openDrawer(false);
 
   /* ---------- Close bar: hide / show the top bar ---------- */
-  // The tabs slide out to the left one after another (the black tab stays as the "open" tab);
+  // The arrow closes the bar: the tabs slide out to the left one after another (a V tab stays, to open it);
   // opening slides them back in from the left.
   const topbar = $('topbar');
   let barTimer = 0;
@@ -955,7 +955,7 @@
     }
   }
   setPart();
-  // the arrow at the top left: back to choosing the instrument
+  // the X at the top left: back to choosing the instrument
   $('barBackBtn').addEventListener('click', () => {
     store.del(REMEMBER);
     showChoose();

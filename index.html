@@ -69,14 +69,14 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .score {
   position: relative;
   width: 958px;
-  margin-left: -62px;        /* Figma 112:1364: x = -62 */
-  padding-top: 71px;         /* Figma 112:1364: y = 71 */
+  margin-left: -67px;        /* Figma: x = -67 */
+  padding-top: 69px;         /* Figma: y = 69 */
 }
 .score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
 
 /* Play / pause layer over the score (double-tap anywhere) */
 .play {
-  position: absolute; left: 62px; top: 71px;
+  position: absolute; left: 67px; top: 69px;
   width: 834px; height: 1372px;
   display: flex; justify-content: center; align-items: flex-start;
   padding-top: 430px;
@@ -97,8 +97,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .is-editing .play { display: none; }
 .score__ink {
   position: absolute;
-  left: 0; top: 71px;
-  width: 958px; height: calc(100% - 71px);
+  left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
   pointer-events: none;
   touch-action: pan-x pan-y;   /* scroll yes, no zoom gestures */
 }
@@ -216,8 +216,8 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 
 /* Stickers placed on the score (same layer box as the ink) */
 .score__stickers {
-  position: absolute; left: 0; top: 71px;
-  width: 958px; height: calc(100% - 71px);
+  position: absolute; left: 0; top: 69px;
+  width: 958px; height: calc(100% - 69px);
   pointer-events: none;
   z-index: 1;
 }
@@ -286,7 +286,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 /* Hidden-bar state */
 .bar-hidden .topbar { visibility: hidden; }
 /* the tabs slide out to the left, the rightmost last; back in, the leftmost first */
-.topbar > .bar-back, .topbar > .library, .topbar > .title-box, .topbar > .part-box, .topbar > .bars-box, .topbar > .edit,
+.topbar > .close-bar, .topbar > .bar-back, .topbar > .library, .topbar > .title-box, .topbar > .part-box, .topbar > .bars-box, .topbar > .edit,
 .topbar > .tools {
   transition: transform .85s cubic-bezier(.45,.05,.2,1), opacity .7s ease;
 }
@@ -294,10 +294,10 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .topbar > .title-box, .topbar > .part-box { transition-delay: .08s; }
 .topbar > .bars-box { transition-delay: .16s; }
 .topbar > .edit, .topbar > .tools { transition-delay: .24s; }
-.topbar.is-out > .bar-back, .topbar.is-out > .library, .topbar.is-out > .title-box, .topbar.is-out > .part-box, .topbar.is-out > .bars-box,
+.topbar.is-out > .close-bar, .topbar.is-out > .bar-back, .topbar.is-out > .library, .topbar.is-out > .title-box, .topbar.is-out > .part-box, .topbar.is-out > .bars-box,
 .topbar.is-out > .edit, .topbar.is-out > .tools { transform: translateX(-834px); opacity: 0; }
 .topbar.is-out > .size, .topbar.is-entering > .size { visibility: hidden; transition: none; }   /* the wedge waits for its tab */
-.topbar.is-out > .close-bar { visibility: hidden; }
+.topbar.is-out > .bar-back { visibility: hidden; }   /* the arrow closes the bar; the V tab takes over */
 .show-bar {               /* with the bar closed: a V lying on its side, in a white tab at the top left corner */
   position: absolute; top: 0; left: 0; z-index: 11;
   width: 35px; height: 35px; background: #fff; border: 0.8px solid #000;
@@ -539,7 +539,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '0c917df4';
+    window.Q_BUILD = '8786361f';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -581,11 +581,11 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 
     <!-- Top bar -->
     <header class="topbar" id="topbar">
-      <!-- Figma "new player display3" 112:1361: one 35px-high bar — X (closes this bar) 0 → 35 · back to choosing
-           the instrument 35 → 70 · library 70 → 105 · title 105 → 353 · part 353 → 533 · bar number 533 → 720 ·
+      <!-- Figma "new player display3" 112:1361: one 35px-high bar — X (back to choosing the instrument) 0 → 35 · arrow (closes
+           this bar) 35 → 70 · library 70 → 105 · title 105 → 353 · part 353 → 533 · bar number 533 → 720 ·
            pencil box 720 → 835. Neighbours share one line. -->
-      <button class="close-bar" id="closeBarBtn" aria-label="Close the top bar"><span>X</span></button>
-      <button class="bar-back" id="barBackBtn" aria-label="Back to choosing your instrument"><svg width="35" height="35" viewBox="0 0 35 35" aria-hidden="true"><path d="M29 16.244C29 15.7169 28.8919 15.3114 28.6757 15.0275C28.4594 14.7302 28.2093 14.5274 27.9255 14.4193C27.6552 14.2976 27.4254 14.2368 27.2362 14.2368C26.9118 14.2368 26.6414 14.3382 26.4252 14.5409C26.2224 14.7302 26.1211 14.9667 26.1211 15.2505C26.1211 15.5344 26.2157 15.7709 26.4049 15.9601C26.6077 16.1629 26.8509 16.2643 27.1348 16.2643C27.4051 16.2643 27.6214 16.1629 27.7836 15.9601C27.9593 15.7709 28.0539 15.5479 28.0674 15.2911C28.162 15.3857 28.2364 15.5006 28.2904 15.6358C28.358 15.7709 28.3918 15.9399 28.3918 16.1426C28.3918 16.3724 28.3445 16.5684 28.2499 16.7306C28.1688 16.9063 28.0336 17.0482 27.8444 17.1563C27.6552 17.2645 27.4051 17.3456 27.0942 17.3996C26.7969 17.4537 26.4387 17.4807 26.0197 17.4807L15.2134 17.4807L15.2 18.0005L15.2 18.8368V19.255L25.0262 19.1027C25.7291 19.1027 26.3846 19.0013 26.9929 18.7986C27.6011 18.6094 28.0877 18.3052 28.4526 17.8862C28.8176 17.4672 29 16.9198 29 16.244Z"/><path d="M16.4305 19.9512V23.1115H15.8857V22.1774L6.00005 18.7213L6.00005 17.5537L15.8857 13.9887V12.8989H16.4305V16.6975H15.8857V15.6077L15.8078 15.5299L7.55684 18.4722V18.5501L15.8078 21.3523L15.8857 21.2745V19.9512H16.4305Z"/></svg></button>
+      <button class="close-bar" id="barBackBtn" aria-label="Back to choosing your instrument"><span>X</span></button>
+      <button class="bar-back" id="closeBarBtn" aria-label="Close the top bar"><svg width="35" height="35" viewBox="0 0 35 35" aria-hidden="true"><path d="M29 16.244C29 15.7169 28.8919 15.3114 28.6757 15.0275C28.4594 14.7302 28.2093 14.5274 27.9255 14.4193C27.6552 14.2976 27.4254 14.2368 27.2362 14.2368C26.9118 14.2368 26.6414 14.3382 26.4252 14.5409C26.2224 14.7302 26.1211 14.9667 26.1211 15.2505C26.1211 15.5344 26.2157 15.7709 26.4049 15.9601C26.6077 16.1629 26.8509 16.2643 27.1348 16.2643C27.4051 16.2643 27.6214 16.1629 27.7836 15.9601C27.9593 15.7709 28.0539 15.5479 28.0674 15.2911C28.162 15.3857 28.2364 15.5006 28.2904 15.6358C28.358 15.7709 28.3918 15.9399 28.3918 16.1426C28.3918 16.3724 28.3445 16.5684 28.2499 16.7306C28.1688 16.9063 28.0336 17.0482 27.8444 17.1563C27.6552 17.2645 27.4051 17.3456 27.0942 17.3996C26.7969 17.4537 26.4387 17.4807 26.0197 17.4807L15.2134 17.4807L15.2 18.0005L15.2 18.8368V19.255L25.0262 19.1027C25.7291 19.1027 26.3846 19.0013 26.9929 18.7986C27.6011 18.6094 28.0877 18.3052 28.4526 17.8862C28.8176 17.4672 29 16.9198 29 16.244Z"/><path d="M16.4305 19.9512V23.1115H15.8857V22.1774L6.00005 18.7213L6.00005 17.5537L15.8857 13.9887V12.8989H16.4305V16.6975H15.8857V15.6077L15.8078 15.5299L7.55684 18.4722V18.5501L15.8078 21.3523L15.8857 21.2745V19.9512H16.4305Z"/></svg></button>
       <button class="library" id="libraryBtn" aria-label="Open library"><svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true"><path d="M19.4996 3.28909V2.29616L19.4376 2.2341L0.496487 2.17204L0.434429 2.2341V3.22704H2.09808e-05V0H0.434429V0.992934L0.496487 1.05499L19.4376 1.11705L19.4996 1.05499V0.062058H19.934V3.28909H19.4996Z"/><path d="M19.4996 10.4783V9.48537L19.4376 9.42331L0.496487 9.36125L0.434429 9.42331V10.4162H2.09808e-05V7.18921H0.434429V8.18214L0.496487 8.2442L19.4376 8.30626L19.4996 8.2442V7.25127H19.934V10.4783H19.4996Z"/><path d="M19.4996 17.6673V16.6743L19.4376 16.6123L0.496487 16.5502L0.434429 16.6123V17.6052H2.09808e-05V14.3782H0.434429V15.3711L0.496487 15.4332L19.4376 15.4952L19.4996 15.4332V14.4402H19.934V17.6673H19.4996Z"/></svg></button>
 
       <div class="title-box"><p>Dvorak, 8&nbsp; symphony</p></div>
@@ -1131,7 +1131,7 @@ window.Q_SCREENS = {
   scrim.onclick = () => openDrawer(false);
 
   /* ---------- Close bar: hide / show the top bar ---------- */
-  // The tabs slide out to the left one after another (the black tab stays as the "open" tab);
+  // The arrow closes the bar: the tabs slide out to the left one after another (a V tab stays, to open it);
   // opening slides them back in from the left.
   const topbar = $('topbar');
   let barTimer = 0;
@@ -1993,7 +1993,7 @@ window.Q_SCREENS = {
     }
   }
   setPart();
-  // the arrow at the top left: back to choosing the instrument
+  // the X at the top left: back to choosing the instrument
   $('barBackBtn').addEventListener('click', () => {
     store.del(REMEMBER);
     showChoose();
