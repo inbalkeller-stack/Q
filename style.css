@@ -139,7 +139,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* ---------- Edit panel (opens under the pencil) ----------
    Figma 1:2: one 45px column at x 790 from y 65 — five colours (35 tall), eraser, glasses, L, R, fork (45).
    1px lines shared by neighbours. */
-.tools { left: 800px; top: 35px; width: 35px; height: 348px; pointer-events: none; }
+.tools { left: 800px; top: 35px; width: 35px; height: 243px; pointer-events: none; }
 .tools[hidden] { display: none; }
 /* the whole column rolls down out of the pencil box as one piece (every cell alike), and rolls back up */
 .tools.is-in  { animation: colIn .55s cubic-bezier(.33,.7,.25,1) both; }
@@ -157,11 +157,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .cell--erase   { top: 0; border-top: 0 !important; }             /* Figma 112:1385: right under the pencil box (shares its line) */
 .cell--erase svg { left: 9px; top: 10px; }
 .cell--erase.is-active { background: #000 !important; color: #fff; }   /* eraser on: black button, white eraser */
-.cell--glasses { top: 208px; }
+.cell--glasses { top: 103px; }
 .cell--glasses svg { left: 8.5px; top: 14.3px; }
-.cell--R       { top: 243px; border-top: 0 !important; }
-.cell--L       { top: 278px; border-top: 0 !important; }
-.cell--fork    { top: 313px; border-top: 0 !important; }
+.cell--R       { top: 138px; border-top: 0 !important; }
+.cell--L       { top: 173px; border-top: 0 !important; }
+.cell--fork    { top: 208px; border-top: 0 !important; }
 .cell--fork svg { left: 13.6px; top: 9.9px; }
 .cell--letter span { position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-size: 18.61px; letter-spacing: .745px; line-height: normal; }
 .tools [data-sticker]:active { background: #000; color: #fff; }

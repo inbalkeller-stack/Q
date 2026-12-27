@@ -119,7 +119,7 @@
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v10';
+  const PREFS = 'q.pen.prefs.v11';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
@@ -127,7 +127,7 @@
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
-  let brush = 'pen', colourI = 4, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
+  let brush = 'pen', colourI = 1, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -191,7 +191,7 @@
   }
 
   /* Colours (Figma Rectangles 8–12): five swatches under the pencil box. Tap one to draw in it. */
-  const SWATCHES = ['#aad7ff', '#fcfa96', '#ffdbc7', '#ff0400', '#000000'];   // Figma 112:1361
+  const SWATCHES = ['#ff0400', '#000000'];   // Figma 112:1361 (27 Dec): red and black only
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
@@ -205,7 +205,8 @@
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    color = SWATCHES[colourI] || SWATCHES[4];
+    if (!(colourI in SWATCHES)) colourI = 1;
+    color = SWATCHES[colourI];
     sizeEl.style.setProperty('--pen', color);
     tools.querySelectorAll('[data-colour]').forEach((x, i) => {
       const on = i === colourI;

@@ -154,7 +154,7 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 /* ---------- Edit panel (opens under the pencil) ----------
    Figma 1:2: one 45px column at x 790 from y 65 — five colours (35 tall), eraser, glasses, L, R, fork (45).
    1px lines shared by neighbours. */
-.tools { left: 800px; top: 35px; width: 35px; height: 348px; pointer-events: none; }
+.tools { left: 800px; top: 35px; width: 35px; height: 243px; pointer-events: none; }
 .tools[hidden] { display: none; }
 /* the whole column rolls down out of the pencil box as one piece (every cell alike), and rolls back up */
 .tools.is-in  { animation: colIn .55s cubic-bezier(.33,.7,.25,1) both; }
@@ -172,11 +172,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .cell--erase   { top: 0; border-top: 0 !important; }             /* Figma 112:1385: right under the pencil box (shares its line) */
 .cell--erase svg { left: 9px; top: 10px; }
 .cell--erase.is-active { background: #000 !important; color: #fff; }   /* eraser on: black button, white eraser */
-.cell--glasses { top: 208px; }
+.cell--glasses { top: 103px; }
 .cell--glasses svg { left: 8.5px; top: 14.3px; }
-.cell--R       { top: 243px; border-top: 0 !important; }
-.cell--L       { top: 278px; border-top: 0 !important; }
-.cell--fork    { top: 313px; border-top: 0 !important; }
+.cell--R       { top: 138px; border-top: 0 !important; }
+.cell--L       { top: 173px; border-top: 0 !important; }
+.cell--fork    { top: 208px; border-top: 0 !important; }
 .cell--fork svg { left: 13.6px; top: 9.9px; }
 .cell--letter span { position: absolute; left: 0; right: 0; top: 5px; text-align: center; font-size: 18.61px; letter-spacing: .745px; line-height: normal; }
 .tools [data-sticker]:active { background: #000; color: #fff; }
@@ -539,7 +539,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'd6ea2fbd';
+    window.Q_BUILD = '44b0f7e7';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -600,10 +600,10 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
       </button>
 
       <!-- Edit panel (Figma "new player display3" 112:1361): one 35px column at x 800 under the pencil box —
-           eraser, five colours, glasses, R, L, fork. The pen is the pencil box itself. -->
+           eraser, red, black, glasses, R, L, fork. The pen is the pencil box itself. -->
       <div class="tools" id="tools" hidden>
         <button class="cell cell--erase" data-brush="erase" role="switch" aria-label="Eraser — wipe over a drawing to remove it"><svg width="17" height="18" viewBox="0 0 17 18" fill="none" aria-hidden="true"><path d="M2.2533 13.7669L4.21104 13.0934L6.16878 12.4199L8.23642 12.438L8.35086 12.4199L14.0395 4.60483L14.0215 4.49039L12.9618 3.71905L13.2993 3.25545L16.7432 5.7623L16.4057 6.22591L15.3461 5.45457L15.2316 5.47259L9.54299 13.2877L10.6207 13.2877L10.6207 13.7669L2.2533 13.7669ZM2.2533 9.03087L2.78757 8.37039L8.47621 0.555294L8.67322 0.245214L8.67379 0.246089L11.1799 1.71276L10.8425 2.17637L9.78278 1.40503L9.66834 1.42305L3.9797 9.23815L3.99772 9.35259L5.0574 10.1239L4.71993 10.5875L2.2533 9.03087ZM6.51089 5.204L6.84836 4.74039L11.7494 8.30784L11.4119 8.77145L6.51089 5.204Z" fill="currentColor"/><path d="M11.3767 2.27344L12.7284 3.28722" stroke-width="0.675854" stroke="currentColor"/><path d="M5.22644 10.5847L6.57815 11.5985" stroke-width="0.675854" stroke="currentColor"/></svg></button>
-        <div class="swatches" role="radiogroup" aria-label="Colour"><button class="cell swatch" data-colour="#aad7ff" role="radio" aria-label="light blue" style="--sw:#aad7ff;top:34px"></button><button class="cell swatch" data-colour="#fcfa96" role="radio" aria-label="yellow" style="--sw:#fcfa96;top:69px"></button><button class="cell swatch" data-colour="#ffdbc7" role="radio" aria-label="peach" style="--sw:#ffdbc7;top:104px"></button><button class="cell swatch" data-colour="#ff0400" role="radio" aria-label="red" style="--sw:#ff0400;top:139px"></button><button class="cell swatch" data-colour="#000000" role="radio" aria-label="black" style="--sw:#000000;top:174px"></button></div>
+        <div class="swatches" role="radiogroup" aria-label="Colour"><button class="cell swatch" data-colour="#ff0400" role="radio" aria-label="red" style="--sw:#ff0400;top:34px"></button><button class="cell swatch" data-colour="#000000" role="radio" aria-label="black" style="--sw:#000000;top:69px"></button></div>
         <div class="stickers" aria-label="Stickers — drag onto the score">
           <button class="cell cell--glasses" data-sticker="glasses" aria-label="Glasses sticker"><svg width="18" height="5" viewBox="0 0 18 5" fill="none" aria-hidden="true"><path d="M7.22407 0.357183L7.64984 0.370804L7.65126 0.376573L7.65133 0.35664C7.65133 0.536808 7.63984 -0.114027 7.63984 0.066142C7.64677 0.239381 7.6537 0.416085 7.66063 0.596253C7.66756 0.776422 7.67795 0.956591 7.69181 1.13676L7.63984 1.18873H6.75632C6.99886 1.32039 7.22407 1.52828 7.43195 1.81239C7.63984 2.08957 7.74378 2.43259 7.74378 2.84143C7.74378 3.25721 7.64331 3.62794 7.44235 3.95363C7.23446 4.27239 6.94688 4.52531 6.57962 4.71241C6.20542 4.89258 5.76886 4.98267 5.26993 4.98267C4.771 4.98267 4.33444 4.89258 3.96024 4.71241C3.57912 4.52531 3.28461 4.27239 3.07673 3.95363C2.86191 3.62794 2.7545 3.25721 2.7545 2.84143C2.7545 2.40487 2.85151 2.05493 3.04554 1.7916C3.23957 1.52135 3.47171 1.32039 3.74196 1.18873L0.467745 1.18873L0.415773 1.2407L0.415773 2.02028H0.0519715C0.0519715 1.84011 0.0519715 1.65994 0.0519715 1.47977C0.0450421 1.2996 0.0381125 1.1229 0.0311826 0.949661C0.0242531 0.769493 0.0138589 0.589323 0 0.409155L0.0519715 0.357183L7.22407 0.357183ZM6.02872 1.18873L4.46957 1.18873C4.02608 1.38276 3.70731 1.61143 3.51329 1.87476C3.31926 2.13808 3.22225 2.4118 3.22225 2.69591C3.22225 3.0909 3.3747 3.41659 3.6796 3.67298C3.97757 3.92244 4.4661 4.04718 5.1452 4.04718C5.8243 4.04718 6.35094 3.92244 6.72514 3.67298C7.09241 3.41659 7.27604 3.0909 7.27604 2.69591C7.27604 2.4118 7.17903 2.13808 6.985 1.87476C6.79097 1.61143 6.47221 1.38276 6.02872 1.18873Z" fill="currentColor"/><path d="M9.8128 0.324713L9.38712 0.283717C9.38712 0.463886 9.39703 -0.146497 9.39703 0.0336719C9.3901 0.206911 9.38317 0.383615 9.37624 0.563783C9.36931 0.743952 9.35891 0.92412 9.34505 1.10429L9.39703 1.15626H10.2805C10.038 1.28792 9.8128 1.49581 9.60491 1.77992C9.39703 2.0571 9.29308 2.40012 9.29308 2.80896C9.29308 3.22473 9.39356 3.59547 9.59452 3.92116C9.8024 4.23992 10.09 4.49284 10.4572 4.67994C10.8314 4.86011 11.268 4.9502 11.7669 4.9502C12.2659 4.9502 12.7024 4.86011 13.0766 4.67994C13.4577 4.49284 13.7523 4.23992 13.9601 3.92116C14.175 3.59547 14.2824 3.22473 14.2824 2.80896C14.2824 2.3724 14.1854 2.02246 13.9913 1.75913C13.7973 1.48888 13.5652 1.28792 13.2949 1.15626L16.5691 1.15626L16.6211 1.20823V1.98781H16.9849C16.9849 1.80764 16.9849 1.62747 16.9849 1.4473C16.9918 1.26713 16.9988 1.09043 17.0057 0.917191C17.0126 0.737022 17.023 0.556853 17.0369 0.376685L16.9849 0.324713L9.8128 0.324713ZM11.0081 1.15626H12.5673C13.0108 1.35029 13.3296 1.57896 13.5236 1.84229C13.7176 2.10561 13.8146 2.37933 13.8146 2.66344C13.8146 3.05843 13.6622 3.38411 13.3573 3.64051C13.0593 3.88997 12.5708 4.0147 11.8917 4.0147C11.2126 4.0147 10.6859 3.88997 10.3117 3.64051C9.94446 3.38411 9.76083 3.05843 9.76083 2.66344C9.76083 2.37933 9.85784 2.10561 10.0519 1.84229C10.2459 1.57896 10.5647 1.35029 11.0081 1.15626Z" fill="currentColor"/><path d="M9.82444 3.54858L7.25171 3.54858" stroke-width="0.428789" stroke="currentColor"/></svg></button>
           <button class="cell cell--R cell--letter" data-sticker="R" aria-label="R sticker"><span>R</span></button>
@@ -1157,7 +1157,7 @@ window.Q_SCREENS = {
   // v3: drawings are stored as strokes (not a bitmap) so undo survives a reload.
   // Bumping the key also starts everyone over with a clean page.
   const STORE = 'q.marks.v3.dvorak8.oboe2';
-  const PREFS = 'q.pen.prefs.v10';
+  const PREFS = 'q.pen.prefs.v11';
   const canvas = $('ink'), ctx = canvas.getContext('2d');
   const live = $('inkLive'), lctx = live.getContext('2d');   // stroke in progress
   const editBtn = $('editBtn'), tools = $('tools');
@@ -1165,7 +1165,7 @@ window.Q_SCREENS = {
   const RATIO = 2;
   // One pen: its colour (five swatches) and stroke size (black wedge under the pencil) are chosen in the panel.
   // Figma defaults: red; the pen's arc at y 207 on its wedge, the eraser's arc near the eraser
-  let brush = 'pen', colourI = 4, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
+  let brush = 'pen', colourI = 1, color = '#000000', opac = 1, sizeT = 0.35, eraseT = 0;
   let drawing = false, last = null, current = null;
   // marks = { strokes: [...], stickers: [...], ops: [...] }  — ops is the undo list
   let strokes = [], stickers = [], ops = [];
@@ -1229,7 +1229,7 @@ window.Q_SCREENS = {
   }
 
   /* Colours (Figma Rectangles 8–12): five swatches under the pencil box. Tap one to draw in it. */
-  const SWATCHES = ['#aad7ff', '#fcfa96', '#ffdbc7', '#ff0400', '#000000'];   // Figma 112:1361
+  const SWATCHES = ['#ff0400', '#000000'];   // Figma 112:1361 (27 Dec): red and black only
   const sizeEl = $('size'), sizeKnob = $('sizeKnob');
   const eraseEl = $('eraseSize'), eraseKnob = $('eraseKnob');
   // Pen wedge hangs down from the pencil box: the grey arc slides up (thick) and down (thin).
@@ -1243,7 +1243,8 @@ window.Q_SCREENS = {
       const on = x.dataset.brush === brush;
       x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
     });
-    color = SWATCHES[colourI] || SWATCHES[4];
+    if (!(colourI in SWATCHES)) colourI = 1;
+    color = SWATCHES[colourI];
     sizeEl.style.setProperty('--pen', color);
     tools.querySelectorAll('[data-colour]').forEach((x, i) => {
       const on = i === colourI;
