@@ -520,3 +520,42 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 }
 .metro__x:active { background: #000; color: #fff; }
 
+
+/* ---------- The iPad on its side (Figma "ne wplayer ipad display on the side" 174:850 / 174:901) ----------
+   The player is laid out on a 1194 × 834 frame. Bar: X 0, arrow 35, library 70, metronome 105, title 139,
+   part 387, bar number 504 → 691, pencil 1084 → 1194. Column under the pencil at x 1159: black, red,
+   eraser, fork, L, R, glasses. The score: x −106, 1365 wide. Library: under the bar, 320 × 799. */
+.bar-metro { display: none; }
+.is-land .stage, .is-land .ui { width: 1194px; }
+.is-land .score { margin-left: -106px; margin-top: -1px; transform: scale(1.424843); margin-bottom: 582px; }
+.is-land .play { left: 74.4px; width: 838px; }
+.is-land .bar-metro {
+  display: block; position: absolute; top: 0; left: 105px; width: 34px; height: 35px;
+  background: #fff; border: 0.8px solid #000; border-left: 0;
+}
+.is-land .bar-metro svg { position: absolute; left: 6px; top: 6px; display: block; }
+.is-land .bar-metro path { fill: #000; }
+.is-land .bar-metro:active { background: #000; } .is-land .bar-metro:active path { fill: #fff; }
+.is-land .title-box { left: 139px; }
+.is-land .part-box  { left: 387px; padding-left: 28.7px; }
+.is-land .bars-box  { left: 504px; border-right: 0.8px solid #000; border-left: 0; }
+.is-land .part-box  { width: 117px; }
+.is-land .edit      { left: 1084px; width: 110px; }
+.is-land .pencil    { left: -2.8px; }
+.is-land .tools     { left: 1159px; height: 245px; }
+.is-land .tools .cell { border-top: 0 !important; border-bottom: 0.8px solid #000 !important; }
+.is-land .tools .swatch[data-colour="#000000"] { top: 0 !important; }
+.is-land .tools .swatch[data-colour="#ff0400"] { top: 35px !important; }
+.is-land .cell--erase   { top: 70px; }
+.is-land .cell--fork    { top: 105px; }
+.is-land .cell--L       { top: 140px; }
+.is-land .cell--R       { top: 175px; }
+.is-land .cell--glasses { top: 210px; }
+.is-land .drawer { top: 35px; bottom: auto; height: 799px; border-bottom: 0.8px solid #000; padding-top: 0; }
+.is-land #metroBtn { display: none; }
+.is-land #searchPiece { display: flex; justify-content: flex-end; }
+.is-land #searchPiece svg { width: 160px; }
+.is-land .metro { left: 788.8px; }
+.is-land .seek { width: auto; right: 0; }
+.is-land .topbar.is-out > * { transform: translateX(-1194px); }
+.is-land .screens:not(.is-revealing):not(.is-done) { box-shadow: 0 0 0 4000px #fff; }   /* the questions keep their portrait frame, centred */

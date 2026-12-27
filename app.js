@@ -15,28 +15,27 @@
     const W = de.clientWidth || window.innerWidth, H = de.clientHeight || window.innerHeight;
     // Use only values that don't change while the page is in use: Safari's toolbar
     // showing/hiding changes innerHeight, so the scale must not depend on it.
-    const shortSide = Math.min(screen.width, screen.height) || Math.min(W, H);
-    const portrait = H >= W;
+    // The iPad on its side gets its own player layout (Figma "ne wplayer ipad display on the side", 174:850):
+    // a 1194 × 834 frame. The start-up screens keep their portrait frame, centred.
+    const land = W > H;
+    document.body.classList.toggle('is-land', land);
+    const DW = land ? DESIGN_H : DESIGN_W;
     // Only re-scale when the width or orientation changes — never for height-only changes
-    if (W === fit.lastW && portrait === fit.lastPortrait && fit.lastZ) {
-      Z = fit.lastZ;
-    } else Z = portrait
-      ? W / DESIGN_W                                    // portrait: fill the width exactly
-      : Math.min(W / DESIGN_W, shortSide / DESIGN_H);  // landscape: whole frame height ≈ screen height
-    fit.lastW = W; fit.lastPortrait = portrait; fit.lastZ = Z;
-    const left = Math.max(0, (W - DESIGN_W * Z) / 2);
-    const t = 'translateX(' + left + 'px) scale(' + Z + ')';
-    if (stage.style.transform !== t) {
-      stage.style.transform = t;
-      ui.style.transform = t;
-      screensEl.style.transform = t;
-    }
+    // (Safari's toolbar showing/hiding changes the height while the page is in use)
+    if (W === fit.lastW && land === fit.lastLand && fit.lastZ) Z = fit.lastZ;
+    else Z = W / DW;                                       // fill the width exactly
+    fit.lastW = W; fit.lastLand = land; fit.lastZ = Z;
+    const t = 'scale(' + Z + ')';
+    if (stage.style.transform !== t) { stage.style.transform = t; ui.style.transform = t; }
     ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
-    // Start-up screens: when Safari's bars leave less than the full 1194 px frame visible,
-    // the screens end at the visible bottom and their content moves up by the missing height
-    // (the lower part fully, the title and the Q by half), so nothing is cut off at the bottom.
-    const vis = Math.min(DESIGN_H, H / Z), lift = Math.min(400, DESIGN_H - vis);
-    screensEl.style.setProperty('--vis', Math.max(vis, H / Z) + 'px');   // always fills the window
+    // Start-up screens: portrait frame; on its side, scaled to the height and centred.
+    const Zs = land ? Math.min(W / DESIGN_W, H / DESIGN_H) : Z;
+    const ts = 'translateX(' + Math.max(0, (W - DESIGN_W * Zs) / 2) + 'px) scale(' + Zs + ')';
+    if (screensEl.style.transform !== ts) screensEl.style.transform = ts;
+    // When Safari's bars leave less than the full 1194 px frame visible, the screens end at the visible
+    // bottom and their content moves up by the missing height (the lower part fully, the title and the Q by half).
+    const vis = Math.min(DESIGN_H, H / Zs), lift = Math.min(400, DESIGN_H - vis);
+    screensEl.style.setProperty('--vis', Math.max(vis, H / Zs) + 'px');   // always fills the window
     screensEl.style.setProperty('--lift', lift + 'px');
     sizer.style.height = (stage.offsetHeight * Z) + 'px';
     resizeInk();
@@ -1222,7 +1221,7 @@
     if (!drag.moved && Math.hypot(dx, dy) < 6) return;
     if (!drag.moved) { drag.moved = true; clearTimeout(drag.hold); clearInterval(repeat); metro.classList.add('is-dragging'); }
     const lift = parseFloat(getComputedStyle(metro).getPropertyValue('--lift')) || 0;
-    const W = 834, H = 1194 - lift, maxL = W - 371, maxT = H - 184;   // stays on the visible sheet (the X sticks out 35px on the left)
+    const W = stage.offsetWidth || 834, H = (parseFloat(ui.style.height) || 1194) - lift, maxL = W - 371, maxT = H - 184;   // stays on the visible sheet (the X sticks out 35px on the left)
     metro.style.left = Math.max(35, Math.min(maxL + 0.8, drag.l + dx)) + 'px';
     metro.style.top = Math.max(0, Math.min(maxT, drag.t + dy)) + 'px';
   });
@@ -1235,9 +1234,11 @@
   metro.addEventListener('pointerup', endDrag);
   metro.addEventListener('pointercancel', endDrag);
   $('metroX').addEventListener('click', () => { stop(); toneOff(); metro.hidden = true; });
-  $('metroBtn').addEventListener('click', () => {          // opens at the top, beside the pencil box / eraser column
+  const openMetro = () => {          // opens at the top, beside the pencil box / eraser column
     openDrawer(false); metro.style.left = ''; metro.style.top = ''; metro.hidden = false; syncMetro();
-  });
+  };
+  $('metroBtn').addEventListener('click', openMetro);
+  $('barMetroBtn').addEventListener('click', () => { if (metro.hidden) openMetro(); else $('metroX').click(); });   // on its side: in the bar
   syncMetro();
 
   /* ---------- Init ---------- */
