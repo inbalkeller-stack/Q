@@ -570,3 +570,9 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .is-land .seek { width: auto; right: 0; }
 .is-land .topbar.is-out > * { transform: translateX(-1194px); }
 .is-land .screens:not(.is-revealing):not(.is-done) { box-shadow: 0 0 0 4000px #fff; }   /* the questions keep their portrait frame, centred */
+
+/* the landscape loader (iPad on its side, computer): over everything, the pattern fitted and centred */
+.landload { display: none; position: fixed; inset: 0; z-index: 60; background: #fff; }
+.landload.is-on { display: block; }
+.landload.is-blowing { background: transparent; pointer-events: none; }
+.qload--land { position: absolute; inset: 0; width: 100%; height: 100%; top: 0; transform: none; }

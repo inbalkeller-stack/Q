@@ -982,7 +982,11 @@
      sits in the middle and the pattern of instruments reveals itself around it, one icon after another, each
      one appearing instantly — first the ring closest to the logo, then outwards, until the whole page is full.
      The icons are in index.html in the order they appear. */
-  const qLoad = $('qLoad');
+  // on its side or on a computer the loader has its own landscape pattern
+  const LAND_LOAD = (document.documentElement.clientWidth || innerWidth) > (document.documentElement.clientHeight || innerHeight);
+  const qLoad = LAND_LOAD ? $('qLoadLand') : $('qLoad');
+  const landLoad = $('landLoad');
+  if (LAND_LOAD) landLoad.classList.add('is-on');
   const LOAD_ICONS = qLoad.querySelectorAll('.ld-i').length;
   const LOAD_FIRST = 300, LOAD_STEP = 60, LOAD_HOLD = 500;                      // ms
   const LOAD_END = LOAD_FIRST + LOAD_ICONS * LOAD_STEP + LOAD_HOLD;
@@ -1018,6 +1022,7 @@
       }
       loadScreen.style.transition = 'none';
       loadScreen.classList.add('is-blowing');
+      landLoad.classList.add('is-blowing');
     };
     if (!qLoad.animate) reveal();
     else setTimeout(reveal, toPlayer ? STARS_OUT + Q_OUT + 150 : STARS_OUT);
@@ -1046,6 +1051,7 @@
     } else qLoad.style.opacity = 0;
     setTimeout(() => {
       loadScreen.hidden = true; loadScreen.classList.remove('is-blowing'); loadScreen.style.transition = '';
+      landLoad.classList.remove('is-on', 'is-blowing');
       if (toPlayer) { screensEl.classList.remove('is-revealing'); openPlayer(); }
     }, out);
   }
@@ -1062,6 +1068,7 @@
   playLoader();
   setTimeout(() => { loaderDone = true; tryEnd(); }, LOAD_END);
   loadScreen.addEventListener('click', afterLoad);  // tap to skip
+  landLoad.addEventListener('click', afterLoad);
 
   /* ---------- Metronome / tuner (from the library) ---------- */
   const metro = $('metro');
