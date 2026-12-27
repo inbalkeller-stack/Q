@@ -117,7 +117,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 
 .title-box, .part-box, .bars-box { display: flex; align-items: center; border-top: 0.8px solid #000; border-bottom: 0.8px solid #000; }
 .title-box { z-index: 1; left: 105px; width: 248px; border-right: 0.8px solid #000; justify-content: center; padding-right: 10.5px; }
-.part-box  { z-index: 1; left: 353px; width: 180px; border-right: 0.8px solid #000; padding-left: 24px; }
+.part-box  { z-index: 1; left: 353px; width: 180px; border-right: 0.8px solid #000; justify-content: center; }   /* the instrument's part, centred whatever its length */
+.part-box p { text-align: center; }
 .title-box p, .part-box p {
   font-size: 18.61px; line-height: normal; letter-spacing: 0.745px; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
@@ -186,7 +187,8 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen.is-black .size__line { border-color: #fff; }           /* white on the black wedge (Figma) */
 .size--pen.is-black .size__dot { background: #fff; }
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
-body.is-editing .edit { background: var(--pen, #000) !important; }  /* while editing it shows the colour in use; closed: white */
+body.is-editing .edit { background: var(--pen, #000) !important;
+  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 3.8px #000; }   /* open: a framed tab, so it never reads as a colour square */  /* while editing it shows the colour in use; closed: white */
 body.is-editing .edit.is-dark { color: #fff; }                      /* white pencil on a dark colour */
 body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }   /* eraser on: the pencil is off */
 .size--erase { display: none; left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
@@ -537,11 +539,9 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .is-land .bar-metro path { fill: #000; }
 .is-land .bar-metro:active { background: #000; } .is-land .bar-metro:active path { fill: #fff; }
 .is-land .title-box { left: 139px; }
-.is-land .part-box  { left: 387px; padding-left: 28.7px; }
-.is-land .bars-box  { left: 504px; border-right: 0.8px solid #000; border-left: 0; }
-.is-land .part-box  { width: 117px; }
-.is-land .edit      { left: 1084px; width: 110px; }
-.is-land .pencil    { left: -2.8px; }
+.is-land .part-box  { left: 387px; }
+.is-land .bars-box  { left: 567px; border-right: 0.8px solid #000; border-left: 0; }   /* same tab sizes as upright */
+.is-land .edit      { left: 1079px; }
 .is-land .tools     { left: 1159px; height: 245px; }
 .is-land .tools .cell { border-top: 0 !important; border-bottom: 0.8px solid #000 !important; }
 .is-land .tools .swatch[data-colour="#000000"] { top: 0 !important; }
