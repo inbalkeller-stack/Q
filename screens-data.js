@@ -30,7 +30,7 @@ window.Q_SCREENS = {
      {
       "id": "conductor",
       "label": "conductor",
-      "final": true,
+      "final": true, "off": true,
       "part": "full score",
       "svg": "<g transform=\"translate(409.5 954.177)\"><path d=\"M9.5 19.8227H0.5V11.3227L4.5 1.32269L9.5 13.3227V19.8227Z\" fill=\"currentColor\"/><path d=\"M4.5 1.32269L9.5 13.3227V19.8227H0.5V11.3227L4.5 1.32269ZM0.5 19.8227L4.5 1.32269M9.5 19.8227L4.5 1.32269\" stroke=\"currentColor\"/></g><g transform=\"translate(412.5 838.5)\"><path d=\"M1.5 110V0\" stroke-width=\"3\" stroke=\"currentColor\"/></g>",
       "name": [
