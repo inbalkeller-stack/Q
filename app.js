@@ -206,6 +206,10 @@
     });
     if (!(colourI in SWATCHES)) colourI = 1;
     color = SWATCHES[colourI];
+    tools.querySelectorAll('.swatch').forEach((x) => {               // the chosen colour: a thin grey line inside it
+      const on = x.dataset.colour === color && brush !== 'erase';
+      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
+    });
     sizeEl.style.setProperty('--pen', color);
     tools.querySelectorAll('[data-colour]').forEach((x, i) => {
       const on = i === colourI;
@@ -230,9 +234,8 @@
       width: ew.toFixed(1) + 'px', height: eh.toFixed(1) + 'px' });
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
-    // the pencil box always shows the colour in use; its pencil turns white on a dark colour
-    const rgb = color.match(/[0-9a-f]{2}/gi).map((v) => parseInt(v, 16));
-    editBtn.classList.toggle('is-dark', 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 140);
+    // edit open: a black pencil tab whose pencil is the colour in use — white for black (it would vanish)
+    editBtn.classList.toggle('is-dark', black);
     editBtn.style.setProperty('--pen', color);
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));

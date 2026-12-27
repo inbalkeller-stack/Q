@@ -202,9 +202,11 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
 .size--pen.is-black .size__line { border-color: #fff; }           /* white on the black wedge (Figma) */
 .size--pen.is-black .size__dot { background: #fff; }
 /* the pencil box takes the colour in use and runs straight into its wedge (no line between) */
-body.is-editing .edit { background: var(--pen, #000) !important;
-  box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 3.8px #000; }   /* open: a framed tab, so it never reads as a colour square */  /* while editing it shows the colour in use; closed: white */
-body.is-editing .edit.is-dark { color: #fff; }                      /* white pencil on a dark colour */
+/* The chosen colour (Figma 178:1259, everywhere): edit open → the pencil tab turns black and the pencil takes
+   the colour (black → white pencil, red → red pencil); the chosen square gets a thin grey line inside. */
+body.is-editing .edit { background: #000 !important; color: var(--pen, #fff); }
+body.is-editing .edit.is-dark { color: #fff; }
+.tools .swatch.is-active { box-shadow: inset 0 0 0 1.6px #9b9b9b; }
 body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }   /* eraser on: the pencil is off */
 .size--erase { display: none; left: 552.5px; top: 64px; width: 239px; height: 45px; z-index: 4; }   /* base exactly on the eraser square (x 790), same top and bottom lines */   /* runs into the eraser square, no line between */   /* Figma 77:501: white, black outline */
 .size--erase > svg:first-child { margin-top: 0; }
@@ -546,17 +548,26 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .is-land .stage, .is-land .ui { width: 1194px; }
 .is-land .score { margin-left: -106px; margin-top: -1px; transform: scale(1.424843); margin-bottom: 582px; }
 .is-land .play { left: 74.4px; width: 838px; }
+/* bar on its side (Figma 178:1117): X 0 → 75 · arrow → 145 · library → 215 · title → 748 · part → 867 ·
+   metronome → 937 · bar number → 1124 · pencil → 1194 */
+.is-land .close-bar  { width: 75px; }
+.is-land .close-bar span { left: 0; right: 0; text-align: center; }
+.is-land .bar-back   { left: 75px; width: 70px; }
+.is-land .bar-back svg { left: 16.5px; }
+.is-land .library    { left: 145px; width: 70px; }
+.is-land .library svg { left: 24.5px; }
+.is-land .title-box  { left: 215px; width: 533px; padding-right: 0; }
+.is-land .part-box   { left: 748px; width: 119px; }
 .is-land .bar-metro {
-  display: block; position: absolute; top: 0; left: 105px; width: 34px; height: 35px;
+  display: block; position: absolute; top: 0; left: 867px; width: 70px; height: 35px;
   background: #fff; border: 0.8px solid #000; border-left: 0;
 }
-.is-land .bar-metro svg { position: absolute; left: 6px; top: 6px; display: block; }
+.is-land .bar-metro svg { position: absolute; left: 24px; top: 6px; display: block; }
 .is-land .bar-metro path { fill: #000; }
 .is-land .bar-metro:active { background: #000; } .is-land .bar-metro:active path { fill: #fff; }
-.is-land .title-box { left: 139px; }
-.is-land .part-box  { left: 387px; }
-.is-land .bars-box  { left: 567px; border-right: 0.8px solid #000; border-left: 0; }   /* same tab sizes as upright */
-.is-land .edit      { left: 1079px; }
+.is-land .bars-box   { left: 937px; border-right: 0; }
+.is-land .edit       { left: 1124px; width: 70px; }
+.is-land .pencil     { left: -23.3px; }
 .is-land .tools     { left: 1159px; height: 245px; }
 .is-land .tools .cell { border-top: 0 !important; border-bottom: 0.8px solid #000 !important; }
 .is-land .tools .swatch[data-colour="#000000"] { top: 0 !important; }
@@ -578,7 +589,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = 'd4dce2c5';
+    window.Q_BUILD = '4cdba465';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1285,6 +1296,10 @@ window.Q_SCREENS = {
     });
     if (!(colourI in SWATCHES)) colourI = 1;
     color = SWATCHES[colourI];
+    tools.querySelectorAll('.swatch').forEach((x) => {               // the chosen colour: a thin grey line inside it
+      const on = x.dataset.colour === color && brush !== 'erase';
+      x.classList.toggle('is-active', on); x.setAttribute('aria-checked', String(on));
+    });
     sizeEl.style.setProperty('--pen', color);
     tools.querySelectorAll('[data-colour]').forEach((x, i) => {
       const on = i === colourI;
@@ -1309,9 +1324,8 @@ window.Q_SCREENS = {
       width: ew.toFixed(1) + 'px', height: eh.toFixed(1) + 'px' });
     const black = color === '#000000';
     sizeEl.classList.toggle('is-black', black); editBtn.classList.toggle('is-black', black);
-    // the pencil box always shows the colour in use; its pencil turns white on a dark colour
-    const rgb = color.match(/[0-9a-f]{2}/gi).map((v) => parseInt(v, 16));
-    editBtn.classList.toggle('is-dark', 0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2] < 140);
+    // edit open: a black pencil tab whose pencil is the colour in use — white for black (it would vanish)
+    editBtn.classList.toggle('is-dark', black);
     editBtn.style.setProperty('--pen', color);
     sizeEl.setAttribute('aria-valuenow', String(Math.round(sizeT * 100)));
     eraseEl.setAttribute('aria-valuenow', String(Math.round(eraseT * 100)));
