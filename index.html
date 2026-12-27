@@ -578,7 +578,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '5d7b28c0';
+    window.Q_BUILD = '3e3e12fb';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -1982,11 +1982,19 @@ window.Q_SCREENS = {
     horn: [9, 15, 49, 46], trumpet: [5, 2, 62, 59], conductor: [33, 10, 3.39, 52],
     choir: [8, 14, 51, 45], percussion: [11, 22, 42.77, 29.26],
   };
+  // Small versions for the Library header, where the big drawing doesn't read well at 45px:
+  // the bassoon without its clip box (which cut its foot) and the tiny reed tip, with a firmer crook.
+  const LIB_ICON_SMALL = {
+    bassoon: '<path d="M18.4668 104.361L28.431 104.05L35.282 110.531L72.4225 8.541L54.3358 1.57404Z" fill="currentColor"/>'
+      + '<path d="M17.0144 111.099L25.3178 110.841L33.7384 114.344L19.7946 146.996L5.54855 143.257Z" fill="currentColor"/>'
+      + '<path d="M38.5 126L43.5 114.3L53.8 107.2L59.9 109.2L61.8 120.5L84 126.5" stroke="currentColor" stroke-width="6" '
+      + 'stroke-linecap="round" stroke-linejoin="round" fill="none" data-keep-stroke="1"/>',
+  };
   function libraryInstrument(o) {
     const icon = document.querySelector('.drawer__icon');
     if (icon) {
       if (!icon._oboe) icon._oboe = icon.innerHTML;          // the Library header's own oboe (Figma 111:1253)
-      icon.innerHTML = o.id === 'oboe' ? icon._oboe : '<g>' + ownIds(o.svg) + '</g>';
+      icon.innerHTML = o.id === 'oboe' ? icon._oboe : '<g>' + (LIB_ICON_SMALL[o.id] || ownIds(o.svg)) + '</g>';
       const g = icon.firstChild;
       if (o.id === 'oboe') {                                   // the Figma reference icon, exactly
         icon.setAttribute('width', 13); icon.setAttribute('height', 45); icon.setAttribute('viewBox', '0 0 13 45');
@@ -2004,7 +2012,7 @@ window.Q_SCREENS = {
         icon.setAttribute('viewBox', `0 0 ${w.toFixed(2)} ${h.toFixed(2)}`);
         icon.style.left = x.toFixed(2) + 'px'; icon.style.top = y.toFixed(2) + 'px';
         g.setAttribute('transform', `scale(${s}) translate(${-b.x} ${-b.y})`);
-        g.querySelectorAll('[stroke]').forEach((p) => p.setAttribute('vector-effect', 'non-scaling-stroke'));   // lines stay 1px
+        g.querySelectorAll('[stroke]:not([data-keep-stroke])').forEach((p) => p.setAttribute('vector-effect', 'non-scaling-stroke'));   // lines stay 1px
       }
     }
     const other = !/\|$/.test(o.part) ? o.part
