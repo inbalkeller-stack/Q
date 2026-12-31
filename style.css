@@ -554,6 +554,9 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .is-land .tools .cell { border-top: 0 !important; border-bottom: 0.8px solid #000 !important; }
 .is-land .tools .swatch[data-colour="#000000"] { top: 0 !important; }
 .is-land .tools .swatch[data-colour="#ff0400"] { top: 35px !important; }
+/* the little line between the black pencil tab and the black square under it (Figma 178:1259) */
+.is-land .tools .swatch[data-colour="#000000"]::before { content: ''; position: absolute; left: -.8px; right: -.8px; top: 0; height: 1px; background: #fff; }
+.is-land.is-erasing .tools .swatch[data-colour="#000000"]::before { display: none; }   /* eraser on: the tab is white, with its own black line */
 .is-land .cell--erase   { top: 70px; }
 .is-land .cell--fork    { top: 105px; }
 .is-land .cell--L       { top: 140px; }

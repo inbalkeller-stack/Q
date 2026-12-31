@@ -572,6 +572,9 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .is-land .tools .cell { border-top: 0 !important; border-bottom: 0.8px solid #000 !important; }
 .is-land .tools .swatch[data-colour="#000000"] { top: 0 !important; }
 .is-land .tools .swatch[data-colour="#ff0400"] { top: 35px !important; }
+/* the little line between the black pencil tab and the black square under it (Figma 178:1259) */
+.is-land .tools .swatch[data-colour="#000000"]::before { content: ''; position: absolute; left: -.8px; right: -.8px; top: 0; height: 1px; background: #fff; }
+.is-land.is-erasing .tools .swatch[data-colour="#000000"]::before { display: none; }   /* eraser on: the tab is white, with its own black line */
 .is-land .cell--erase   { top: 70px; }
 .is-land .cell--fork    { top: 105px; }
 .is-land .cell--L       { top: 140px; }
@@ -638,7 +641,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '2d6fec79';
+    window.Q_BUILD = '0a092087';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
