@@ -576,3 +576,39 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .landload.is-on { display: block; }
 .landload.is-blowing { background: transparent; pointer-events: none; }
 .qload--land { position: absolute; inset: 0; width: 100%; height: 100%; top: 0; transform: none; }
+
+/* ---------- On a computer (Figma "MacBook Pro 16", 1728 × 1117) ----------
+   The questions fill the window: big title, the names across the page, the bottom bar from edge to edge.
+   --side is the spare width left and right of the 1728 frame in a very wide window. */
+.is-desk .screens:not(.is-revealing):not(.is-done) { box-shadow: none; }
+.is-desk .screen::after { display: none; }
+.is-desk .choose__field { left: var(--side, 0px); overflow: visible; }
+.is-desk .choose__title { font-size: 100px; letter-spacing: 4px; }
+.is-desk .choose__field .inst .name { font-size: var(--name, 28.492px); letter-spacing: .04em; }
+.is-desk .back, .is-desk .remember { top: 1000px; border: 1px solid #000; border-left: 0; border-right: 0; }
+.is-desk .back { width: calc(410px + var(--side, 0px)); border-right: 1px solid #000; transition: transform .45s cubic-bezier(.16,.84,.3,1), visibility 0s; }
+.is-desk .back svg { position: absolute; left: 50%; top: 0; margin: -1px 0 0 -140.5px; }
+.is-desk .back.is-first { transform: translateX(-101%); visibility: hidden; transition-delay: 0s, .45s; }   /* first question: no back */
+.is-desk .remember { left: calc(410px + var(--side, 0px)); right: 0; width: auto; transition: left .45s cubic-bezier(.16,.84,.3,1); }
+.is-desk .is-first .remember { left: 0; }
+.is-desk .remember__label, .is-desk .remember[aria-checked="true"] .remember__label { position: absolute; inset: 0; height: auto; justify-content: center; padding: 0; }
+.is-desk .back:focus-visible, .is-desk .remember:focus-visible { outline: 2px solid #f00; outline-offset: -6px; }
+/* the start oval: in the middle of the window, below the bar (1.424843 is the score's own scale, on its side) */
+.is-desk .play { padding-top: calc((var(--view, 772px) + 35px) / 2 / 1.424843 - 75px); }
+
+/* Library on a computer (Figma 178:1307): 427 wide on the 1728 frame, from the bar to the bottom of the window,
+   the current piece always in view; the music beside it stays white. */
+.is-desk .drawer { height: calc((100% - 35px) / .9222); transform: translateX(-102%) scale(.9222); transform-origin: 0 0; border-bottom: 0; }
+.is-desk .drawer.is-open { transform: scale(.9222); }
+.is-desk .scrim { background: transparent; }
+.is-desk .drawer__head button { width: 54px; font-size: 0; }
+.is-desk .drawer__head button::before, .is-desk .drawer__head button::after {      /* the thin × */
+  content: ''; position: absolute; left: 16px; top: 50%; width: 22px; border-top: 1px solid currentColor; transform: rotate(45deg);
+}
+.is-desk .drawer__head button::after { transform: rotate(-45deg); }
+.is-desk .drawer__change { height: 71px; flex: none; }
+.is-desk .drawer__tools { flex: none; }
+.is-desk .drawer__list { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.is-desk .drawer__list li { flex: none; }
+.is-desk .drawer__list li.is-current { height: 100px; }
+.is-desk .drawer__list li.drawer__label { font-weight: 600; color: #958b8b; }

@@ -2,6 +2,7 @@
   const DESIGN_W = 834;
   const $ = (id) => document.getElementById(id);
   const DESIGN_H = 1194;
+  const DESK_W = 1728, DESK_H = 1117;      // Figma "MacBook Pro 16"
   const stage = $('stage'), sizer = $('sizer'), ui = $('ui'), screensEl = $('screens');
   let Z = 1;   // current scale of the design
 
@@ -19,6 +20,11 @@
     // a 1194 × 834 frame. The start-up screens keep their portrait frame, centred.
     const land = W > H;
     document.body.classList.toggle('is-land', land);
+    // A computer (mouse or trackpad, wide window) gets the MacBook frames, 1728 × 1117 (Figma 187:2418, 187:3040,
+    // 193:3200). An iPad on its side keeps the portrait questions, centred.
+    const desk = land && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const deskChanged = desk !== document.body.classList.contains('is-desk');
+    document.body.classList.toggle('is-desk', desk);
     const DW = land ? DESIGN_H : DESIGN_W;
     // Only re-scale when the width or orientation changes — never for height-only changes
     // (Safari's toolbar showing/hiding changes the height while the page is in use)
@@ -27,18 +33,24 @@
     fit.lastW = W; fit.lastLand = land; fit.lastZ = Z;
     const t = 'scale(' + Z + ')';
     if (stage.style.transform !== t) { stage.style.transform = t; ui.style.transform = t; }
+    stage.style.setProperty('--view', (H / Z) + 'px');
     ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
     // Start-up screens: portrait frame; on its side, scaled to the height and centred.
-    const Zs = land ? Math.min(W / DESIGN_W, H / DESIGN_H) : Z;
-    const ts = 'translateX(' + Math.max(0, (W - DESIGN_W * Zs) / 2) + 'px) scale(' + Zs + ')';
+    // On a computer the MacBook frame always fits whole; the page itself fills the window, edge to edge.
+    const Zs = desk ? Math.min(W / DESK_W, H / DESK_H) : land ? Math.min(W / DESIGN_W, H / DESIGN_H) : Z;
+    const ts = 'translateX(' + (desk ? 0 : Math.max(0, (W - DESIGN_W * Zs) / 2)) + 'px) scale(' + Zs + ')';
     if (screensEl.style.transform !== ts) screensEl.style.transform = ts;
     // When Safari's bars leave less than the full 1194 px frame visible, the screens end at the visible
     // bottom and their content moves up by the missing height (the lower part fully, the title and the Q by half).
-    const vis = Math.min(DESIGN_H, H / Zs), lift = Math.min(400, DESIGN_H - vis);
+    // (On a computer a tall window has room to spare instead: a negative lift, which moves them down.)
+    const vis = Math.min(DESIGN_H, H / Zs), lift = desk ? Math.min(0, DESK_H - H / Zs) : Math.min(400, DESIGN_H - vis);
+    screensEl.style.width = desk ? (W / Zs) + 'px' : '';
+    screensEl.style.setProperty('--side', (desk ? Math.max(0, (W / Zs - DESK_W) / 2) : 0) + 'px');   // spare width on each side of the frame
     screensEl.style.setProperty('--vis', Math.max(vis, H / Zs) + 'px');   // always fills the window
     screensEl.style.setProperty('--lift', lift + 'px');
     sizer.style.height = (stage.offsetHeight * Z) + 'px';
     resizeInk();
+    if (deskChanged) layoutQuestions();
   }
   window.addEventListener('resize', fit);
   window.addEventListener('orientationchange', () => setTimeout(fit, 200));
@@ -748,10 +760,20 @@
     const k = '-' + (++idRun);
     return svg.replace(/id="([^"]+)"/g, (m, id) => `id="${id}${k}"`).replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${id}${k})`);
   };
+  const isDesk = () => document.body.classList.contains('is-desk');
+  const titleOf = (name) => (isDesk() ? D.desk[name] : STEPS[name]).title;
+  // The window went from the iPad frame to the MacBook one, or back: the same question, laid out again
+  function layoutQuestions() {
+    const [w, h] = isDesk() ? [DESK_W, DESK_H] : [DESIGN_W, DESIGN_H];
+    field.setAttribute('width', w); field.setAttribute('height', h); field.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    titleEl.setAttribute('x', isDesk() ? 863.5 : 418.4); titleEl.setAttribute('y', isDesk() ? 474 : 473.5);
+    if (lower && !going) setStep(step, false);
+  }
   function buildStep(name) {
-    const st = STEPS[name];
+    const st = STEPS[name], desk = isDesk() ? D.desk[name] : null;
     const g0 = document.createElementNS(SVGNS, 'g');
     g0.setAttribute('class', 'choose__lower');
+    if (desk) g0.style.setProperty('--name', desk.size + 'px');
     st.options.forEach((it) => {
       const g = document.createElementNS(SVGNS, 'g');
       g.setAttribute('class', 'inst' + (it.off ? ' is-off' : ''));
@@ -761,10 +783,12 @@
       const art = document.createElementNS(SVGNS, 'g');
       art.setAttribute('class', 'art');
       art.innerHTML = ownIds(it.svg);                                   // the Figma vectors, in place
-      g.appendChild(art);
+      if (desk && desk.art) art.setAttribute('transform', desk.art[it.id] || desk.art);
+      if (!desk || desk.art) g.appendChild(art);                        // on a computer the first two questions are words only
       const label = document.createElementNS(SVGNS, 'text');
       label.setAttribute('class', 'name');
-      label.setAttribute('x', it.name[0]); label.setAttribute('y', it.name[1]);
+      const at = desk ? desk.names[it.id] : it.name;
+      label.setAttribute('x', at[0]); label.setAttribute('y', at[1]);
       label.textContent = it.label;
       g.appendChild(label);
       const hit = document.createElementNS(SVGNS, 'rect');      // a generous invisible tap area
@@ -795,6 +819,7 @@
   function setStep(name, shift, dir) {
     step = name; chosen = null; going = false;
     backBtn.classList.toggle('is-first', history.length === 0);
+    chooseScreen.classList.toggle('is-first', history.length === 0);
     backBtn.setAttribute('aria-label', history.length === 0 ? 'close' : 'back');
     backBtn.disabled = history.length === 0 && !FINALS[store.get(PICK)];   // x: only when there is a player to return to
     const away = dir === 'back' ? 70 : -70;                 // back: everything slides the other way
@@ -809,7 +834,7 @@
         { duration: 420, delay: i * 45, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'forwards' }));
       setTimeout(() => old.remove(), 420 + old.children.length * 45 + 30);
       titleEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => {
-        titleEl.textContent = STEPS[name].title;
+        titleEl.textContent = titleOf(name);
         titleEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards' });
       };
       [...fresh.children].forEach((g, i) => g.animate(
@@ -817,7 +842,7 @@
         { duration: 560, delay: 300 + i * 60, easing: 'cubic-bezier(.16,.84,.3,1)', fill: 'backwards' }));
     } else {
       if (old) old.remove();
-      titleEl.textContent = STEPS[name].title;
+      titleEl.textContent = titleOf(name);
     }
     sizeHits();
   }
@@ -893,6 +918,10 @@
       return;
     }
     setStep(history.pop(), true, 'back');
+  });
+  // On a computer Esc does the same (the MacBook's first question has no x to press)
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isDesk() && !chooseScreen.hidden && chooseScreen.classList.contains('is-ready')) backBtn.click();
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
   function setPart() {
@@ -987,6 +1016,12 @@
   const qLoad = LAND_LOAD ? $('qLoadLand') : $('qLoad');
   const landLoad = $('landLoad');
   if (LAND_LOAD) landLoad.classList.add('is-on');
+  // MacBook loader (Figma 187:1246): the pattern runs off every edge of the window, no empty margins
+  if (LAND_LOAD && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    qLoad.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    const box = qLoad.querySelector('.ld-q__box');           // the MacBook's Q (187:1858): same size, a finer line
+    box.setAttribute('d', 'M145.5 233.75H62.75V73H214.75V225'); box.setAttribute('stroke-width', 14);
+  }
   const LOAD_ICONS = qLoad.querySelectorAll('.ld-i').length;
   const LOAD_FIRST = 300, LOAD_STEP = 60, LOAD_HOLD = 500;                      // ms
   const LOAD_END = LOAD_FIRST + LOAD_ICONS * LOAD_STEP + LOAD_HOLD;
