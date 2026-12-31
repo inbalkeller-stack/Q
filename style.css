@@ -1,12 +1,6 @@
 /* Brygada 1918 — the font of the whole site, served with it
    (OFL licence: assets/fonts/Brygada1918-OFL.txt). Variable, weights 400–700, Latin subset. */
-@font-face {
-  font-family: 'Brygada 1918';
-  src: url('assets/fonts/brygada1918-latin.woff2') format('woff2');
-  font-weight: 400 700;
-  font-style: normal;
-  font-display: swap;
-}
+/* its @font-face is written into index.html by tools/stamp.py, with the font inside it */
 
 /* Design canvas: iPad 11" portrait, 834 × 1194 (Figma frame 1:2).
    The stage is laid out at 834px and scaled to the screen width by app.js. */
@@ -61,7 +55,10 @@ img { display: block; -webkit-user-drag: none; user-select: none; -webkit-user-s
   transform: scale(0.975992); transform-origin: 0 0;
   margin-bottom: -33px;      /* (1372 − 1339): no empty scroll at the end */
 }
-.score__img { width: 958px; height: 1372px; object-fit: contain; background: #fff; }
+.score__still { position: absolute; left: 0; top: 0; width: 958px; height: 1372px; object-fit: contain; }
+.score__img { position: relative; display: block; width: 958px; height: 1372px; object-fit: contain; opacity: 0; }
+.score__img.is-ready { opacity: 1; }                /* the recording's picture lies over the still notes once it has arrived */
+.start.is-retry { font-size: 27px; }
 
 /* Play / pause layer over the score (double-tap anywhere) */
 .play {

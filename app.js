@@ -463,7 +463,7 @@
   function stickerContent(kind) {
     // the same Figma glyphs as in the panel
     const k = ['glasses', 'L', 'R', 'fork'].includes(kind) ? kind : 'R';
-    return '<img src="assets/icons/' + k + '.svg" alt="' + k + '" draggable="false">';
+    return '<img src="' + window.Q_ICONS[k] + '" alt="' + k + '" draggable="false">';
   }
   function renderStickers() {
     layer.innerHTML = '';
@@ -617,8 +617,30 @@
     if (on) document.body.classList.add('has-started');
     playBtn.setAttribute('aria-label', on ? 'Double-tap to pause' : 'Double-tap to play');
   }
+  /* The recording is the one file too big to build into the page. When the network stops it: try again by itself
+     (after a while, when the network or the page comes back), and on a tap. */
+  const startBtn = $('startBtn');
+  let wanted = false, tries = 0, retryTimer = 0;
+  const reload = () => { clearTimeout(retryTimer); if (score.error) score.load(); };
+  score.addEventListener('error', () => {
+    if (wanted && !score.currentTime) {                  // asked to play, but nothing came: the oval returns
+      document.body.classList.remove('has-started', 'is-playing');
+      startBtn.textContent = 'Try again'; startBtn.classList.add('is-retry');
+      wanted = false; seek.hidden = true;
+    }
+    if (tries < 6) retryTimer = setTimeout(reload, 4000 * ++tries);
+  });
+  ['loadeddata', 'playing'].forEach((ev) => score.addEventListener(ev, () => {
+    if (ev === 'playing') score.classList.add('is-ready');      // until the music starts the still notes stay
+    tries = 0; wanted = false;
+    startBtn.textContent = 'Start'; startBtn.classList.remove('is-retry');
+  }));
+  window.addEventListener('online', reload);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reload(); });
   function togglePlay() {
     if (score.paused) {
+      wanted = true;
+      reload();
       score.play().catch(() => {});
     } else {
       score.pause();

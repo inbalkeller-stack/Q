@@ -15,3 +15,6 @@ Media in `assets/`: `score.mp4` (score with position dots + audio), `counter.mp4
 
 Before every commit run `python3 tools/stamp.py`. It adds a content fingerprint (`?v=…`) to every file link and
 writes `version.json`, so iPads pick up changes right away instead of showing Safari's saved copy.
+
+The notes (`assets/score-still.webp`), the font and the sticker drawings are built into `index.html` by the same script, so the
+score shows even on a network that blocks separate files. If the score changes, export a new `score-still.webp` too.
