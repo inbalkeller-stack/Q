@@ -595,23 +595,43 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .qload--land { position: absolute; inset: 0; width: 100%; height: 100%; top: 0; transform: none; }
 
 /* ---------- Wide screens: a computer, an iPad on its side (Figma "MacBook Pro 16", 1728 × 1117) ----------
-   The questions fill the window: big title, the names across the page, the bottom bar from edge to edge.
+   The questions fill the window: big title, the names across the page.
    --side is the spare width left and right of the 1728 frame in a very wide window. */
 .is-land .screens:not(.is-revealing):not(.is-done) { box-shadow: none; }
 .is-land .screen::after { display: none; }
 .is-land .choose__field { left: var(--side, 0px); overflow: visible; }
 .is-land .choose__title { font-size: 100px; letter-spacing: 4px; }
 .is-land .choose__field .inst .name { font-size: var(--name, 28.492px); letter-spacing: .04em; }
-.is-land .back, .is-land .remember { top: 1000px; border: 1px solid #000; border-left: 0; border-right: 0; }
-.is-land .back { width: calc(410px + var(--side, 0px)); border-right: 1px solid #000; transition: transform .45s cubic-bezier(.16,.84,.3,1), visibility 0s; }
-.is-land .back svg { position: absolute; left: 50%; top: 0; margin: -1px 0 0 -140.5px; }
-.is-desk .back.is-first { transform: translateX(-101%); visibility: hidden; transition-delay: 0s, .45s; }   /* computer, first question: no back (Esc) */
-.is-land .remember { left: calc(410px + var(--side, 0px)); right: 0; width: auto; transition: left .45s cubic-bezier(.16,.84,.3,1); }
-.is-desk .is-first .remember { left: 0; }
-.is-land .remember__label, .is-land .remember[aria-checked="true"] .remember__label { position: absolute; inset: 0; height: auto; justify-content: center; padding: 0; }
-.is-land .back:focus-visible, .is-land .remember:focus-visible { outline: 2px solid #f00; outline-offset: -6px; }
-.is-land .back__x { left: calc(50% - 10px); }          /* on the iPad the first question keeps its x */
-.is-land:not(.is-desk) .remember__label { font-size: 26px; letter-spacing: 1.04px; }   /* the frame is shown smaller on the iPad: same size to the eye as upright */
+/* no bottom bar: only the arrow, bottom left (Figma 201:3437) */
+.is-land .remember { display: none; }
+.is-land .back { left: calc(150px + var(--side, 0px)); top: 950px; width: 163px; height: 108px; border: 0; background: none; overflow: hidden; transition: opacity .3s ease, visibility 0s; }
+.is-land .back svg { position: absolute; left: -70.7px; top: -33px; margin: 0; transform: scale(1.4957); transform-origin: 0 0; pointer-events: none; }
+.is-land .back:not(:disabled):active { background: none; }
+.is-land .back:not(:disabled):active path { fill: #f00; }
+.is-land .back.is-first:active .back__x { color: #f00; }
+.is-land .back:focus-visible { outline: 2px solid #f00; outline-offset: -6px; }
+.is-desk .back.is-first, .is-land .back.is-first:disabled { opacity: 0; visibility: hidden; }   /* first question: nothing here … */
+.is-land .back__x { left: calc(50% - 20px); top: 24px; width: 40px; height: 60px; font-size: 53.4px; line-height: 60px; }   /* … but an iPad with music to go back to keeps its x (a computer has Esc) */
+
+/* "Remember my skill forever?" (Figma 201:3429): 720 × 261, the two squares standing on its bottom line */
+.screen--choose { transition: opacity .3s ease, background-color .3s ease; }
+.screen--choose.is-asking { background: #f2ecec; }
+.ask { position: absolute; inset: 0; z-index: 6; }
+.ask[hidden] { display: none; }
+.ask__box {
+  position: absolute; left: 50%; top: calc(428px - .5 * var(--lift, 0px)); width: 720px; height: 261px; margin-left: -360px;
+  background: #fff; border: 1px solid #000; outline: none; animation: askIn .3s cubic-bezier(.16,.84,.3,1) both;
+}
+@keyframes askIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.ask__box p { position: absolute; left: 0; right: 0; top: 83px; text-align: center; font-size: 28.492px; letter-spacing: .04em; line-height: normal; white-space: nowrap; }
+.ask__cells { position: absolute; left: 50%; bottom: -1px; width: 200px; height: 100px; margin-left: -100px; display: flex; }
+.ask__cells button { width: 100px; height: 100px; padding: 0 0 8.6px; border: 1px solid #000; background: #fff; color: #000; font-size: 53.423px; line-height: 1; text-align: center; transition: background-color .2s, color .2s; }
+.ask__cells button + button { border-left: 0; }
+.ask__cells button:active, #askYes.is-ticked { background: #000; color: #fff; }
+#askYes span { opacity: 0; transition: opacity .15s; }
+#askYes:active span, #askYes.is-ticked span { opacity: 1; }
+.ask__cells button:focus-visible { outline: 2px solid #f00; outline-offset: -6px; }
+@media (hover: hover) { #askNo:hover:not(:active) { color: #f00; } #askYes:hover:not(:active):not(.is-ticked) span { opacity: 1; color: #f00; } }
 
 /* the start oval: in the middle of the window, below the bar (1.424843 is the score's own scale, on its side) */
 .is-land .play { padding-top: calc((var(--view, 772px) + 35px) / 2 / 1.424843 - 75px); }
@@ -641,7 +661,7 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 </style>
   <script>
     /* Auto-update: if a newer build is online, load it (a new ?v= address skips Safari's saved copy) */
-    window.Q_BUILD = '0a092087';
+    window.Q_BUILD = '312c345c';
     (function () {
       function check() {
         fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -866,6 +886,15 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
           <span class="remember__label">remember me</span>
         </button>
       </div>
+      <!-- Figma 193:3200 (wide screens): asked once an instrument is chosen -->
+      <div class="ask" id="ask" hidden>
+        <div class="ask__box" id="askBox" role="dialog" aria-modal="true" aria-labelledby="askText" tabindex="-1">
+          <p id="askText">Remember my skill forever?</p>
+          <div class="ask__cells">
+            <button id="askNo" aria-label="no">x</button><button id="askYes" aria-label="yes"><span aria-hidden="true">v</span></button>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -874,22 +903,20 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 /* Data for the loading + "choose your wind" screens, measured from the Figma file.
    Each oval: cx, cy, rx, ry, rotation° (local to the icon's box). */
 window.Q_SCREENS = {
-  // The same questions on a computer: MacBook frames, 1728 × 1117. names: centre x + baseline; size: the names' type size;
-  // art: where the iPad drawings go (none: words only).
+  // The same questions on a computer: MacBook frames, 1728 × 1117. words only. names: centre x + baseline;
+  // size: the names' type size.
   desk: {
     belong: { title: 'Where Do You Belong?', size: 31.84,                                   // Figma 187:2418
       names: { winds: [345.5, 789.3], strings: [574, 789.3], conductor: [836.6, 789.3], choir: [1086.1, 789.3], percussion: [1341.6, 789.3] } },
     wind: { title: 'Choose your wind', size: 30,                                          // Figma 187:3040
       names: { woods: [485, 798.6], brass: [1262, 798.6] } },
-    woods: { title: 'Choose your wand', size: 28.492, art: 'translate(290 -573) scale(1.4246)',   // Figma 193:3200
+    woods: { title: 'Choose your wind', size: 28.492,                                    // Figma 201:3415
       names: { bassoon: [482.2, 592.3], saxophone: [679.7, 669.3], clarinet: [884.8, 616.6], oboe: [1082, 672.1], flute: [1278.3, 601.2] } },
-    // brass and strings have no MacBook frame yet: spread like the woods, the drawings sized to stay clear of the title
-    brass: { title: 'Choose your wand', size: 28.492,
-      names: { tuba: [476.5, 570.4], trombone: [683.0, 610.0], trumpet: [878.9, 716.8], horn: [1088.3, 749.2], baritone: [1277.1, 683.2] },
-      art: { tuba: 'translate(476.5 570.4) scale(1.2) translate(-130.9 -762)', trombone: 'translate(683.0 610.0) scale(1.2) translate(-275.9 -795)', trumpet: 'translate(878.9 716.8) scale(1.2) translate(-413.4 -884)', horn: 'translate(1088.3 749.2) scale(1.2) translate(-560.4 -911)', baritone: 'translate(1277.1 683.2) scale(1.2) translate(-692.9 -856)' } },
+    // brass and strings have no MacBook frame yet: spread like the woods, at the same heights
+    brass: { title: 'Choose your wind', size: 28.492,
+      names: { tuba: [476.5, 592.3], trombone: [683.0, 609.4], trumpet: [878.9, 655.3], horn: [1088.3, 669.3], baritone: [1277.1, 640.9] } },
     strings: { title: 'Choose your strength', size: 28.492,
-      names: { bass: [524.2, 561.0], cello: [793.5, 690.0], viola: [1015.0, 747.0], violin: [1230.1, 788.0] },
-      art: { bass: 'translate(524.2 561.0) scale(1.0) translate(-164.4 -658)', cello: 'translate(793.5 690.0) scale(1.0) translate(-353.4 -787)', viola: 'translate(1015.0 747.0) scale(1.0) translate(-508.9 -844)', violin: 'translate(1230.1 788.0) scale(1.0) translate(-659.9 -885)' } },
+      names: { bass: [524.2, 592.3], cello: [793.5, 636.1], viola: [1015.0, 655.4], violin: [1230.1, 669.3] } },
   },
   // Start-up questions (Figma 31:2010 → 31:1918 → 10:1301 / 34:2155). Icons in frame coordinates,
   // names: centre x + baseline. "next" = the step the arrow leads to; "final" = an instrument (→ player).
@@ -1987,8 +2014,7 @@ window.Q_SCREENS = {
       const art = document.createElementNS(SVGNS, 'g');
       art.setAttribute('class', 'art');
       art.innerHTML = ownIds(it.svg);                                   // the Figma vectors, in place
-      if (desk && desk.art) art.setAttribute('transform', desk.art[it.id] || desk.art);
-      if (!desk || desk.art) g.appendChild(art);                        // wide: the first two questions are words only
+      if (!desk) g.appendChild(art);                                    // wide screens: words only
       const label = document.createElementNS(SVGNS, 'text');
       label.setAttribute('class', 'name');
       const at = desk ? desk.names[it.id] : it.name;
@@ -2068,6 +2094,39 @@ window.Q_SCREENS = {
     el.classList.add('is-leaving');
     setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 300);
   }
+  /* Wide screens (Figma 193:3200): no "remember me" bar. Once an instrument is chosen a small box asks instead:
+     x — not this time; the empty box — yes (it ticks: black with a white v, like "remember me" on the upright iPad).
+     A click beside the box, or on the arrow, goes back to the instruments. */
+  const ask = $('ask');
+  let asked = null;
+  function openAsk(id) {
+    asked = id;
+    ask.hidden = false; $('askYes').classList.remove('is-ticked');
+    chooseScreen.classList.add('is-asking');
+    $('askBox').focus({ preventScroll: true });
+  }
+  function closeAsk() { asked = null; ask.hidden = true; chooseScreen.classList.remove('is-asking'); }
+  function cancelAsk() { closeAsk(); going = false; select(null); }
+  function answer(yes) {
+    if (!asked) return;
+    const id = asked; asked = null;
+    if (yes) $('askYes').classList.add('is-ticked');
+    setTimeout(() => { finish(id, yes); setTimeout(closeAsk, 320); }, yes ? 420 : 0);
+  }
+  $('askNo').addEventListener('click', () => answer(false));
+  $('askYes').addEventListener('click', () => answer(true));
+  ask.addEventListener('click', (e) => { if (e.target === ask && asked) cancelAsk(); });
+  ask.addEventListener('keydown', (e) => {                   // the keyboard stays inside the box while it is open
+    if (e.key !== 'Tab') return;
+    const [no, yes] = [$('askNo'), $('askYes')];
+    e.preventDefault(); (document.activeElement === no ? yes : no).focus();
+  });
+  function finish(id, remember) {                            // an instrument: on to the player
+    store.set(PICK, id);
+    if (remember) store.set(REMEMBER, '1'); else store.del(REMEMBER);
+    setPart();
+    leave(chooseScreen, openPlayer);
+  }
   function openPlayer() { screensEl.classList.add('is-done'); }
   // Entrance: the instruments rise in one after another, then remember me + the arrow fade in
   function flyIn(wait) {
@@ -2094,6 +2153,7 @@ window.Q_SCREENS = {
     chooseScreen.hidden = false;
     // arrive at the first question with nothing pressed and "remember me" unticked
     rememberBtn.setAttribute('aria-checked', 'false');
+    closeAsk();
     history.length = 0;
     setStep('belong', false);
     flyIn(wait);
@@ -2108,10 +2168,8 @@ window.Q_SCREENS = {
     select(id);
     setTimeout(() => {
       if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
-      store.set(PICK, id);                                          // an instrument: on to the player
-      if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
-      setPart();
-      leave(chooseScreen, openPlayer);
+      if (isWide()) openAsk(id);
+      else finish(id, rememberBtn.getAttribute('aria-checked') === 'true');
     }, 650);
   }
   // "{" goes back one question (on the first question there is nothing before it)
@@ -2125,7 +2183,8 @@ window.Q_SCREENS = {
   });
   // On a computer Esc does the same (the MacBook's first question has no x to press)
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isDesk() && !chooseScreen.hidden && chooseScreen.classList.contains('is-ready')) backBtn.click();
+    if (e.key === 'Escape' && asked) { cancelAsk(); return; }
+    if (e.key === 'Escape' && !going && isDesk() && !chooseScreen.hidden && chooseScreen.classList.contains('is-ready')) backBtn.click();
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
   function setPart() {

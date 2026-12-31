@@ -577,23 +577,43 @@ body.is-editing.is-erasing .edit { background: #fff !important; color: #000; }  
 .qload--land { position: absolute; inset: 0; width: 100%; height: 100%; top: 0; transform: none; }
 
 /* ---------- Wide screens: a computer, an iPad on its side (Figma "MacBook Pro 16", 1728 × 1117) ----------
-   The questions fill the window: big title, the names across the page, the bottom bar from edge to edge.
+   The questions fill the window: big title, the names across the page.
    --side is the spare width left and right of the 1728 frame in a very wide window. */
 .is-land .screens:not(.is-revealing):not(.is-done) { box-shadow: none; }
 .is-land .screen::after { display: none; }
 .is-land .choose__field { left: var(--side, 0px); overflow: visible; }
 .is-land .choose__title { font-size: 100px; letter-spacing: 4px; }
 .is-land .choose__field .inst .name { font-size: var(--name, 28.492px); letter-spacing: .04em; }
-.is-land .back, .is-land .remember { top: 1000px; border: 1px solid #000; border-left: 0; border-right: 0; }
-.is-land .back { width: calc(410px + var(--side, 0px)); border-right: 1px solid #000; transition: transform .45s cubic-bezier(.16,.84,.3,1), visibility 0s; }
-.is-land .back svg { position: absolute; left: 50%; top: 0; margin: -1px 0 0 -140.5px; }
-.is-desk .back.is-first { transform: translateX(-101%); visibility: hidden; transition-delay: 0s, .45s; }   /* computer, first question: no back (Esc) */
-.is-land .remember { left: calc(410px + var(--side, 0px)); right: 0; width: auto; transition: left .45s cubic-bezier(.16,.84,.3,1); }
-.is-desk .is-first .remember { left: 0; }
-.is-land .remember__label, .is-land .remember[aria-checked="true"] .remember__label { position: absolute; inset: 0; height: auto; justify-content: center; padding: 0; }
-.is-land .back:focus-visible, .is-land .remember:focus-visible { outline: 2px solid #f00; outline-offset: -6px; }
-.is-land .back__x { left: calc(50% - 10px); }          /* on the iPad the first question keeps its x */
-.is-land:not(.is-desk) .remember__label { font-size: 26px; letter-spacing: 1.04px; }   /* the frame is shown smaller on the iPad: same size to the eye as upright */
+/* no bottom bar: only the arrow, bottom left (Figma 201:3437) */
+.is-land .remember { display: none; }
+.is-land .back { left: calc(150px + var(--side, 0px)); top: 950px; width: 163px; height: 108px; border: 0; background: none; overflow: hidden; transition: opacity .3s ease, visibility 0s; }
+.is-land .back svg { position: absolute; left: -70.7px; top: -33px; margin: 0; transform: scale(1.4957); transform-origin: 0 0; pointer-events: none; }
+.is-land .back:not(:disabled):active { background: none; }
+.is-land .back:not(:disabled):active path { fill: #f00; }
+.is-land .back.is-first:active .back__x { color: #f00; }
+.is-land .back:focus-visible { outline: 2px solid #f00; outline-offset: -6px; }
+.is-desk .back.is-first, .is-land .back.is-first:disabled { opacity: 0; visibility: hidden; }   /* first question: nothing here … */
+.is-land .back__x { left: calc(50% - 20px); top: 24px; width: 40px; height: 60px; font-size: 53.4px; line-height: 60px; }   /* … but an iPad with music to go back to keeps its x (a computer has Esc) */
+
+/* "Remember my skill forever?" (Figma 201:3429): 720 × 261, the two squares standing on its bottom line */
+.screen--choose { transition: opacity .3s ease, background-color .3s ease; }
+.screen--choose.is-asking { background: #f2ecec; }
+.ask { position: absolute; inset: 0; z-index: 6; }
+.ask[hidden] { display: none; }
+.ask__box {
+  position: absolute; left: 50%; top: calc(428px - .5 * var(--lift, 0px)); width: 720px; height: 261px; margin-left: -360px;
+  background: #fff; border: 1px solid #000; outline: none; animation: askIn .3s cubic-bezier(.16,.84,.3,1) both;
+}
+@keyframes askIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.ask__box p { position: absolute; left: 0; right: 0; top: 83px; text-align: center; font-size: 28.492px; letter-spacing: .04em; line-height: normal; white-space: nowrap; }
+.ask__cells { position: absolute; left: 50%; bottom: -1px; width: 200px; height: 100px; margin-left: -100px; display: flex; }
+.ask__cells button { width: 100px; height: 100px; padding: 0 0 8.6px; border: 1px solid #000; background: #fff; color: #000; font-size: 53.423px; line-height: 1; text-align: center; transition: background-color .2s, color .2s; }
+.ask__cells button + button { border-left: 0; }
+.ask__cells button:active, #askYes.is-ticked { background: #000; color: #fff; }
+#askYes span { opacity: 0; transition: opacity .15s; }
+#askYes:active span, #askYes.is-ticked span { opacity: 1; }
+.ask__cells button:focus-visible { outline: 2px solid #f00; outline-offset: -6px; }
+@media (hover: hover) { #askNo:hover:not(:active) { color: #f00; } #askYes:hover:not(:active):not(.is-ticked) span { opacity: 1; color: #f00; } }
 
 /* the start oval: in the middle of the window, below the bar (1.424843 is the score's own scale, on its side) */
 .is-land .play { padding-top: calc((var(--view, 772px) + 35px) / 2 / 1.424843 - 75px); }

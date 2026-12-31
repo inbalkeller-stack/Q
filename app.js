@@ -823,8 +823,7 @@
       const art = document.createElementNS(SVGNS, 'g');
       art.setAttribute('class', 'art');
       art.innerHTML = ownIds(it.svg);                                   // the Figma vectors, in place
-      if (desk && desk.art) art.setAttribute('transform', desk.art[it.id] || desk.art);
-      if (!desk || desk.art) g.appendChild(art);                        // wide: the first two questions are words only
+      if (!desk) g.appendChild(art);                                    // wide screens: words only
       const label = document.createElementNS(SVGNS, 'text');
       label.setAttribute('class', 'name');
       const at = desk ? desk.names[it.id] : it.name;
@@ -904,6 +903,39 @@
     el.classList.add('is-leaving');
     setTimeout(() => { el.hidden = true; el.classList.remove('is-leaving'); if (then) then(); }, 300);
   }
+  /* Wide screens (Figma 193:3200): no "remember me" bar. Once an instrument is chosen a small box asks instead:
+     x — not this time; the empty box — yes (it ticks: black with a white v, like "remember me" on the upright iPad).
+     A click beside the box, or on the arrow, goes back to the instruments. */
+  const ask = $('ask');
+  let asked = null;
+  function openAsk(id) {
+    asked = id;
+    ask.hidden = false; $('askYes').classList.remove('is-ticked');
+    chooseScreen.classList.add('is-asking');
+    $('askBox').focus({ preventScroll: true });
+  }
+  function closeAsk() { asked = null; ask.hidden = true; chooseScreen.classList.remove('is-asking'); }
+  function cancelAsk() { closeAsk(); going = false; select(null); }
+  function answer(yes) {
+    if (!asked) return;
+    const id = asked; asked = null;
+    if (yes) $('askYes').classList.add('is-ticked');
+    setTimeout(() => { finish(id, yes); setTimeout(closeAsk, 320); }, yes ? 420 : 0);
+  }
+  $('askNo').addEventListener('click', () => answer(false));
+  $('askYes').addEventListener('click', () => answer(true));
+  ask.addEventListener('click', (e) => { if (e.target === ask && asked) cancelAsk(); });
+  ask.addEventListener('keydown', (e) => {                   // the keyboard stays inside the box while it is open
+    if (e.key !== 'Tab') return;
+    const [no, yes] = [$('askNo'), $('askYes')];
+    e.preventDefault(); (document.activeElement === no ? yes : no).focus();
+  });
+  function finish(id, remember) {                            // an instrument: on to the player
+    store.set(PICK, id);
+    if (remember) store.set(REMEMBER, '1'); else store.del(REMEMBER);
+    setPart();
+    leave(chooseScreen, openPlayer);
+  }
   function openPlayer() { screensEl.classList.add('is-done'); }
   // Entrance: the instruments rise in one after another, then remember me + the arrow fade in
   function flyIn(wait) {
@@ -930,6 +962,7 @@
     chooseScreen.hidden = false;
     // arrive at the first question with nothing pressed and "remember me" unticked
     rememberBtn.setAttribute('aria-checked', 'false');
+    closeAsk();
     history.length = 0;
     setStep('belong', false);
     flyIn(wait);
@@ -944,10 +977,8 @@
     select(id);
     setTimeout(() => {
       if (opt.next) { history.push(step); setStep(opt.next, true); return; }   // shift to the next question
-      store.set(PICK, id);                                          // an instrument: on to the player
-      if (rememberBtn.getAttribute('aria-checked') === 'true') store.set(REMEMBER, '1'); else store.del(REMEMBER);
-      setPart();
-      leave(chooseScreen, openPlayer);
+      if (isWide()) openAsk(id);
+      else finish(id, rememberBtn.getAttribute('aria-checked') === 'true');
     }, 650);
   }
   // "{" goes back one question (on the first question there is nothing before it)
@@ -961,7 +992,8 @@
   });
   // On a computer Esc does the same (the MacBook's first question has no x to press)
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isDesk() && !chooseScreen.hidden && chooseScreen.classList.contains('is-ready')) backBtn.click();
+    if (e.key === 'Escape' && asked) { cancelAsk(); return; }
+    if (e.key === 'Escape' && !going && isDesk() && !chooseScreen.hidden && chooseScreen.classList.contains('is-ready')) backBtn.click();
   });
   // The part box shows the chosen instrument (Figma: "oboe ||", "horn |")
   function setPart() {

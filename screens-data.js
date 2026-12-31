@@ -1,22 +1,20 @@
 /* Data for the loading + "choose your wind" screens, measured from the Figma file.
    Each oval: cx, cy, rx, ry, rotation° (local to the icon's box). */
 window.Q_SCREENS = {
-  // The same questions on a computer: MacBook frames, 1728 × 1117. names: centre x + baseline; size: the names' type size;
-  // art: where the iPad drawings go (none: words only).
+  // The same questions on a computer: MacBook frames, 1728 × 1117. words only. names: centre x + baseline;
+  // size: the names' type size.
   desk: {
     belong: { title: 'Where Do You Belong?', size: 31.84,                                   // Figma 187:2418
       names: { winds: [345.5, 789.3], strings: [574, 789.3], conductor: [836.6, 789.3], choir: [1086.1, 789.3], percussion: [1341.6, 789.3] } },
     wind: { title: 'Choose your wind', size: 30,                                          // Figma 187:3040
       names: { woods: [485, 798.6], brass: [1262, 798.6] } },
-    woods: { title: 'Choose your wand', size: 28.492, art: 'translate(290 -573) scale(1.4246)',   // Figma 193:3200
+    woods: { title: 'Choose your wind', size: 28.492,                                    // Figma 201:3415
       names: { bassoon: [482.2, 592.3], saxophone: [679.7, 669.3], clarinet: [884.8, 616.6], oboe: [1082, 672.1], flute: [1278.3, 601.2] } },
-    // brass and strings have no MacBook frame yet: spread like the woods, the drawings sized to stay clear of the title
-    brass: { title: 'Choose your wand', size: 28.492,
-      names: { tuba: [476.5, 570.4], trombone: [683.0, 610.0], trumpet: [878.9, 716.8], horn: [1088.3, 749.2], baritone: [1277.1, 683.2] },
-      art: { tuba: 'translate(476.5 570.4) scale(1.2) translate(-130.9 -762)', trombone: 'translate(683.0 610.0) scale(1.2) translate(-275.9 -795)', trumpet: 'translate(878.9 716.8) scale(1.2) translate(-413.4 -884)', horn: 'translate(1088.3 749.2) scale(1.2) translate(-560.4 -911)', baritone: 'translate(1277.1 683.2) scale(1.2) translate(-692.9 -856)' } },
+    // brass and strings have no MacBook frame yet: spread like the woods, at the same heights
+    brass: { title: 'Choose your wind', size: 28.492,
+      names: { tuba: [476.5, 592.3], trombone: [683.0, 609.4], trumpet: [878.9, 655.3], horn: [1088.3, 669.3], baritone: [1277.1, 640.9] } },
     strings: { title: 'Choose your strength', size: 28.492,
-      names: { bass: [524.2, 561.0], cello: [793.5, 690.0], viola: [1015.0, 747.0], violin: [1230.1, 788.0] },
-      art: { bass: 'translate(524.2 561.0) scale(1.0) translate(-164.4 -658)', cello: 'translate(793.5 690.0) scale(1.0) translate(-353.4 -787)', viola: 'translate(1015.0 747.0) scale(1.0) translate(-508.9 -844)', violin: 'translate(1230.1 788.0) scale(1.0) translate(-659.9 -885)' } },
+      names: { bass: [524.2, 592.3], cello: [793.5, 636.1], viola: [1015.0, 655.4], violin: [1230.1, 669.3] } },
   },
   // Start-up questions (Figma 31:2010 → 31:1918 → 10:1301 / 34:2155). Icons in frame coordinates,
   // names: centre x + baseline. "next" = the step the arrow leads to; "final" = an instrument (→ player).
