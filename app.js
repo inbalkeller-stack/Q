@@ -2,6 +2,8 @@
   const DESIGN_W = 834;
   const $ = (id) => document.getElementById(id);
   const DESIGN_H = 1194;
+  const scroller = document.querySelector('.scroller');
+  let turnLoader = () => {};               // set by the loading screen below
   const DESK_W = 1728, DESK_H = 1117;      // Figma "MacBook Pro 16"
   const stage = $('stage'), sizer = $('sizer'), ui = $('ui'), screensEl = $('screens');
   let Z = 1;   // current scale of the design
@@ -19,11 +21,12 @@
     // The iPad on its side gets its own player layout (Figma "ne wplayer ipad display on the side", 174:850):
     // a 1194 × 834 frame. The start-up screens keep their portrait frame, centred.
     const land = W > H;
+    const turned = fit.lastLand !== undefined && land !== fit.lastLand;
+    const place = turned && sizer.offsetHeight ? scroller.scrollTop / sizer.offsetHeight : 0;   // the same bar stays on top
     document.body.classList.toggle('is-land', land);
-    // A computer (mouse or trackpad, wide window) gets the MacBook frames, 1728 × 1117 (Figma 187:2418, 187:3040,
-    // 193:3200). An iPad on its side keeps the portrait questions, centred.
+    // Any wide screen (a computer, an iPad on its side) gets the wide questions of the MacBook frames, 1728 × 1117
+    // (Figma 187:2418, 187:3040, 193:3200). is-desk: a computer only (mouse or trackpad).
     const desk = land && matchMedia('(hover: hover) and (pointer: fine)').matches;
-    const deskChanged = desk !== document.body.classList.contains('is-desk');
     document.body.classList.toggle('is-desk', desk);
     const DW = land ? DESIGN_H : DESIGN_W;
     // Only re-scale when the width or orientation changes — never for height-only changes
@@ -35,25 +38,35 @@
     if (stage.style.transform !== t) { stage.style.transform = t; ui.style.transform = t; }
     stage.style.setProperty('--view', (H / Z) + 'px');
     ui.style.height = (H / Z) + 'px';                   // keeps the timeline at the bottom edge
-    // Start-up screens: portrait frame; on its side, scaled to the height and centred.
-    // On a computer the MacBook frame always fits whole; the page itself fills the window, edge to edge.
-    const Zs = desk ? Math.min(W / DESK_W, H / DESK_H) : land ? Math.min(W / DESIGN_W, H / DESIGN_H) : Z;
-    const ts = 'translateX(' + (desk ? 0 : Math.max(0, (W - DESIGN_W * Zs) / 2)) + 'px) scale(' + Zs + ')';
+    // Start-up screens: upright, the portrait frame. Wide: the MacBook frame always fits whole, and the page
+    // itself fills the window, edge to edge.
+    const Zs = land ? Math.min(W / DESK_W, H / DESK_H) : Z;
+    const ts = 'scale(' + Zs + ')';
     if (screensEl.style.transform !== ts) screensEl.style.transform = ts;
     // When Safari's bars leave less than the full 1194 px frame visible, the screens end at the visible
     // bottom and their content moves up by the missing height (the lower part fully, the title and the Q by half).
-    // (On a computer a tall window has room to spare instead: a negative lift, which moves them down.)
-    const vis = Math.min(DESIGN_H, H / Zs), lift = desk ? Math.min(0, DESK_H - H / Zs) : Math.min(400, DESIGN_H - vis);
-    screensEl.style.width = desk ? (W / Zs) + 'px' : '';
-    screensEl.style.setProperty('--side', (desk ? Math.max(0, (W / Zs - DESK_W) / 2) : 0) + 'px');   // spare width on each side of the frame
+    // (A wide but tall window has room to spare instead: a negative lift, which moves them down.)
+    const vis = Math.min(DESIGN_H, H / Zs), lift = land ? Math.min(0, DESK_H - H / Zs) : Math.min(400, DESIGN_H - vis);
+    screensEl.style.width = land ? (W / Zs) + 'px' : '';
+    screensEl.style.setProperty('--side', (land ? Math.max(0, (W / Zs - DESK_W) / 2) : 0) + 'px');   // spare width on each side of the frame
     screensEl.style.setProperty('--vis', Math.max(vis, H / Zs) + 'px');   // always fills the window
     screensEl.style.setProperty('--lift', lift + 'px');
     sizer.style.height = (stage.offsetHeight * Z) + 'px';
     resizeInk();
-    if (deskChanged) layoutQuestions();
+    if (land !== fit.asked) { fit.asked = land; layoutQuestions(); }
+    if (turned) {                                       // the iPad was turned
+      scroller.scrollTop = place * sizer.offsetHeight;
+      $('metro').style.left = ''; $('metro').style.top = '';   // back to its corner: a dragged spot may be off the screen now
+      turnLoader();
+    }
   }
   window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', () => setTimeout(fit, 200));
+  // iPadOS reports the new size at different moments of the turn: measure again until it has settled
+  const refit = () => { fit(); [100, 300, 600, 1000].forEach((ms) => setTimeout(fit, ms)); };
+  window.addEventListener('orientationchange', refit);
+  const onSide = matchMedia('(orientation: landscape)');
+  if (onSide.addEventListener) onSide.addEventListener('change', refit);
+  window.addEventListener('pageshow', refit);
 
   /* ---------- Library drawer ---------- */
   const drawer = $('drawer'), scrim = $('scrim');
@@ -760,17 +773,22 @@
     const k = '-' + (++idRun);
     return svg.replace(/id="([^"]+)"/g, (m, id) => `id="${id}${k}"`).replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${id}${k})`);
   };
+  const isWide = () => document.body.classList.contains('is-land');
   const isDesk = () => document.body.classList.contains('is-desk');
-  const titleOf = (name) => (isDesk() ? D.desk[name] : STEPS[name]).title;
+  const titleOf = (name) => (isWide() ? D.desk[name] : STEPS[name]).title;
   // The window went from the iPad frame to the MacBook one, or back: the same question, laid out again
   function layoutQuestions() {
-    const [w, h] = isDesk() ? [DESK_W, DESK_H] : [DESIGN_W, DESIGN_H];
+    const [w, h] = isWide() ? [DESK_W, DESK_H] : [DESIGN_W, DESIGN_H];
     field.setAttribute('width', w); field.setAttribute('height', h); field.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    titleEl.setAttribute('x', isDesk() ? 863.5 : 418.4); titleEl.setAttribute('y', isDesk() ? 474 : 473.5);
-    if (lower && !going) setStep(step, false);
+    titleEl.setAttribute('x', isWide() ? 863.5 : 418.4); titleEl.setAttribute('y', isWide() ? 474 : 473.5);
+    if (lower) {                                        // (turned just after a tap: the choice stays red and goes on)
+      const was = going, pick = chosen;
+      setStep(step, false);
+      if (was) { going = true; select(pick); }
+    }
   }
   function buildStep(name) {
-    const st = STEPS[name], desk = isDesk() ? D.desk[name] : null;
+    const st = STEPS[name], desk = isWide() ? D.desk[name] : null;
     const g0 = document.createElementNS(SVGNS, 'g');
     g0.setAttribute('class', 'choose__lower');
     if (desk) g0.style.setProperty('--name', desk.size + 'px');
@@ -784,7 +802,7 @@
       art.setAttribute('class', 'art');
       art.innerHTML = ownIds(it.svg);                                   // the Figma vectors, in place
       if (desk && desk.art) art.setAttribute('transform', desk.art[it.id] || desk.art);
-      if (!desk || desk.art) g.appendChild(art);                        // on a computer the first two questions are words only
+      if (!desk || desk.art) g.appendChild(art);                        // wide: the first two questions are words only
       const label = document.createElementNS(SVGNS, 'text');
       label.setAttribute('class', 'name');
       const at = desk ? desk.names[it.id] : it.name;
@@ -1012,30 +1030,38 @@
      one appearing instantly — first the ring closest to the logo, then outwards, until the whole page is full.
      The icons are in index.html in the order they appear. */
   // on its side or on a computer the loader has its own landscape pattern
-  const LAND_LOAD = (document.documentElement.clientWidth || innerWidth) > (document.documentElement.clientHeight || innerHeight);
-  const qLoad = LAND_LOAD ? $('qLoadLand') : $('qLoad');
+  const isLandNow = () => (document.documentElement.clientWidth || innerWidth) > (document.documentElement.clientHeight || innerHeight);
+  const loaders = { land: $('qLoadLand'), port: $('qLoad') };
   const landLoad = $('landLoad');
-  if (LAND_LOAD) landLoad.classList.add('is-on');
-  // MacBook loader (Figma 187:1246): the pattern runs off every edge of the window, no empty margins
-  if (LAND_LOAD && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    qLoad.setAttribute('preserveAspectRatio', 'xMidYMid slice');
-    const box = qLoad.querySelector('.ld-q__box');           // the MacBook's Q (187:1858): same size, a finer line
+  let qLoad;                                             // the one on show; both play, so turning the iPad just swaps them
+  function pickLoader() {
+    const land = isLandNow();
+    qLoad = land ? loaders.land : loaders.port;
+    landLoad.classList.toggle('is-on', land);
+    loaders.port.style.visibility = land ? 'hidden' : '';
+  }
+  pickLoader();
+  // Wide loader (Figma 187:1246): the pattern runs off every edge of the window, no empty margins
+  loaders.land.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const box = loaders.land.querySelector('.ld-q__box');           // the MacBook's Q (187:1858): same size, a finer line
     box.setAttribute('d', 'M145.5 233.75H62.75V73H214.75V225'); box.setAttribute('stroke-width', 14);
   }
   const LOAD_ICONS = qLoad.querySelectorAll('.ld-i').length;
   const LOAD_FIRST = 300, LOAD_STEP = 60, LOAD_HOLD = 500;                      // ms
   const LOAD_END = LOAD_FIRST + LOAD_ICONS * LOAD_STEP + LOAD_HOLD;
-  function playLoader() {
-    if (!qLoad.animate) return;
-    qLoad.querySelector('.ld-q').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'forwards' });
-    qLoad.querySelectorAll('.ld-i').forEach((g, i) => {
-      const at = (LOAD_FIRST + i * LOAD_STEP) / LOAD_END;
+  function playLoader(svg) {
+    if (!svg.animate) return;
+    svg.querySelector('.ld-q').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, easing: 'ease-out', fill: 'forwards' });
+    svg.querySelectorAll('.ld-i').forEach((g, i) => {
+      const at = Math.min(1, (LOAD_FIRST + i * LOAD_STEP) / LOAD_END);
       g.animate([{ opacity: 0 }, { offset: at, opacity: 0 }, { offset: at, opacity: 1 }, { opacity: 1 }],
         { duration: LOAD_END, fill: 'forwards' });
     });
   }
   const SPREAD = 1300, STAR = 500, STARS_OUT = SPREAD + STAR, Q_OUT = 900;            // ms: the exit (see afterLoad)
   let loadDone = false, loaderDone = false;
+  turnLoader = () => { if (!loadDone) pickLoader(); };   // (once the exit has begun it finishes as it is)
   function afterLoad() {
     if (loadDone) return; loadDone = true;
     const toPlayer = store.get(REMEMBER) === '1' && !!FINALS[store.get(PICK)];
@@ -1100,7 +1126,7 @@
   if (document.readyState === 'complete') fontsReady.then(markReady);
   else window.addEventListener('load', () => fontsReady.then(markReady), { once: true });
   setTimeout(markReady, 12000);                     // a stalled network must not keep the loading screen forever
-  playLoader();
+  playLoader(loaders.land); playLoader(loaders.port);
   setTimeout(() => { loaderDone = true; tryEnd(); }, LOAD_END);
   loadScreen.addEventListener('click', afterLoad);  // tap to skip
   landLoad.addEventListener('click', afterLoad);
